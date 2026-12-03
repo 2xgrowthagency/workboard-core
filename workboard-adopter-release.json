@@ -34,7 +34,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "2b9b07f9dbef31e35e1d2c359ee254977ed41fff2520ecb7084318b9b123afc3",
+      "sha256": "bde642ea8f90a100952952da9fed106c7de09deeb4591f18d7356493723e52b8",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -118,7 +118,7 @@
     },
     {
       "path": "docs/pending-improvements.md",
-      "sha256": "9ef6657bc02bda61166462a744d32b18499dec761eace03233fd3bb7215114cd",
+      "sha256": "82983ec83b421d9bf1aca4375260a92f7e4ea6178ac8ecab1ccdbdde30ef0b72",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -208,7 +208,7 @@
     },
     {
       "path": "docs/upstream-synchronization.md",
-      "sha256": "cc5c5f77dabb7ba1bde40f3547135f55bb241c9815eb16eb146134544f47b1b6",
+      "sha256": "d461ca3cbc1073cc487d77b4c5b10a825adb9d685012bc261d2a2a3bfbcd4504",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -538,7 +538,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "1f0a96e6cb7b80cdaf354c61d5084b734ea2acfd5d555500067e2e7eac011e8d",
+      "sha256": "f79134aab22f226912462d548b9156b12ffdf43e30238710e9f80cae91b982bb",
       "mode": "100644",
       "delivery": "patch"
     }
