@@ -1,6 +1,6 @@
-# Pending Workboard Starter Improvements
+# Pending Workboard Core Improvements
 
-This backlog tracks production hardening proven in an operational Workboard that should be generalized into `workboard-starter`. It is intentionally implementation-ready but does not copy user-specific paths, automation IDs, private project names, or Codex database locations.
+This backlog tracks production hardening proven in an operational Workboard that should be generalized into Workboard Core. It is intentionally implementation-ready but does not copy user-specific paths, automation IDs, private project names, or Codex database locations.
 
 Last reviewed: 2026-07-16.
 
@@ -17,7 +17,7 @@ These records describe observed platform and runtime failures. The `ST-*` issues
 
 ## Already Present
 
-The starter already includes the core folder-state protocol, tool preflight, separate immutable QA, state-first worker naming, GitHub QA result publication, per-target locks, one-shot completion callbacks, and a task-packet template. The items below extend those foundations rather than replacing them.
+Workboard Core already includes the core folder-state protocol, tool preflight, separate immutable QA, state-first worker naming, GitHub QA result publication, per-target locks, one-shot completion callbacks, and a task-packet template. The items below extend those foundations.
 
 ## P0: Routing Safety And Duplicate Prevention
 
@@ -65,8 +65,8 @@ Acceptance criteria:
 
 ### [ST-004: require live task visibility proof](https://github.com/2xgrowthagency/workboard-core/issues/4)
 
-Status: implemented with ST-002/ST-003 integration semantics in the starter
-protocol, examples, skill, packet template, and structural tests.
+Status: implemented with ST-002/ST-003 integration semantics in the Workboard
+Core protocol, examples, skill, packet template, and structural tests.
 
 Codex Desktop examples use app-native project/task creation when available and
 write a canonical worker task ID only after list/read verifies the exact title,
@@ -172,7 +172,7 @@ Each issue needs symptoms, impact, safe response, forbidden shortcuts, and evide
 
 Status: implemented.
 
-Every production-derived upgrade should update the starter protocol, portable skill, template, automation example, and tests together. Add a release checklist that rejects user-specific paths, automation IDs, private names, secrets, and local database assumptions.
+Every production-derived upgrade should update the Workboard Core protocol, portable skill, template, automation example, and tests together. Add a release checklist that rejects user-specific paths, automation IDs, private names, secrets, and local database assumptions.
 
 ### [ST-014: add capability/version metadata](https://github.com/2xgrowthagency/workboard-core/issues/14)
 
@@ -183,7 +183,7 @@ supported evidence. It also records ST-011 strict packet schema validation and
 ST-013 upstream synchronization as supported only from their executable
 validators, portable contracts, and focused tests.
 
-Record a starter protocol version and feature flags or compatibility notes for queue classifier, QA publication, completion callbacks, dependency promotion, task hygiene, and Codex Desktop app-native routing.
+Record the Workboard Core protocol version and feature flags or compatibility notes for queue classifier, QA publication, completion callbacks, dependency promotion, task hygiene, and Codex Desktop app-native routing.
 
 This allows clones to identify which operational improvements they have inherited without diffing an organization's private Workboard.
 

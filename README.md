@@ -38,8 +38,8 @@ The protocol version and portable capability inventory are declared in
 `node scripts/check-workboard-capabilities.mjs --repo "$PWD"`. It records the
 current Core release, reusable capabilities, and implementation status so an
 adopter can distinguish supported behavior from tracked but unimplemented work.
-The manifest field remains named `starter_sync` in protocol 1.x for downstream
-compatibility; its source of truth is now Workboard Core.
+The `starter_sync` manifest field records the Workboard Core release or commit.
+Protocol 1.x retains the field name for downstream compatibility.
 
 ## How the roles fit together
 

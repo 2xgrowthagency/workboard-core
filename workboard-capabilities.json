@@ -348,7 +348,7 @@
           "tests/upstream-sync.test.mjs"
         ]
       },
-      "evidence_sha256": "c877fbea9dde0b0a9be8a61cdaa6aa805d439edbb510390edb4cbaee48892223"
+      "evidence_sha256": "3a1711793facb99c225a18fa56adbc97ba537e8b9ad2dcdc097aa316e39cd18a"
     },
     "adopter_readiness": {
       "status": "supported",

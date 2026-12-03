@@ -1,8 +1,8 @@
 # Upstream Synchronization
 
 Use this gate when an improvement was first proven in a production or customized
-Workboard and is being generalized for distribution. It prevents protocol drift
-between the human instructions, portable skill, packet schema, automation
+Workboard and is being generalized for Workboard Core. It prevents protocol
+drift between the human instructions, portable skill, packet schema, automation
 examples, and executable tests.
 
 ## Required Change Set
@@ -18,9 +18,9 @@ change:
 5. At least one `tests/*.test.mjs` file for machine-checkable coverage.
 6. One changed `docs/releases/*.md` record containing compatibility, migration
    impact, and downstream adoption metadata.
-7. A changed `workboard-capabilities.json` whose versions, status, starter
-   coordinate, evidence lists, and refreshed digests describe the resulting
-   clone truthfully.
+7. A changed `workboard-capabilities.json` whose versions, status, Workboard Core
+   release or commit in `starter_sync`, evidence lists, and refreshed digests
+   describe the resulting clone truthfully.
 
 The template and automation updates may be a short compatibility note when no
 new field or command is needed, but they must be deliberate and reviewable. Do
@@ -61,9 +61,9 @@ The frontmatter is machine checked:
 - `migration_impact` must explicitly state the operator/clone action or `none`.
 - `downstream_adoption_reference` must exactly equal `source_reference`.
 
-The equality rule makes downstream adoption auditable: a customized clone links
-its local adoption record or change back to the originating starter issue or
-release. Fork ancestry, a canonical remote name, and network access are not
+The equality rule makes downstream adoption auditable. A customized clone links
+its local adoption record or change back to the originating Workboard Core issue
+or release. Fork ancestry, a canonical remote name, and network access are not
 required.
 
 ## Validation
@@ -83,9 +83,9 @@ from the content that would be committed. It requires substantive additions on
 every synchronized surface, validates the release record, and scans newly added
 portable documentation/template/skill lines for prohibited local assumptions.
 It also requires a changed capability manifest and validates its schema,
-portable starter coordinate, regular-file evidence, focused test evidence, and
-content digests against the working tree. It performs no fetch, push, remote
-lookup, release mutation, or fork check.
+Workboard Core release or commit in `starter_sync`, regular-file evidence,
+focused test evidence, and content digests against the working tree. It performs
+no fetch, push, remote lookup, release mutation, or fork check.
 
 Every changed path consumed by the validator, including the release/adoption
 record, synchronized surfaces, and focused tests, must be a regular file. The
