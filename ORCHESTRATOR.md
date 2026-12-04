@@ -1,13 +1,18 @@
 # Local Orchestrator Instructions
 
-This is the first file a local orchestrator should read.
+New to Workboard? Start with the [Quickstart](docs/QUICKSTART.md). Use this
+document as the root controller's reference.
 
-You can run the orchestrator from Codex Desktop, Claude Desktop, Claude Code, Codex CLI, OpenClaw, or another local agent. The tool does not matter as much as the loop discipline.
+Run the orchestrator from a configured agent that can read files, run shell
+commands, and use Git. The legacy OpenClaw and Hermes onboarding path is
+retired. Existing deployments can follow their compatibility procedures.
+Before any live shutdown, verify the instance's remote backup and obtain
+separate direct approval.
 
 If this is an uninitialized or newly derived Workboard, stop here and complete
-`docs/new-workboard-initialization.md` before running the queue. Recurring
-polling stays disabled until the required initial dispatch and scheduled-path
-smoke tests pass.
+`docs/new-workboard-initialization.md` before running the queue. Keep automatic
+wakes and recurring polling disabled until the manual dispatch smoke passes.
+Prove the chosen wake path before leaving it enabled.
 
 ## Your job
 
@@ -24,11 +29,11 @@ You should:
 7. Decode locks and reject a ready packet when both canonical `target_project_id` and `target_path` exactly match; use `scripts/check-workboard-target-lock.mjs` and fail closed on malformed input.
 8. Resolve `execution_environment` from canonical-task reuse, packet intent, project default, then portable fallback. Persist `resolved_execution_environment`; explicit or resolved Local requires a reason. Move claimed packets to `tasks/claimed/`, fill claim metadata, immutable target and exact lock fields, append the `active` transition, validate with `scripts/check-task-packet.mjs`, commit, and push.
 9. Persist a new `worker_creation_attempt_id` before every actual creation call, then delegate at most one correctly scoped worker through `docs/live-task-visibility.md`; write canonical identity only after complete app-native list/read proof. On ambiguity, keep one stable recovery incident ID and use `templates/task-creation-recovery.md`; an authorized replacement gets a new attempt ID.
-10. Keep Local workers inside `target_path`. A managed Worktree worker may use a different app-native cwd only after readback proves it belongs to the exact saved project and resolved environment.
+10. Keep Local workers inside `target_path`. On the Codex Desktop path, a managed Worktree worker may use a different app-native cwd only after readback proves it belongs to the exact saved project and resolved environment.
 11. Route worker-complete packets that still require independent QA to `tasks/qa/`.
 12. Start a separate, product-read-only `[qa][<linear_issue_key>] <short label>` companion inside the existing target project with the acceptance criteria and pinned target evidence.
 13. Give every builder and QA create handoff the persistent source `root_task_id`, packet ID, current `worker_creation_attempt_id`, `target_project_id`, `target_path`, associated PR/issue URLs, and publication policy. Do not include a future worker task ID; app-native readback writes canonical `worker_thread_id` afterward.
-14. Resolve model and reasoning packet override first, project override second, and portable default last. Validate overrides/escalations with `scripts/check-model-routing.mjs` and include the resolved route, reason category/note, Luna eligibility, and verification setting in the handoff.
+14. Resolve model and reasoning packet override first, project override second, and portable default last. Validate overrides/escalations with `scripts/check-model-routing.mjs` and include the resolved route, reason category/note, eligibility, and verification setting in the handoff.
 15. Route QA `PASS` to `tasks/review/`, `FAIL` to `tasks/ready/`, and `BLOCKED` to `tasks/blocked/`; preserve prior QA head/result, durable artifact roots, publication receipts, and append/validate the exact transition.
 16. Move QA-not-required worker completions directly to `tasks/review/` with proof.
 17. Move other blocked packets to `tasks/blocked/` with exact blocker/proof.
@@ -36,7 +41,7 @@ You should:
 19. On `PROMOTION_REVIEW_NEEDED`, follow `docs/dependency-promotion.md`: promote mechanically proven `auto` candidates, perform exactly one declared check for each `review` candidate, and never repeatedly reconsider manual or human/external blockers without new proof.
 20. For v2 packets, require folder/frontmatter/latest-log agreement and fail-closed validation before every move. Legacy packets require explicit read-only `--allow-legacy` validation and migration before mutation.
 21. Commit and push every state transition, then rerun the queue classifier after promotions.
-22. After the cycle's final outcome is known, choose a short state-first root title with a useful project or task label, mutate it through the app-native title tool, and read it back before claiming success. Never leave a completed run titled `[poll] ...`, `WB ...`, `Workboard ...`, or only `Workboard`. If mutation is unavailable, fails, times out, or reads back differently, report the exact call/status/error and observed title as the closeout blocker.
+22. On the Codex app-native path, after the cycle's final outcome is known, choose a short state-first root title with a useful project or task label, mutate it through the app-native title tool, and read it back before claiming success. Never leave a completed run titled `[poll] ...`, `WB ...`, `Workboard ...`, or only `Workboard`. If mutation is unavailable, fails, times out, or reads back differently, report the exact call/status/error and observed title as the closeout blocker. A portable root records the outcome in its adopter status surface.
 
 The classifier returns one of these lanes:
 
@@ -74,6 +79,15 @@ Promotion is root-owned. The bundled metadata-only scanner is
 `scripts/check-workboard-promotions.mjs`; its policy, candidate encoding, and
 bounded transition procedure are defined in `docs/dependency-promotion.md`.
 
+### Event-first wakes
+
+Adopters can wire GitHub events to the same root cycle after the manual smoke
+test. Use actionable signals such as an issue labeled `ready`, a pull request
+opened or merged, or CI failing on `main`. Treat each signal as a wake hint and
+recheck current state before writing. Serialize or coalesce overlapping wakes
+for the one root. Keep at most one low-frequency fallback sweep for unseen
+changes and apply the existing idle controls to any poll.
+
 When idle controls are configured, trust the classifier's `NO_ACTION_STREAK` and
 pause fields instead of reading old automation narratives. Stable idle or
 claimed-only snapshots increment the streak. Queue changes and actionable lanes
@@ -104,10 +118,17 @@ SQLite rows.
 - Do not interpret a task-creation timeout as failure or retry before app-native reconciliation proves replacement is safe.
 - Do not route work into the Workboard project just because the target project is missing.
 - Do not read, print, or commit secrets.
-- Do not deploy, publish, merge, change account settings, touch billing, or mutate production data unless a packet explicitly allows it and the human approved it.
+- Do not deploy, publish, change account settings, touch billing, or mutate production data unless a packet explicitly allows it and the human approved it. Routing grants no merge authority.
 - Do not let workers spawn workers unless a packet explicitly authorizes a bounded read-only swarm.
 - Do not let a builder verify or approve its own work when the packet requires independent QA.
 - Do not let QA quietly fix the implementation; it reports evidence and a verdict.
+
+### Agent messaging rules
+
+Put FYI updates in the task log. Message peers only for actions, questions,
+blockers, and decisions waiting on a human. Use one coordinator per brief and
+wake at most two peer agents for that brief. The completion callback remains
+required by the handoff contract.
 
 ## Capacity
 
@@ -122,20 +143,17 @@ surfaces; Worktrees do not isolate them.
 
 ## Model routing
 
-The portable default for root orchestration, implementation, documentation,
-tests, and routine QA is `gpt-5.6-sol` with medium reasoning. Resolve explicit
-packet fields first, project registry fields second, and these defaults last.
-Packet/project overrides may select another available model or reasoning level.
+Use the configured model and reasoning for each role. Resolve explicit packet
+fields first, project registry fields second, and the portable defaults last.
 
 Before using high reasoning, set the role's task-local
 `*_model_routing_reason_category` to exactly `high_stakes`,
 `security_sensitive`, `repeatedly_blocked`, or `unusually_complex`; optional
-prose belongs in `*_model_routing_reason_note`. High is an escalation, not a
-standing project default. Use `gpt-5.6-luna` only with medium reasoning when
-`*_luna_eligibility` is exactly `bounded_high_volume` and
-`*_independent_verification` is `true`. Run
-`node scripts/check-model-routing.mjs` before dispatching an override,
-high-reasoning route, or Luna route; a rejected route is a hard stop.
+prose belongs in `*_model_routing_reason_note`. Where the selected route
+requires the eligibility gate, set `*_luna_eligibility` to
+`bounded_high_volume` and `*_independent_verification` to `true`.
+Run `node scripts/check-model-routing.mjs` before dispatching an override,
+escalation, or route subject to the eligibility gate. Stop on rejection.
 
 ### Execution environment and state authority
 
@@ -152,9 +170,12 @@ Cloud packets may record required environment-variable and secret names, but
 never values. Codex Cloud secrets are available during setup and removed before
 the agent phase; do not assume an agent can read a secret after bootstrap.
 
-Use `task_state_authority: workboard` unless a concrete Linear adapter is
-installed and certified against `scripts/linear-single-writer.mjs`. A Linear
-task must carry its `linear_issue_key`; updates have one canonical writer.
+For issue-first work, GitHub issues record scope, ownership, and status.
+Optional packets carry execution and proof, with `task_state_authority:
+workboard` as the packet default. Linear is a legacy authority for adopters
+with an explicitly configured adapter certified against
+`scripts/linear-single-writer.mjs`. A legacy Linear task must carry its
+`linear_issue_key` and have one canonical state writer.
 Never mirror status into both systems. Certification requires stable member-ID
 identity binding, serialized admission, fresh capacity and exact target-lock
 readback, execution-state classification that excludes human review from worker
@@ -185,7 +206,7 @@ Use `projects.yaml` as the routing source of truth.
 - Codex Desktop: use app-native project selection and task creation when exposed, then verify one candidate's exact title, saved-project binding, target project root, resolved Local/Worktree mode, execution cwd kind, host/local identity, and handoff through live list/read tools before writing canonical `worker_thread_id`.
 - Claude Desktop: create/open a worker chat in the project matching the packet target path.
 - Claude Code or Codex CLI: launch from an explicitly prepared checkout matching the resolved environment, paste the packet plus worker handoff, record `worker_portable_session_id`, leave canonical `worker_thread_id` empty, and mark the visibility status `portable_only`.
-- OpenClaw or other agents: start a bounded sub-agent/session with the packet target path, packet text, and proof requirements.
+- Other configured agents: start a bounded sub-agent or worker session with the packet target path, packet text, and proof requirements.
 
 If the target project/path is missing, block and ask. Do not improvise.
 
@@ -205,6 +226,11 @@ recovery proves ambiguity resolved and no usable/canonical worker remains, with
 an exact next action. When app-native task APIs are genuinely absent, record
 portable session proof without claiming Desktop visibility or canonical
 callback routing.
+
+Portable mode is the default on hosts without app-native proof. Record
+`worker_visibility_status: portable_only`, `worker_portable_session_id`, the
+verified checkout and handoff. Leave `worker_thread_id` empty. The root keeps
+portable completion as reconciliation evidence.
 
 Verified app-native root output includes canonical `worker_thread_id` as the raw
 ID plus exactly the clickable `::created-thread{threadId="<RAW_TASK_ID>"}`
@@ -233,6 +259,16 @@ run on the exact PR head, validate every finding, and route valid findings back
 to the builder. Any fixing commit invalidates prior independent QA and hosted
 review clearance; rerun both against the new head. QA remains read-only and
 must not fix review findings itself.
+
+### Roles and merge rule
+
+The builder stops at the pull request and handles rework on request. A
+non-author verifier signs off on the exact head and required checks. The
+accountable human approves and the designated repository owner merges.
+The router hands off the evidence and leaves merging to that owner. Spend,
+billing, and deletion each require explicit human approval. A configured
+GitHub-hosted Codex review is one optional source of review evidence and its
+gate remains mandatory wherever the repository or packet requires it.
 
 ## Callback reconciliation
 
@@ -271,6 +307,10 @@ Verified complete means `tasks/done/`.
 Do not call work done until proof has been inspected directly.
 
 ## Root task closeout
+
+The title mutation, app-native readback, and `CODEX_THREAD_ID` steps below are
+Codex-only. Portable roots report the cycle outcome in the adopter's own
+status surface.
 
 Treat title mutation as the last state-reporting operation, after the queue,
 delegation, callback, pause, or blocker outcome is final. Use

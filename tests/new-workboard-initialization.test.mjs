@@ -58,8 +58,8 @@ test('team onboarding separates training from production activation', () => {
   assert.match(onboarding, /Manual dispatch canary/);
   assert.match(onboarding, /Scheduled-path canary/);
   assert.match(onboarding, /Exit criteria/);
-  assert.match(onboarding, /ordered by Priority/);
-  assert.match(onboarding, /first\s+eligible unlocked ticket from the top down/);
+  assert.match(onboarding, /GitHub issues as the default system of record/);
+  assert.match(onboarding, /Linear is\s+retired as a default state authority/);
   assert.match(linearContract, /Urgent, High, Medium, Low, then No priority/);
   assert.match(linearContract, /manual drag position.*not an authoritative scheduling signal/s);
 });

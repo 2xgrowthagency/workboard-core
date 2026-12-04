@@ -4,6 +4,10 @@ Use this gate when a packet links a pull request whose repository runs Codex
 review from GitHub. The hosted review complements independent Workboard QA; it
 does not replace it.
 
+GitHub-hosted Codex review is an optional repository configuration. When
+configured or required, apply this gate while keeping non-author review and
+human approval in the merge handoff.
+
 The gate applies at merge readiness, after the implementation branch is pushed
 and before a packet leaves final review for `tasks/done/` or any authorized
 merge occurs. Ordinary idle and claimed-only polling must not query pull-request
@@ -80,8 +84,12 @@ comment or review state is not proof by itself.
 
 ## Merge Readiness
 
-The root or human/context-owner verifier may declare a pull request ready to
-merge only when all of the following are true for one exact head:
+The builder hands off the pull request to a non-author verifier. The router
+records the outcome and hands it to the accountable human for approval and the
+designated repository owner for merge. The router has no default merge
+authority. Spend, billing, and deletion require explicit human approval.
+
+Apply these readiness criteria to one exact head:
 
 1. Builder proof and required tests pass.
 2. Independent Workboard QA is `PASS`, or QA is explicitly not required.
@@ -94,7 +102,8 @@ merge only when all of the following are true for one exact head:
    commit SHAs. When hosted review is configured or required, its reviewed head
    must be the same full commit SHA. When it is explicitly not configured/not
    required, record that absence instead of inventing a hosted-review head.
-7. The packet explicitly permits merge and any required human approval exists.
+7. A non-author verifier signs off and the accountable human approves. When a
+   packet governs the work, its scope must permit merge.
 
 GitHub mergeability alone is insufficient. Independent QA `PASS` alone is
 insufficient. A local autoreview result alone is insufficient.

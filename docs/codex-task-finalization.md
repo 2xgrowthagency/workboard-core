@@ -166,6 +166,6 @@ pending-QA inventory suppresses claimed-only archival, just as it suppresses an
 idle pause. An `IDLE_PAUSE_REQUESTED=1` receipt still requires host-native pause
 and readback; a failed pause is useful blocker evidence and stays unarchived.
 
-Task finalization is routine root orchestration, so the portable model default
-remains `gpt-5.6-sol` with medium reasoning. Packet/project overrides and the
-existing high/Luna validation rules still take precedence where applicable.
+Task finalization is routine root orchestration. Use the configured model and
+reasoning. Apply packet and project overrides in their usual order, with
+validation of escalation and eligibility where applicable.

@@ -216,7 +216,7 @@ Every new packet declares one execution profile alongside its model route:
   names of required variables/secrets only. Values belong in Codex Cloud
   settings; secrets are available to setup but are removed before the agent
   phase.
-- `task_state_authority` defaults to `workboard`. A Linear-authoritative task
+- `task_state_authority` defaults to `workboard`. A legacy Linear-authoritative task
   must carry a `linear_issue_key`, use a certified concrete adapter, and cannot
   have a mirrored file in any Workboard task lane. Stable identity, capacity,
   recovery, callback, and independent-QA rules live in
@@ -274,9 +274,9 @@ Every new packet declares one execution profile alongside its model route:
 - Store public write evidence in `publication_receipts` and QA-specific comment or notification evidence in `qa_publication_receipts`. GitHub comment receipts use exactly `type=<github_issue|github_pr>|destination=<lowercase-owner/repo>#<positive-id>|url=https://github.com/<same-owner>/<same-repo>/<issues|pull>/<same-id>#issuecomment-<positive-id>` and must match packet `repo` plus the corresponding numeric `github_issue` or `github_pr`. Wrong-kind, case-variant, suffixed, zero-ID, private-host, and cross-repository URLs are invalid. GitHub release and artifact receipts retain their compatible typed destinations. A `published` status without at least one valid receipt is invalid.
 - If this packet declares required tools/capabilities, root must preflight availability and include tool instructions in the worker handoff.
 - Worker must not create subworkers unless this packet explicitly authorizes a bounded read-only swarm.
-- Resolve each role's routing packet override first, then project override, then the portable `gpt-5.6-sol` medium default.
+- Resolve the configured model and reasoning for each role using the packet override first, then the project override, then the portable defaults.
 - Before escalating any role to high reasoning, set its `*_model_routing_reason_category` to exactly `high_stakes`, `security_sensitive`, `repeatedly_blocked`, or `unusually_complex`. Put optional descriptive context in the separate `*_model_routing_reason_note` field.
-- Use `gpt-5.6-luna` only at medium reasoning when the role's `*_luna_eligibility` is exactly `bounded_high_volume` and `*_independent_verification: true`; the independent verifier must inspect the result before completion.
+- When the configured route requires the eligibility gate, set the role's `*_luna_eligibility` to exactly `bounded_high_volume` and `*_independent_verification: true`. Validate the route before dispatch and require the independent verifier to inspect the result before completion.
 - Keep all context task-local. No private memory dumps and no secrets.
 - For production-derived starter upgrades, generalize operational details and follow `docs/upstream-synchronization.md`; customized clones retain the public source issue/release backlink without requiring a fork.
 

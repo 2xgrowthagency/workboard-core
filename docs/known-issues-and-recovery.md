@@ -8,7 +8,7 @@ log or recovery record. Do not infer current state from historical task context.
 These records do not relax the normal contracts. Root Git preflight still runs
 before classification, ambiguous creation still retains its claimed target
 lock, callbacks remain event-driven, dependency promotion remains root-owned,
-and model routing keeps the portable `gpt-5.6-sol` medium default unless a valid
+and model routing uses the configured model and reasoning unless a valid
 packet or project override applies.
 
 ## App-Native Calls Stall Or Time Out

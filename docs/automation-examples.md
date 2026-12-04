@@ -18,7 +18,7 @@ retrying or changing surfaces.
 ## Production-Derived Upgrade Validation
 
 When an automation or operational clone proves a reusable improvement, do not
-copy its host-local configuration into the starter. Generalize the behavior and
+copy its host-local configuration into Workboard Core. Generalize the behavior and
 update the protocol, portable skill, task template, automation examples, focused
 tests, and compatibility/migration record together.
 
@@ -27,10 +27,10 @@ the synchronization gate:
 
 ```bash
 node scripts/check-workboard-capabilities.mjs \
-  --repo <WORKBOARD_STARTER_ROOT> \
+  --repo <WORKBOARD_CORE_ROOT> \
   --refresh-evidence
 git diff -- workboard-capabilities.json
-node scripts/check-workboard-capabilities.mjs --repo <WORKBOARD_STARTER_ROOT>
+node scripts/check-workboard-capabilities.mjs --repo <WORKBOARD_CORE_ROOT>
 ```
 
 Refresh only after reviewing the capability status, version, and evidence list.
@@ -41,13 +41,13 @@ Run the offline gate with caller-supplied clone inputs:
 
 ```bash
 node scripts/check-upstream-sync.mjs \
-  --repo <WORKBOARD_STARTER_ROOT> \
+  --repo <WORKBOARD_CORE_ROOT> \
   --base <LOCAL_BASE_REF> \
   --record docs/releases/<UPGRADE_RECORD>.md
 ```
 
 The release record's downstream adoption reference must point to the originating
-public starter issue or release. This works in independently customized clones;
+public Workboard Core issue or release. This works in independently customized clones;
 the check does not fetch, inspect remotes, or require fork ancestry. See
 `docs/upstream-synchronization.md` for the portability boundary.
 
@@ -55,6 +55,18 @@ For read-only clone inventory, run only the capability validator without
 `--refresh-evidence`. `CAPABILITY_MANIFEST_STATUS=VALID` reports schema,
 protocol, supported, and total capability counts. `REJECTED` or `CHECK_FAILED`
 must stop any automation that depends on a declared optional capability.
+
+## Event-first wakes
+
+After a manual dispatch smoke test, an adopter can wire a GitHub issue labeled
+`ready`, a pull request opened or merged, or CI failing on `main` to wake the
+same root cycle. The event tells the root to inspect current state. Git
+preflight, queue classification when using packets, and the one-root
+single-writer rules still apply. Coalesce or serialize overlapping wakes.
+
+Core supplies the cycle instructions. The adopter connects events and verifies
+the binding. Keep at most one low-frequency sweep for changes the events
+cannot see, with the existing [idle and pause controls](#idle-and-pause-controls).
 
 ## Generic root-orchestrator prompt
 
@@ -85,20 +97,20 @@ Instructions:
 8. Trust the classifier's machine-enforced capacity result; do not route when AVAILABLE_CAPACITY=0.
 9. If ready work exists and capacity remains, decode the emitted locks and use scripts/check-workboard-target-lock.mjs for every candidate. Reject exact target_project_id + target_path matches; continue routing unrelated targets.
 10. For every v2 move, update only known schema fields, append one complete exact state transition block, and run scripts/check-task-packet.mjs against the destination lane and previous log state. Reject unknown/duplicate keys or log fields, partial trailing logs, noncanonical packet/dependency IDs, abbreviated commit SHAs, user-specific absolute paths, and malformed state metadata. On claim, pin the immutable target and exact lock tuple. Legacy --allow-legacy is read-only migration evidence, not permission to move an old packet. Commit/push validated claim transitions before delegation.
-11. Resume an existing canonical task in its current environment. Otherwise resolve the task execution profile from packet intent, verified Cloud preference, project default, then the portable fallback: Cloud only with a named ready environment; Git implementation and independent QA use Worktree; non-Git, host/runtime, and Workboard root/queue work use Local. Explicit or resolved Local requires execution_environment_reason. Persist resolved_execution_environment before claim. Separately resolve model routing from packet override, project override, then the portable gpt-5.6-sol medium default. Run scripts/check-model-routing.mjs for overrides or escalation. High requires exactly high_stakes, security_sensitive, repeatedly_blocked, or unusually_complex. Luna Medium requires bounded_high_volume plus independent_verification=true. Record cloud environment, variable, and secret names only—never values. Keep task_state_authority explicit with state_update_policy: single_writer; do not dual-write. Linear authority additionally requires a concrete adapter certified against scripts/linear-single-writer.mjs, stable member-ID binding, serialized admission, fresh capacity and target-lock readback, incident-bound recovery, canonical worker and verifier readback, replay protection, and the full docs/linear-single-writer.md canary sequence. Order eligible Linear Ready issues independently of connector return order: Urgent, High, Medium, Low, then No priority; oldest created first within one priority. Claim the first unlocked issue from the top down. Missing ordering fields fail closed. Manual drag position is not authoritative; change Linear Priority to change execution order.
-12. Before every actual creation call, mint and persist a new worker_creation_attempt_id, then follow docs/live-task-visibility.md: use app-native project/task create, list, and read tools when exposed and record the exact `app-native task tools` creation surface; otherwise use the explicit portable_only fallback. Verify saved-project binding, target project root, resolved execution mode, execution cwd kind, and canonical task identity. A managed worktree cwd may differ from target_path. Write canonical identity only after complete live proof; keep recovery_id stable across an incident while replacement gets a new attempt ID.
+11. Resume an existing canonical task in its current environment. Otherwise resolve the task execution profile from packet intent, verified Cloud preference, project default, then the portable fallback: Cloud only with a named ready environment; Git implementation and independent QA use Worktree; non-Git, host/runtime, and Workboard root/queue work use Local. Explicit or resolved Local requires execution_environment_reason. Persist resolved_execution_environment before claim. Separately resolve the configured model and reasoning from packet override, project override, then portable defaults. Run scripts/check-model-routing.mjs for overrides or escalation. High requires exactly high_stakes, security_sensitive, repeatedly_blocked, or unusually_complex. A route subject to the eligibility gate requires bounded_high_volume plus independent_verification=true. Record cloud environment, variable, and secret names only—never values. Keep task_state_authority explicit with state_update_policy: single_writer; do not dual-write. Adopters explicitly using legacy Linear authority require a concrete adapter certified against scripts/linear-single-writer.mjs, stable member-ID binding, serialized admission, fresh capacity and target-lock readback, incident-bound recovery, canonical worker and verifier readback, replay protection, and the full docs/linear-single-writer.md canary sequence. In legacy Linear mode, order eligible Ready issues independently of connector return order: Urgent, High, Medium, Low, then No priority; oldest created first within one priority. Claim the first unlocked issue from the top down. Missing ordering fields fail closed. Manual drag position is not authoritative; change Linear Priority to change execution order.
+12. Before every actual creation call, mint and persist a new worker_creation_attempt_id, then follow docs/live-task-visibility.md: use app-native project/task create, list, and read tools when exposed and record the exact `app-native task tools` creation surface; otherwise default to portable_only with worker_portable_session_id, a verified checkout and handoff, and an empty canonical worker_thread_id. For Codex app-native dispatch, verify saved-project binding, target project root, resolved execution mode, execution cwd kind, and canonical task identity. A managed worktree cwd may differ from target_path. Write canonical identity only after complete live proof; keep recovery_id stable across an incident while replacement gets a new attempt ID.
 13. Never periodically inspect, monitor, heartbeat, or babysit active workers or QA tasks. Reconcile only callbacks whose worker task ID and creation attempt ID match the source packet's current canonical pair after verified visibility.
 14. Route QA-required completions to tasks/qa, QA-not-required completions to tasks/review, and exact blockers to tasks/blocked. Preserve a relative or `${WORKBOARD_ROOT}` QA artifact root, exact `<root>/<packet-id>` directory, immutable target type/value, active/completed qa_thread_id, paired full-SHA prior QA head and exact result, callback source/handoff, and GitHub receipts bound to packet repo plus positive numeric issue/PR ID.
 15. On QA_RESULT_AVAILABLE, reconcile the recorded verdict without launching duplicate QA.
 16. Launch separate QA tasks only for pending QA and route PASS to review, FAIL to ready, or BLOCKED to blocked.
-17. Before declaring a linked PR merge-ready, apply docs/github-codex-review-gate.md. Independent QA and the GitHub-hosted Codex review must both apply to the exact current PR head. Pending, unreadable, wrong-head, or valid-unresolved hosted findings block merge when review is required. Route valid findings to the builder, record evidence for invalid findings, and rerun both gates after every fixing commit. QA remains read-only.
+17. For a linked PR, check non-author review and required checks at the current head. Hand the evidence to the accountable human for approval and the designated repository owner for merge. When GitHub-hosted Codex review is configured or required, apply docs/github-codex-review-gate.md. Bind required independent QA and hosted review to the exact current PR head. Pending, unreadable, wrong-head, or valid-unresolved hosted findings block merge when review is required. Route valid findings to the builder, record evidence for invalid findings, and rerun both gates after every fixing commit. QA remains read-only.
 18. Require every builder/QA task to send exactly one final callback to root_task_id with packet ID, result, canonical worker_thread_id as callback worker_task_id, unchanged worker_creation_attempt_id, exact structured immutable proof equal to the applicable pinned packet target, and exact next lane: ready_for_qa->tasks/qa, ready_for_review or pass->tasks/review, fail->tasks/ready, blocked->tasks/blocked. Commit targets use `type=commit|source=<target_commit|qa_prior_head>|sha=<lowercase-40-character-sha>`; artifact, URL, or path targets use `type=<artifact|url|path>|source=<immutable_target|qa_prior_head>|value=<exact-value>`.
 19. Structurally reject duplicate source frontmatter keys, then run scripts/check-workboard-callback.mjs with canonical source handoff kind, packet qa_required, source worker_creation_status, and source completion_callback_status. Only exact pending callback status with canonical creation can return ROUTABLE and permit one bounded canonical-task read and lane move. RECOVERY_EVIDENCE from replayed/non-pending callbacks or mismatched/delayed task or attempt IDs cannot route. Callback failure must emit ROOT_RECONCILIATION_REQUIRED with the same envelope; never start monitoring.
 20. On PROMOTION_REVIEW_NEEDED, follow docs/dependency-promotion.md. Promote auto candidates from dependency metadata only; open each review candidate for exactly one ready_when check; do not reconsider manual or human/external blockers without new proof.
 21. If IDLE_PAUSE_REQUESTED=1, call the host's native automation pause operation and verify paused state before reporting success. If IDLE_PAUSE_RECOMMENDED=1 and request is 0, report only a recommendation. Ready or pending-QA inventory must never be paused by this control.
 22. Commit/push every promotion transition before rerunning queue classification. After recovery, rerun dependency promotion and queue classification, preserve its validated rerun receipts, then commit/push the recovery transition.
-23. Only after the cycle's final outcome is known, set the root title to `[idle|claimed|qa|review|blocked|done] <useful project or task label>`. Final `[poll]` titles are invalid. Token/phrase-aware validation rejects labels beginning with WB, Workboard, poll/polling, queue check, or manual Workboard, and labels made only of generic closeout/check/status words; it permits those character sequences inside larger real names. For standalone closeout, obtain the current task UUID only from process.env.CODEX_THREAD_ID and pass it as --title-task-id; reject missing/malformed/mismatched identity and never use task list/search or history discovery. Persistent-root heartbeats are exempt. Read the exact title back through the app-native task surface before reporting success; otherwise report the exact unavailable tool, failed call, timeout/error, or requested-versus-observed mismatch.
-24. For every verified builder, QA, or canonical task-creation recovery response, report the raw canonical task ID plus exactly the clickable `::created-thread{threadId="<RAW_TASK_ID>"}` directive with the same ID after app-native readback. Reject all other directive/link forms.
+23. For Codex app-native closeout, only after the cycle's final outcome is known, set the root title to `[idle|claimed|qa|review|blocked|done] <useful project or task label>`. Final `[poll]` titles are invalid. Token/phrase-aware validation rejects labels beginning with WB, Workboard, poll/polling, queue check, or manual Workboard, and labels made only of generic closeout/check/status words; it permits those character sequences inside larger real names. For standalone closeout, obtain the current task UUID only from process.env.CODEX_THREAD_ID and pass it as --title-task-id; reject missing/malformed/mismatched identity and never use task list/search or history discovery. Persistent-root heartbeats are exempt. Read the exact title back through the app-native task surface before reporting success; otherwise report the exact unavailable tool, failed call, timeout/error, or requested-versus-observed mismatch. A portable root records the outcome in the adopter status surface.
+24. For every verified app-native builder, QA, or canonical task-creation recovery response, report the raw canonical task ID plus exactly the clickable `::created-thread{threadId="<RAW_TASK_ID>"}` directive with the same ID after app-native readback. Reject all other directive/link forms.
 
 Stop before secrets, destructive actions, production data, deployments, account/billing settings, or ambiguous acceptance criteria.
 ```
@@ -315,9 +327,13 @@ cd /path/to/target-project
 
 ## Cloud worker dispatch
 
+This example is Codex-only and requires a verified Codex Cloud environment and
+an adapter supplied by the adopter. Follow the portable worker path when the
+host lacks app-native proof.
+
 After the root has claimed a packet, resolved `resolved_execution_environment:
 cloud`, and committed/pushed the target branch, use the Cloud adapter available
-in the operator's environment. The starter does not ship an account-specific
+in the operator's environment. Workboard Core does not ship an account-specific
 Cloud API/CLI adapter. Whatever adapter is used must emit or provide the values
 needed for the packet's machine-readable receipt rather than pretending the
 Cloud transcript is the local worker thread:

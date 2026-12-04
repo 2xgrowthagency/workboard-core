@@ -1,5 +1,8 @@
 # Workboard Core
 
+Follow the [Quickstart](docs/QUICKSTART.md) to set up a private Workboard and
+run a manual smoke test from your agent.
+
 For versioned adopter onboarding and upgrades, use the
 [adopter readiness runbook](docs/adopter-readiness.md) for conformance checks and
 reviewable upgrade proposals without activation.
@@ -13,9 +16,12 @@ history, and credentials; Core owns the portable behavior they reuse.
 
 ## What this is
 
-Workboard is a shared filesystem/Git protocol:
+For issue-first work, GitHub issues are the default system of record for
+scope, ownership, and status. Workboard provides optional packet lanes for
+routing, execution, and proof:
 
-1. Write a task packet in `tasks/ready/`.
+0. Open or select a GitHub issue with scope, acceptance criteria, and guardrails.
+1. If you use packet lanes, write a task packet in `tasks/ready/` and link the issue by its absolute URL.
 2. A root orchestrator claims eligible work into `tasks/claimed/`.
 3. The orchestrator delegates each packet to a correctly-scoped worker thread/project.
 4. Each worker sends the persistent root task one final callback with immutable proof and the exact next lane.
@@ -23,23 +29,29 @@ Workboard is a shared filesystem/Git protocol:
 6. QA-passed work, or work that does not require QA, moves to `tasks/review/`.
 7. A human or context owner checks the verified outcome and moves it to `tasks/done/`.
 
-It does not require OpenClaw. It works with Codex Desktop, Claude Desktop, Claude Code, Codex CLI, OpenClaw, or any local agent that can read files, run commands, and use Git.
+Small teams can manage work directly in GitHub issues and skip packet lanes.
+The queue classifier and packet transitions below apply to packet-based work.
 
-Portable routing defaults root orchestration, implementation, documentation,
-tests, and routine QA to `gpt-5.6-sol` with medium reasoning. Packet overrides
-take precedence over project overrides, which take precedence over the portable
-default. High reasoning requires one of four machine-recognized task categories:
-`high_stakes`, `security_sensitive`, `repeatedly_blocked`, or
-`unusually_complex`. `gpt-5.6-luna` requires exact `bounded_high_volume`
-eligibility and independent verification.
+For a new setup, use a configured agent that can read files, run shell commands,
+and use Git. The legacy OpenClaw and Hermes onboarding path is retired.
+Existing deployments can follow their compatibility procedures. A live
+shutdown requires a verified remote backup and separate direct approval for
+that instance.
+
+Use the configured model and reasoning for each role. Resolve packet overrides
+first, project overrides second, and the portable defaults last. High reasoning
+requires one of four machine-recognized task categories: `high_stakes`,
+`security_sensitive`, `repeatedly_blocked`, or `unusually_complex`. A route
+subject to the eligibility gate requires exact `bounded_high_volume` eligibility
+and independent verification.
 
 The protocol version and portable capability inventory are declared in
 `workboard-capabilities.json`; validate it with
 `node scripts/check-workboard-capabilities.mjs --repo "$PWD"`. It records the
 current Core release, reusable capabilities, and implementation status so an
 adopter can distinguish supported behavior from tracked but unimplemented work.
-The manifest field remains named `starter_sync` in protocol 1.x for downstream
-compatibility; its source of truth is now Workboard Core.
+The `starter_sync` manifest field records the Workboard Core release or commit.
+Protocol 1.x retains the field name for downstream compatibility.
 
 ## How the roles fit together
 
@@ -79,6 +91,15 @@ These are responsibility boundaries, not necessarily different vendors or models
 - the QA companion verifies fresh evidence without fixing or trusting the builder's conclusion;
 - the human or context owner makes the final judgment.
 
+| Core role | Typical owner | May merge? |
+| --- | --- | --- |
+| Intake | Assistant that records the request and acceptance criteria | No |
+| Root orchestrator | Router that assigns work and reconciles proof | No, routing grants no merge authority |
+| Builder | Worker that implements and opens the pull request | No |
+| Independent verifier | Non-author reviewer or QA companion | No, signs off on evidence |
+| Accountable human | Person who approves the result and sensitive actions | Only when separately authorized as merge owner |
+| Repository owner | Maintainer designated to merge approved changes | Yes, after checks, non-author sign-off, and human approval |
+
 ## Why use it
 
 Chat threads are bad source-of-truth. Workboard gives you:
@@ -115,7 +136,7 @@ git commit -m "Configure local workboard"
 
 Edit `projects.yaml` with your local project paths and the agent surface you use for each project.
 
-Then copy the template:
+For packet-based work, copy the template:
 
 ```bash
 cp templates/task-packet.md tasks/ready/$(date +%Y-%m-%d)-001-example-task.md
@@ -137,6 +158,21 @@ The root orchestrator is air traffic control. It should:
 
 Workers are pilots. Each worker gets one packet, one target path, and clear proof requirements.
 
+### Agent messaging rules
+
+Keep routine updates in a task log. Send messages for a requested action, a
+question, a blocker, or a decision waiting on a human. Assign one coordinator
+per brief and wake at most two peer agents for it. Send the required completion
+callback through the existing handoff contract.
+
+### Operator status
+
+Optionally track open asks with a GitHub `waiting` label or a private
+`asks/OPEN.md` ledger. Ask the root to read the queue lanes and that ledger and
+report, in order, what is waiting on a human (with the decision and owner), what
+is in flight, and what has landed. On an issue-only board, read issue state in
+place of packet lanes. Use queue summaries for active work.
+
 Ordinary polls never inspect, monitor, heartbeat, or babysit active task history.
 Claimed and active-QA packets consume capacity and lock their exact decoded
 `target_project_id` + `target_path` tuple. Ready work for other targets keeps
@@ -149,7 +185,7 @@ source `worker_creation_status: canonical` and `completion_callback_status: pend
 rejection. Callback failure emits
 `ROOT_RECONCILIATION_REQUIRED` with the same immutable proof and attempt ID.
 
-QA companions are inspectors. Linear-backed QA runs use separate `[qa][TEAM-123] <short label>` tasks inside the existing target project. They get the acceptance criteria, a pinned commit or immutable artifact, the required verification tools, and a local artifact directory. They report `PASS`, `FAIL`, or `BLOCKED`; they do not quietly fix the builder's work.
+QA companions are inspectors. Legacy Linear-backed QA runs use separate `[qa][TEAM-123] <short label>` tasks inside the existing target project. They get the acceptance criteria, a pinned commit or immutable artifact, the required verification tools, and a local artifact directory. They report `PASS`, `FAIL`, or `BLOCKED`; they do not quietly fix the builder's work.
 
 Do not turn the root orchestrator into a roaming implementation agent. That is how boards become soup.
 
@@ -161,7 +197,7 @@ docs/
   dependency-promotion.md   # promotion metadata and bounded root workflow
   task-packet-schema.md     # v2 metadata, transitions, validation, migration
   intake-guide.md           # how to write packets
-  automation-examples.md    # Codex/Claude/OpenClaw patterns
+  automation-examples.md    # control cycle and worker examples
   new-workboard-initialization.md # repo, controller, automation, and smoke setup
   github-codex-review-gate.md # exact-head hosted review and rework gate
   live-task-visibility.md   # app-native proof and portable fallback
@@ -291,6 +327,15 @@ Ready or pending-QA inventory never requests a pause. The memory file contains
 only version, outcome, hashed queue signature, streak, and timestamp; malformed,
 multiline, oversized, symlinked, or in-repo memory fails closed.
 
+### Event-first wakes
+
+After a manual smoke test, an adopter can wire GitHub events to wake the same
+root for an issue labeled `ready`, a pull request opened or merged, or CI
+failing on `main`. Core provides the control cycle. The adopter owns event
+delivery and can keep one low-frequency fallback sweep for changes it cannot
+observe. Serialize all entry points under the same root and retain the
+idle-pause rules for the fallback poll.
+
 After an outcome is known, Codex operators may run the optional read-only task
 finalizer described in [`docs/codex-task-finalization.md`](docs/codex-task-finalization.md).
 It accepts only explicitly named local rollout files and exact configured
@@ -414,8 +459,9 @@ The orchestrator must preflight these before delegation and require proof before
 
 Validate packet/project routing overrides with
 `scripts/check-model-routing.mjs`. It resolves packet, project, and portable
-sources in order, rejects unreasoned high escalation, and rejects Luna routes
-without exact `bounded_high_volume` eligibility and independent verification.
+sources in order and rejects unsupported escalations and eligibility metadata.
+Where the configured route requires an eligibility gate, validate exact
+`bounded_high_volume` and independent verification.
 Unknown, duplicate, missing-value, and misspelled CLI options fail closed.
 
 ## Execution environment and state authority
@@ -432,13 +478,15 @@ Repository bootstrap is not hosted-environment proof. The companion
 records variable/secret names, while Codex settings still own the hosted
 environment, network policy, and secret values.
 
-`task_state_authority` defaults to `workboard`. The Linear-authoritative value is
-`linear`, which requires a `linear_issue_key`, a concrete adapter certified
-against `scripts/linear-single-writer.mjs`, and single-writer state; there is no
-valid Workboard/Linear dual-write mode. See `docs/linear-single-writer.md` for
-stable identity, transaction recovery, execution-state capacity classification,
-capacity and lock retention, canonical
-worker and verifier readback, callback replay, and required canary proof.
+GitHub issues are the default work record for issue-first adopters. The
+`task_state_authority` field governs packet execution and defaults to
+`workboard`.
+
+Linear is retired as a default state authority. Existing adopters can
+explicitly configure the legacy `linear` mode with a `linear_issue_key`, a
+certified adapter, and a single state writer. The legacy contract in
+`docs/linear-single-writer.md` covers identity, recovery, capacity and locks,
+worker and verifier readback, callback replay, and required canaries.
 
 ## Ambiguous task creation
 
@@ -487,7 +535,10 @@ portable packet metadata, policy semantics, output encoding, and bounded review.
 - Each builder/QA task sends exactly one final callback to persistent `root_task_id`. Only callback `worker_task_id` matching canonical `worker_thread_id` and matching `worker_creation_attempt_id` can route; noncanonical callbacks are recovery evidence. Callback failure emits `ROOT_RECONCILIATION_REQUIRED`.
 - A task-creation timeout is ambiguous; no replacement is allowed without live app-native absence or unusability proof.
 - QA runs in a separate task and does not inherit the builder's conclusions as truth.
-- Every Linear-backed implementation title starts with its immutable issue key: `[TEAM-123] <short label>`. Dedicated QA is the only role prefix: `[qa][TEAM-123] <short label>`. State belongs in Linear and packet metadata, so it never replaces the issue key in an issue-bound title.
+- Codex app-native title mutation, saved-project readback, and the standalone
+  `CODEX_THREAD_ID` check apply on the Codex path. Portable roots record their
+  cycle outcome in the adopter's own status surface.
+- In legacy Linear mode, every implementation title starts with its immutable issue key: `[TEAM-123] <short label>`. Dedicated QA is the only role prefix: `[qa][TEAM-123] <short label>`. State belongs in Linear and packet metadata, so it never replaces the issue key in an issue-bound title.
 - Validate each requested title and exact app-native readback with `scripts/check-workboard-thread-title.mjs` before recording a builder or QA thread as canonical.
 - Root closeout titles are applied only after the final outcome is known, use `[idle|claimed|qa|review|blocked|done] <useful project or task label>`, and are app-native read back before success is claimed. Final `[poll]` titles are invalid. Token/phrase-aware validation rejects leading `WB`, `Workboard`, `poll`/`polling`, `queue check`, and `manual Workboard`, plus generic-only closeout/check/status labels, while permitting those character sequences inside larger real names. Unavailable or unverified title changes report the exact failed call, timeout/error, or requested-versus-observed mismatch.
 - Every verified builder, QA, and canonical task-creation recovery response reports both the raw canonical task ID and exactly the clickable `::created-thread{threadId="<RAW_TASK_ID>"}` directive with that same ID; other directive/link forms are unsupported.
@@ -499,7 +550,7 @@ portable packet metadata, policy semantics, output encoding, and bounded review.
 - Desktop delegation requires live app-native list/read proof; persisted helper or session metadata alone is not visibility proof.
 - An ambiguous app-native result keeps the source packet claimed, its exact target lock/capacity active, and duplicate routing forbidden until recovery resolves it.
 - A packet moves to blocked and releases its lock only after recovery proves no usable/canonical worker remains and records the exact next action.
-- Callbacks route only for the source packet's current canonical worker task ID and creation attempt ID. Hosts without app-native task APIs use the honest `portable_only` fallback, keep `worker_thread_id` empty, and return root reconciliation evidence instead of claiming canonical callback routing.
+- Callbacks route only for the source packet's current canonical worker task ID and creation attempt ID. Hosts without app-native task APIs default to the portable worker path. Set `worker_visibility_status: portable_only`, record the stable `worker_portable_session_id`, keep `worker_thread_id` empty, and return root reconciliation evidence.
 
 ## First training exercise
 

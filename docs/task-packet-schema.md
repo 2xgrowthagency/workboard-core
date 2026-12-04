@@ -29,17 +29,18 @@ section. It does not mutate packets.
   `target_lock_status`, `target_lock_project_id`, `target_lock_path`, acquired,
   and released timestamps. A lock tuple must exactly match the target tuple.
 - **Routing:** resolved `root_*`, `worker_*`, and `qa_*` model/reasoning fields
-  with reason category/note, Luna eligibility, and independent verification.
-  `dispatch_mode` is `app_native`, `portable_only`, or `pending`. Models are
-  exactly `gpt-5.6-sol` or `gpt-5.6-luna`; reasoning, escalation metadata,
-  Luna eligibility, and independent verification must form one valid route.
+  with reason category/note, eligibility, and independent verification.
+  `dispatch_mode` is `app_native`, `portable_only`, or `pending`. The
+  configured model, reasoning, escalation metadata, eligibility, and
+  independent verification must form one route accepted by the validators.
 - **Execution profile:** `execution_environment` records intent as `auto`,
   `cloud`, `worktree`, or `local`; `resolved_execution_environment` is
   persisted before claim. Cloud intent requires `cloud_environment_name` and a
   ready Codex Cloud environment plus network policy and variable/secret names
   (never values).
-  `task_state_authority` is `workboard` or `linear`, with a single-writer
-  policy; a Linear issue key is required when Linear is authoritative.
+  `task_state_authority` is `workboard` by default. The explicit legacy
+  `linear` mode requires a Linear issue key. Both modes use a single-writer
+  policy.
 - **Cloud dispatch receipt:** `cloud_dispatch_status` records whether the
   local root has preflighted, submitted, polled, completed, failed, blocked, or
   applied a Cloud task. Non-idle states retain the Cloud task ID when known,
