@@ -4,7 +4,7 @@ The protocol version is declared in `workboard-capabilities.json`. Before
 routing, a clone or automation may validate its capability inventory with
 `node scripts/check-workboard-capabilities.mjs --repo <WORKBOARD_PATH>`. Treat a
 missing, rejected, or stale manifest as unknown capability state, not permission
-to assume a feature exists. The schema, compatibility, starter synchronization,
+to assume a feature exists. The schema, compatibility, Workboard Core synchronization,
 clone adoption, and evidence-digest rules are defined in
 `docs/capability-manifest.md`.
 
@@ -39,6 +39,12 @@ only the canonical one-line invocation.
 
 ## Cloud workers and local receipts
 
+Codex Cloud dispatch is an optional Codex-only path with a verified environment
+and an adopter-provided adapter. Hosts without app-native task APIs default to
+[portable mode](live-task-visibility.md#portable-fallback). Record
+`worker_visibility_status: portable_only` and `worker_portable_session_id`
+and leave canonical `worker_thread_id` empty.
+
 The Workboard root remains the local control plane even when an implementation
 or QA worker runs in Codex Cloud. A Cloud dispatch must start from a pushed
 branch and a verified ready environment, then record the Cloud task ID, URL,
@@ -62,7 +68,7 @@ normative gates below.
 When a production-derived improvement changes this protocol, follow
 `docs/upstream-synchronization.md`. The same change must update the portable
 skill, task template, automation examples, focused tests, and a compatibility
-and migration record with a public starter issue/release adoption backlink.
+and migration record with a public Workboard Core issue/release adoption backlink.
 Run `scripts/check-upstream-sync.mjs` against an explicit local base ref before
 release. This contribution gate does not alter the runtime queue contracts.
 
@@ -644,6 +650,9 @@ multiple directives.
 
 ## State-first root closeout
 
+This Codex-only procedure requires app-native title tools. A portable root
+reports the final state and useful label in its adopter status surface.
+
 Wait until the cycle's final outcome is known before changing the root task
 title. Choose `[idle|claimed|qa|review|blocked|done] <useful project or task
 label>`; `[poll]`, `WB`, a `Workboard` prefix, or a generic `Workboard` label is
@@ -791,6 +800,8 @@ Required proof:
 For repositories that run Codex review from GitHub, follow
 `docs/github-codex-review-gate.md` before merge or final review completion.
 Independent QA and hosted review must both apply to the exact current PR head.
+For the general approval and ownership handoff, follow the
+[roles and merge rule](../ORCHESTRATOR.md#roles-and-merge-rule).
 
 A pending, unreadable, wrong-head, or valid-unresolved hosted review blocks
 merge when the repository or packet requires that review. Triage each finding

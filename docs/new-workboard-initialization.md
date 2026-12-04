@@ -9,8 +9,8 @@ Before setup, assign two deployment roles:
 
 - **Root controller** owns queue synchronization, claims, routing, callbacks,
   and state transitions.
-- **Local operator** configures local paths, saved projects, task surfaces, and
-  Codex automations.
+- **Local operator** configures local paths, the chosen agent's task surface,
+  and any host-specific automation.
 
 Record the real controller and operator names in the private adopter repository.
 The Core contract stays role-based so a new adopter cannot inherit another
@@ -47,13 +47,15 @@ Choose exactly one active root controller. The root controller owns Git
 synchronization, queue classification, claims, routing, callbacks, and Workboard
 state transitions.
 
-- The designated root controller is the active scheduled queue poller.
+- The designated root controller owns manual runs, event wakes, and any
+  fallback sweep.
 - The local operator's Codex polling automation is a paused manual fallback unless root
   ownership is explicitly handed over.
 - A Codex-only thread-hygiene automation may remain active because it does not
   read or mutate Workboard queue packets.
 - Before switching root control, pause the current poller, verify the paused
-  state, record the handoff, and only then enable the replacement.
+  state, disable the old event bindings if present, record the handoff, and
+  only then enable the replacement.
 
 Never run two controllers or a controller and local Codex automation as
 concurrent Workboard roots.
@@ -99,19 +101,22 @@ Read these files in order when adapting behavior:
 The root controller must receive the private Workboard path, the private repository remote,
 and the instruction to treat `ORCHESTRATOR.md` as its standing root contract.
 
-Configure one queue polling job from the generic root prompt in
-`docs/automation-examples.md`. The job must:
+Start with a manual cycle using the generic root prompt in
+`docs/automation-examples.md`. A host with no installed skill can follow the
+expanded instructions from its shell. The cycle must:
 
 - run from the Workboard checkout;
 - perform Git preflight before reading queue details;
 - run the queue classifier before packet or project reads;
-- use one external state file per automation, outside the repository;
+- use one external run-memory file per configured fallback poll, outside the
+  repository;
 - stop on idle, claimed-only, synchronization, authentication, or judgment
   outcomes exactly as the protocol requires;
 - create at most one worker for one creation-attempt ID;
 - verify the worker through the same native OpenClaw task surface when one is
   available;
-- require a one-shot completion callback to the canonical root task;
+- require a one-shot completion callback for a canonical worker and retain
+  portable completion as reconciliation evidence when using a portable worker;
 - commit and push every Workboard transition; and
 - pause only after the host reports and verifies the configured idle threshold.
 
@@ -119,27 +124,37 @@ If OpenClaw does not expose a native task create/list/read surface, use the
 portable worker contract. Record the portable session identity and do not claim
 app-native visibility or canonical task readback.
 
-Do not enable the recurring schedule yet. Run the initial smoke test first.
+Keep automatic wakes disabled until the initial smoke test passes. For
+[event-first wakes](automation-examples.md#event-first-wakes), wire your GitHub
+events to this root and keep at most one low-frequency fallback sweep. The
+fallback uses the existing idle-pause rules. If events are unavailable, use
+only the fallback schedule.
 
 ## Phase 3: Prepare the Local Operator
 
 The local operator should receive a private, board-specific operator file created from
-`templates/local-operator-setup.md`. The root controller may generate that file in the private
-Workboard repository after the operator supplies the local paths and saved project
-names.
+`templates/local-operator-setup.md`. The root controller may generate that file
+in the private Workboard repository after the operator supplies the checkout
+paths and any host-specific bindings.
 
 The local operator's setup must include:
 
 1. A local clone of the private Workboard.
-2. A saved Codex project for the Workboard checkout.
-3. A saved Codex project for every local target repository that Codex may open.
-4. Exact project-path readback before any task is delegated.
-5. A paused manual Workboard poll automation using the same portable polling
-   contract as the designated root controller.
-6. An optional active Codex thread-hygiene automation scoped only to Codex task
-   history, never Workboard packet state.
-7. Exact automation names, IDs, schedules, state-file locations, active/paused
-   status, manual trigger steps, and ownership notes.
+2. An agent that can run shell commands and Git in that checkout.
+3. A local clone at a verified absolute path for each target repository.
+4. GitHub CLI access for issues and pull requests. Run `gh auth status` and
+   verify access to the private repositories.
+5. A manual trigger for the same root cycle, with ownership and any enabled
+   event or fallback bindings recorded in the private setup file.
+
+### Codex Desktop only
+
+Authenticate on the intended host. Create a saved Codex project for the
+Workboard checkout and each target used for app-native dispatch. Verify exact
+project-path readback before delegating. Record any Codex automation's name,
+ID, schedule, state-file location, status, and owner. A separately scoped
+Codex thread-hygiene automation may remain active when it never reads or
+writes Workboard packet state.
 
 The local operator file belongs in the private Workboard, not public Core. Do
 not put private paths, automation IDs, credentials, or project names in
@@ -158,10 +173,12 @@ The worker handoff must contain this exact bounded instruction:
 
 > This is a harmless Workboard dispatch smoke test. Do not modify files,
 > repositories, automations, external services, or settings. Reply exactly
-> `SMOKE_TEST_OK`, send the required completion callback to the canonical root
-> task, and stop.
+> `SMOKE_TEST_OK`, return the required completion evidence to the root through
+> the selected handoff, and stop.
 
-The packet acceptance criteria are:
+The packet acceptance criteria are below. A Codex root verifies its title
+through the app-native tools. A portable root uses a state-first heading in
+its outcome report.
 
 1. The packet validates with `scripts/check-task-packet.mjs`.
 2. A manual root cycle or a manual trigger of the real polling automation sees
@@ -171,11 +188,15 @@ The packet acceptance criteria are:
    session.
 5. Native create/list/read proof records the same attempt ID, task ID, target,
    cwd, title, and handoff, or the packet truthfully records `portable_only`.
-6. The worker returns exactly `SMOKE_TEST_OK` and sends one completion callback
-   with matching packet, task, attempt, and immutable target identity.
-7. The root reconciles the callback and moves the packet to `tasks/review/`.
-8. The local operator or designated reviewer verifies the smoke evidence, records the
-   review transition, and only then moves the packet to `tasks/done/`.
+6. The worker returns exactly `SMOKE_TEST_OK` with packet, attempt, and
+   immutable target identity. A canonical worker also sends one completion
+   callback with its matching task ID.
+7. On the canonical path, the root reconciles the callback and moves the packet to `tasks/review/`.
+   On the portable path, the root records session, checkout, handoff, and
+   completion proof as reconciliation evidence. Retain the packet and its
+   lock until there is a verified reconciliation path.
+8. With valid transition evidence, the local operator or designated reviewer
+   verifies the smoke result, records the review transition, and only then moves the packet to `tasks/done/`.
 9. A second poll while the task is claimed creates no duplicate worker.
 10. The completed root uses a useful state-first title; each Linear-backed
    implementation worker uses `[TEAM-123] <short label>` and QA uses
@@ -196,16 +217,18 @@ creating another worker.
 
 After the initial manual smoke passes:
 
-1. Enable the designated root controller's polling schedule.
-2. Add one second harmless packet labeled as the scheduled-poll smoke test.
-3. Let the schedule, not a direct operator prompt, discover and dispatch it.
+1. Enable only the chosen automatic wake path for the designated root.
+2. Add one second harmless packet for the automated wake smoke test.
+3. Let the chosen GitHub event or fallback schedule wake the root and discover
+   the packet. Verify preflight and queue classification.
 4. Apply the same no-write instruction and acceptance criteria.
 5. Verify that the local operator's fallback queue poll remains paused.
-6. Record the scheduled run ID, worker identity, callback, final packet path,
-   and no-duplicate proof.
+6. Record the trigger and run identity, worker evidence, callback or
+   reconciliation evidence, final packet path, and no-duplicate proof.
 
-Only after both the initial dispatch smoke and scheduled-path smoke pass should
-normal ready work be added or a recurring cadence be left active.
+Only leave an automated path active after both canaries pass for that path.
+If the adopter also enables a fallback sweep, prove it separately with the same
+single-root and idle-pause controls.
 
 ## Initialization Is Complete When
 
@@ -215,7 +238,8 @@ normal ready work be added or a recurring cadence be left active.
 - the designated controller is the only active root controller;
 - the local operator has a private local operator guide and a paused fallback poller;
 - the first packet completed the initial dispatch smoke test;
-- the scheduled polling path completed its own smoke test;
+- the enabled automatic wake path completed its own smoke test. If used, the
+  scheduled polling path completed its own smoke test;
 - duplicate prevention and callback reconciliation were observed; and
 - the initialization record is committed without credentials or private
   runtime output.

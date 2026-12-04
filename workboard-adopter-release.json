@@ -28,19 +28,25 @@
     },
     {
       "path": "ORCHESTRATOR.md",
-      "sha256": "fe83fcd7e1d6b47c5c726b41e127b45c8b18129944b38c9330668cade3c8ee04",
+      "sha256": "aeb8af278e1cee4b4aed21709c96b1cf1931cce8c3cf5dce69fee51cfd11e758",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "README.md",
-      "sha256": "bde642ea8f90a100952952da9fed106c7de09deeb4591f18d7356493723e52b8",
+      "sha256": "5f962c77e103168359a4aae6f4046526db2a88c9954c0af3b300be703463c9e7",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "RELEASE.md",
       "sha256": "3242166dc2527bb8a25591caaae814b3caee2100ad04e77a599f852c33dba5a1",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/QUICKSTART.md",
+      "sha256": "be5f4a9549269740edb255b90604241b893380faad06a97e63aa0fdabacfeac8",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -52,7 +58,7 @@
     },
     {
       "path": "docs/automation-examples.md",
-      "sha256": "865549c13144b29f06722a287c21a3aa78e7a63036f303f41635ba4b06d556fa",
+      "sha256": "e2d1606197683618428dec4b1741a7c7de84a43c9ac62ff33592b1a59059dd51",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -76,13 +82,13 @@
     },
     {
       "path": "docs/github-codex-review-gate.md",
-      "sha256": "ad417321993ccc041bdbc57a3b2d494df6f90ba56beedede9010c3ae638e8846",
+      "sha256": "282412bddc91ded9926b799894e227a275c8879b708361d0aad2e79a29e70a5d",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/intake-guide.md",
-      "sha256": "f57c2b72fd580d047bc2921c648402bc89b321c111b2bda5aee56a77eb0fa923",
+      "sha256": "54c63b1af96766f3a94c6e7e1a3a826ed1eea73dcb6c0361b4e88f935bf3c37a",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -100,19 +106,19 @@
     },
     {
       "path": "docs/live-task-visibility.md",
-      "sha256": "98fc5d231bba9ba50d1a92cac202948c8098838ec72f8820f0fb4f1abe80b67a",
+      "sha256": "7e25e8c65572e6c401c5e520c5bda6782f40f8bcca4c4cf2953a477e048b879d",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/new-workboard-initialization.md",
-      "sha256": "6c285e04f6d445dddc97a34daae6f73c0c7311c7caa23e7a15576915488a214a",
+      "sha256": "ce8e5529f6499af559bb05fcfb191b27ee7d96720ac9850111d3b74a7360ea64",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/orchestrator-protocol.md",
-      "sha256": "e3b403c775973c291f8a6ec08f534735f34e00f781a70fb1b3aff0649a603a3b",
+      "sha256": "82c8e70a26027fbda3662782caba4d4de43fd412a7e5690a9f00b6c7019d84cf",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -202,7 +208,7 @@
     },
     {
       "path": "docs/team-onboarding.md",
-      "sha256": "d963ac51dc2a124908dbc00bc8efc460960da29800dc920e7fbc3f15d32edd1f",
+      "sha256": "d3c3994b7b05799d3916b7db887f03f326c35ee5e8b0f120849d0249905dc118",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -214,7 +220,7 @@
     },
     {
       "path": "projects.example.yaml",
-      "sha256": "c4e1618031deaf91a57bf4e26b9b80e04e4e89807b2931954f06a300a500e3e2",
+      "sha256": "b9ddb73797bd4304627199a9a66e2ff6b1dfcd106007760c07600fa051d27c9d",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -538,7 +544,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "f79134aab22f226912462d548b9156b12ffdf43e30238710e9f80cae91b982bb",
+      "sha256": "20455d4ff792c106c05e6f21e20c9dd603bd89ede0644eb030ddfd7c939b9b93",
       "mode": "100644",
       "delivery": "patch"
     }

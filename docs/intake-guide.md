@@ -38,6 +38,11 @@ A Workboard task packet is a contract. If it is vague, the worker will either st
 
 ## Suggested creation flow
 
+0. Open or select a GitHub issue and agree on scope, acceptance criteria, and
+   guardrails. If you use packet lanes, link the source issue by its absolute
+   URL in the packet's Context section and fill the existing GitHub issue fields
+   as applicable. Small teams can use the issue as the work contract and skip
+   the packet steps below.
 1. Copy `templates/task-packet.md` into `tasks/ready/YYYY-MM-DD-001-short-slug.md`.
 2. Fill metadata and all acceptance/proof sections.
 3. Check that `target_project_id` exists in `projects.yaml`.

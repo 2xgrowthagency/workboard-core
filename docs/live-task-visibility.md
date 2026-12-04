@@ -158,6 +158,9 @@ node scripts/check-workboard-thread-title.mjs \
 
 ## State-first root closeout
 
+This section applies to Codex roots using app-native title tools. A portable
+root records its final state and useful label in the adopter's status surface.
+
 Close out the root task only after the cycle's final outcome is known:
 
 1. Map the final outcome to its real state: `idle`, `claimed`, `qa`, `review`,
@@ -177,9 +180,9 @@ Close out the root task only after the cycle's final outcome is known:
    timeout/error text, requested title, and observed title when available. Never
    claim or imply a successful rename without matching readback.
 
-Before a standalone closeout, read the current root task ID directly from the
-portable process environment. This executable preflight uses the same source as
-the checker on every Node-supported host:
+Before a Codex-only standalone closeout, read the current root task ID directly
+from the process environment. This executable preflight uses the same source
+as the checker on every Node-supported host:
 
 ```bash
 node -e 'const id=process.env.CODEX_THREAD_ID||"";if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)){console.error("invalid CODEX_THREAD_ID");process.exit(1)};console.log(id)'
@@ -297,8 +300,9 @@ uncertain.
 
 ## Portable fallback
 
-When app-native task APIs are genuinely unavailable, the orchestrator may use a
-terminal, CLI session, or another host-supported worker surface from the exact
+When app-native task APIs are genuinely unavailable, portable mode is the
+default. The orchestrator may use a terminal, CLI session, or another
+host-supported worker surface from the exact
 `target_path`. Generate `worker_creation_attempt_id` before starting it and
 record `worker_creation_surface`, stable session identity when available, cwd,
 title, and the exact handoff receipt. Store a stable portable session ID in
