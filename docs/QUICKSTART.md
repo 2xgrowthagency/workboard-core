@@ -41,10 +41,11 @@
    App-native saved projects are part of the Codex Desktop setup. Other
    hosts can use portable worker sessions. [Onboarding checks](team-onboarding.md#validate-the-checkout)
 
-3. **File an issue.** Give it a bounded outcome, acceptance criteria, and
-   guardrails. Use the issue alone if you manage work in GitHub. If you
-   want packet lanes, create a packet and put the issue's absolute URL in
-   its Context section. [Intake guide](intake-guide.md#suggested-creation-flow)
+3. **File a GitHub issue.** Use GitHub issues as the system of record for
+   scope, ownership, and status. Give the issue a bounded outcome, acceptance
+   criteria, and guardrails. If you want packet lanes for execution and
+   proof, create a packet and put the issue's absolute URL in its Context
+   section. [Intake guide](intake-guide.md#suggested-creation-flow)
 
 4. **Run a manual dispatch smoke test.** Give a single worker a disposable
    or no-write target and ask it to return `SMOKE_TEST_OK`. On an issue-only

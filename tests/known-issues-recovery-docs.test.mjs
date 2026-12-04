@@ -63,7 +63,7 @@ test('guide maps known issues and preserves core contracts', () => {
   for (const issue of [15, 16, 17, 18, 19, 20]) {
     assert.match(guide, new RegExp(`workboard-core/issues/${issue}\\b`));
   }
-  assert.match(guide, /`gpt-5\.6-sol` medium default/);
+  assert.match(guide, /model routing uses the configured model and reasoning/);
   assert.match(guide, /dependency promotion remains root-owned/);
   assert.match(guide, /Git preflight still runs\s+before classification/);
   assert.match(guide, /ROOT_RECONCILIATION_REQUIRED/);

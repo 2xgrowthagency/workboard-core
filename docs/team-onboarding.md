@@ -4,6 +4,11 @@ Use this guide for a facilitated Workboard pilot. It gives every participant a
 safe hands-on path without confusing a training clone with a production
 adopter or enabling an unverified scheduler.
 
+Use GitHub issues as the default system of record for scope, ownership, and
+status. Packet lanes can track execution and proof for an issue. Linear is
+retired as a default state authority. Its legacy adapter is for adopters that
+explicitly configure and certify it.
+
 ## Choose the lane first
 
 - **Training sandbox:** use a clean clone of Workboard Core, a disposable
@@ -76,7 +81,10 @@ app-native task APIs are unavailable.
 
 ## Manual dispatch canary
 
-Use the no-write packet in `docs/new-workboard-initialization.md`. Prove:
+For issue-only training, use the Quickstart's no-write issue and record the
+single worker dispatch, its result, and the review in that GitHub issue.
+When using packet lanes, use the no-write packet in
+`docs/new-workboard-initialization.md`. Prove:
 
 1. Exactly one root owns the cycle.
 2. Git preflight and queue classification pass.
@@ -96,7 +104,9 @@ record the exact blocker. Do not retry by creating a second worker.
 
 ## Scheduled-path canary
 
-Only after the manual canary passes:
+After the manual canary passes, test the chosen wake path. For issue-only work,
+use a second no-write issue and verify a single dispatch before leaving the
+binding enabled. For packet-based work:
 
 1. Bind the adopter's chosen [event wake](automation-examples.md#event-first-wakes)
    or fallback schedule to the one root cycle.
@@ -112,8 +122,8 @@ allows it. A code-complete adopter may still be operationally `NOT_INSTALLED`.
 
 ## Two-hour facilitator agenda
 
-- **0-15 minutes:** mental model and state authority: GitHub work contract,
-  Linear state/ownership, Workboard execution/proof, Codex workers.
+- **0-15 minutes:** issue ownership and status in GitHub, optional Workboard
+  packet execution and proof, and the worker handoff.
 - **15-30 minutes:** demonstrate one known-good manual cycle and its proof.
 - **30-55 minutes:** machine prerequisites, authentication, repositories,
   runtime-specific bindings, and exact checkout verification.
@@ -126,14 +136,12 @@ allows it. A code-complete adopter may still be operationally `NOT_INSTALLED`.
 
 ## Exit criteria
 
-The shared Linear Ready view is ordered by Priority, with older issues first
-inside each priority. The orchestrator uses that same rule and claims the first
-eligible unlocked ticket from the top down. To move work up or down, change its
-Linear priority; manual drag position is not consumed by the approved tool
-binding.
+Each participant can find the GitHub issue, identify its owner and current
+status, and link the review or execution proof. When using packet lanes, they
+can also locate the linked packet and determine its execution state.
 
-Each participant can explain the state model, identify the one root controller,
-locate the assigned Workboard and target, run the validation commands, invoke
-the one-line manual cycle, show worker/callback proof, and state whether their
-scheduler is intentionally active or paused. Unresolved configuration gaps are
-tracked as issues; they are not patched from memory during the call.
+Each participant can explain the state model, identify the root controller,
+locate the assigned Workboard and target, and run the validation commands.
+Packet users can invoke the manual cycle and show the worker's callback or
+reconciliation evidence. Record unresolved setup gaps in GitHub issues and
+show whether the adopter's automatic wake path is active or paused.

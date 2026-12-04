@@ -2,6 +2,10 @@
 
 A Workboard task packet is a contract. If it is vague, the worker will either stall or improvise. Both are expensive.
 
+GitHub issues are the default system of record for issue-first intake,
+ownership, and status. Use a linked packet when you need execution lanes
+or a structured proof record.
+
 ## A good packet includes
 
 - One outcome, not a wishlist.
@@ -15,8 +19,9 @@ A Workboard task packet is a contract. If it is vague, the worker will either st
 - Execution intent (`auto`, `cloud`, `worktree`, or `local`) plus the named
   Codex Cloud environment, readiness, network policy, and variable/secret
   names when Cloud is requested. Never include secret values.
-- The state authority (`workboard` now, `linear` only after the Linear pilot)
-  and a single-writer update policy. Linear tasks include their issue key.
+- The packet execution authority (`workboard` by default) and a single-writer
+  update policy. The legacy `linear` mode requires explicit adopter
+  configuration, a certified adapter, and the legacy issue key.
 - Stop conditions.
 - Links or pasted task-local context.
 - `packet_schema_version: 2` metadata from the current template, including the
@@ -51,7 +56,8 @@ A Workboard task packet is a contract. If it is vague, the worker will either st
    project override, or portable default and writes the result before claim.
    High requires exactly `high_stakes`, `security_sensitive`,
    `repeatedly_blocked`, or `unusually_complex` in the role reason-category
-   field. Luna requires exact `bounded_high_volume` eligibility plus independent verification.
+   field. Routes subject to the eligibility gate require exact
+   `bounded_high_volume` eligibility plus independent verification.
    Do not use legacy `orchestrator_*` aliases.
 5. Append the initial transition log and run
    `node scripts/check-task-packet.mjs <packet> --lane ready` (or `backlog`).

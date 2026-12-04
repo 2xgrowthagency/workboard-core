@@ -92,12 +92,12 @@ test('ambiguous summaries and useful errors cannot authorize archival', () => {
   assert.match(contract, /IDLE_PAUSE_ACTION=none\|recommend\|pause/);
 });
 
-test('finalizer composes with dependency, idle, visibility, and Sol Medium contracts', () => {
+test('finalizer composes with dependency, idle, visibility, and model routing contracts', () => {
   assert.match(contract, /after any required\s+dependency promotion/i);
   assert.match(contract, /Ready or\s+pending-QA inventory suppresses claimed-only archival/i);
   assert.match(contract, /IDLE_PAUSE_REQUESTED=1/);
   assert.match(contract, /worker_creation_status: canonical/);
-  assert.match(contract, /gpt-5\.6-sol.*medium reasoning/i);
+  assert.match(contract, /use the configured model and\s+reasoning/i);
 
   for (const path of [
     'ORCHESTRATOR.md',

@@ -5,6 +5,9 @@ Workboard from Core. It covers repository ownership, root-controller
 setup, local operator setup, automation boundaries, and the required first-task
 smoke test.
 
+Start with the Quickstart for issue-only work in GitHub. The packet canaries
+in this guide apply when the adopter enables Workboard packet lanes.
+
 Before setup, assign two deployment roles:
 
 - **Root controller** owns queue synchronization, claims, routing, callbacks,

@@ -1,8 +1,15 @@
-# Linear single-writer orchestration
+# Legacy Linear single-writer adapter
 
-Linear may become the live task-state authority only through a concrete adapter
-that implements and certifies `scripts/linear-single-writer.mjs`. Documentation,
-labels, and a dependency-injected test harness are not a live poller.
+GitHub issues are the default system of record for issue-first Workboard
+adoption. Linear is retired as a default state authority. This contract keeps
+the legacy mode available for existing adopters that explicitly configure a
+concrete adapter and certify it against `scripts/linear-single-writer.mjs`.
+Documentation, labels, and a dependency-injected test harness are not a live
+poller.
+
+Before disabling an existing sync, export and verify a private backup and
+obtain separate approval from the accountable human. Keep active sync enabled
+while that approval is pending. Plan the state handoff around one writer.
 
 ## Portable profile
 

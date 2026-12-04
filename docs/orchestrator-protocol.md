@@ -246,9 +246,9 @@ review/QA/delegation evidence, canonical worker proof, and idle-pause blockers.
 Never edit or hard-delete SQLite rows. Finalization does not move packets,
 release locks, pause automations, or substitute for live visibility proof.
 
-This routine root work keeps the portable `gpt-5.6-sol` medium default. The
-normal packet/project precedence and validated high/Luna exceptions remain
-unchanged.
+This routine root work uses the configured model and reasoning. Apply the
+normal packet/project precedence and validate any overrides or eligibility
+requirements before dispatch.
 
 Claimed and active-QA lock values are metadata summaries in the form
 `packet_id|target_project_id|target_path`. Each component is percent-encoded so
@@ -294,13 +294,12 @@ Do not silently skip required tools. A packet with unmet builder proof cannot mo
 
 ## Model routing
 
-Use `gpt-5.6-sol` with medium reasoning as the portable default for root
-orchestration, implementation, documentation, tests, and routine QA. Resolve
-each role independently in this order:
+Use the configured model and reasoning for each role. Resolve each role
+independently in this order:
 
 1. Explicit task-packet model and reasoning.
 2. Explicit target-project model and reasoning.
-3. Portable `gpt-5.6-sol` medium defaults.
+3. Portable defaults from the routing validator.
 
 Packet and project overrides are intentional routing inputs, not defaults to
 rewrite. Template role fields stay blank so copied packets do not mask project
@@ -311,15 +310,14 @@ dispatch. Optional descriptive prose belongs in the separate
 `*_model_routing_reason_note`. Portable reasoning values are `low`, `medium`,
 and `high`; malformed or unsupported values fail closed.
 
-`gpt-5.6-luna` is allowed only at medium reasoning when the role's
-`*_luna_eligibility` is exactly `bounded_high_volume` and the matching
-`*_independent_verification` is `true`. Any other eligibility value or missing
-verification rejects the route. Luna output is not its own verification.
-No other model identifier is valid in a v2 packet. A reason note requires its
-recognized high-reasoning escalation category, and Luna eligibility is invalid
-for `gpt-5.6-sol`.
+The validators enforce which configured models are valid in a v2 packet.
+Where the route requires the eligibility gate, the role's `*_luna_eligibility`
+must be exactly `bounded_high_volume` and `*_independent_verification` must
+be `true`. The verifier checks the result separately. A reason note requires a
+recognized high-reasoning escalation category. The routing validator rejects
+eligibility metadata on routes that do not admit it.
 
-Validate any override, high escalation, or Luna route before dispatch:
+Validate any override, escalation, or route subject to the eligibility gate:
 
 ```bash
 node scripts/check-model-routing.mjs \
@@ -334,7 +332,7 @@ node scripts/check-model-routing.mjs \
 ```
 
 `MODEL_ROUTING_STATUS=REJECTED` or `CHECK_FAILED` is a routing hard stop. Include
-the resolved model, reasoning, source, reason category/note, Luna eligibility,
+the resolved model, reasoning, source, reason category/note, eligibility,
 and verification requirement in the create handoff and recovery record. Unknown,
 duplicate, missing-value, and misspelled CLI options return `CHECK_FAILED`. Do
 not infer model policy from private memory or unrelated task history.
@@ -358,8 +356,11 @@ successful Cloud run.
 
 ### Linear-ready state authority
 
-`task_state_authority: workboard` is the default. A Linear-authoritative task
-uses `task_state_authority: linear` plus a `linear_issue_key`. The state update
+GitHub issues are the default system of record for issue-first adoption.
+`task_state_authority: workboard` remains the packet execution default.
+Linear is retired as a default authority. Adopters with a configured,
+certified legacy adapter can use `task_state_authority: linear` plus a
+`linear_issue_key`. The state update
 policy remains `single_writer`: Workboard and Linear are not dual-write peers,
 and a Linear task must not have a mirrored packet under `tasks/`.
 

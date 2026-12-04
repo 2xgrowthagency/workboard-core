@@ -301,5 +301,5 @@ test('shared task packet preserves dependency promotion and model routing contra
   ]) assert.match(frontmatter, new RegExp(`^${field}:`, 'm'), `missing ${field}`);
 
   assert.match(packet, /`promotion_policy: auto` requires `ready_when: dependencies_satisfied`/);
-  assert.match(packet, /portable `gpt-5\.6-sol` medium default/);
+  assert.match(packet, /configured model and reasoning.*packet override first, then the project override, then the portable defaults/);
 });

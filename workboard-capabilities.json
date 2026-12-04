@@ -27,7 +27,7 @@
           "tests/workboard-control-cycle.test.mjs"
         ]
       },
-      "evidence_sha256": "3bf70ab58d8ad0ec66e799ace875cb7fee6d370c7db9c151a3205803e034b000"
+      "evidence_sha256": "84f6051b24a04fd72e3725c1d7ebab11efdd282f96c6c0c16efe3e0128a7efdb"
     },
     "queue_classifier": {
       "status": "supported",
@@ -42,7 +42,7 @@
           "tests/check-workboard-queue.test.mjs"
         ]
       },
-      "evidence_sha256": "3e2c27fe5fe1465d3c18a7d05edae9ecafffe57e00911ef18dd38b89aecf76b5"
+      "evidence_sha256": "08dd0e11979f1fd2773e90110c40f4a9d630e19e8467d77f1df0adee825f5a1f"
     },
     "target_locks": {
       "status": "supported",
@@ -58,7 +58,7 @@
           "tests/integrated-routing-lifecycle.test.mjs"
         ]
       },
-      "evidence_sha256": "e46d2060093a75f4fb62077267d36b8da3e037a7db80152646890b9e1041a9ad"
+      "evidence_sha256": "8d128fa0cf2261c5143bb9c2858adc2b17e4b82edfc93c4186785c8f4bfff67a"
     },
     "completion_callbacks": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/integrated-routing-lifecycle.test.mjs"
         ]
       },
-      "evidence_sha256": "2b50614f0ed124e480b5810f8f88363d04181b79eef7ad35e22179591c74254b"
+      "evidence_sha256": "78629d8549bcba1bfa84b8c1491d065b9e621d18c2ab2fa65aef251174aceb3e"
     },
     "independent_qa": {
       "status": "supported",
@@ -91,7 +91,7 @@
           "tests/integrated-routing-lifecycle.test.mjs"
         ]
       },
-      "evidence_sha256": "315021e8e6706a05d9513651795a4b07e5861d3c58f553655b96db3eeaeef244"
+      "evidence_sha256": "9402d584efec6fa63fb8248ff2359b1313ae05c9be58f172fc23c3c145c6b738"
     },
     "qa_publication": {
       "status": "supported",
@@ -107,7 +107,7 @@
           "tests/live-task-visibility-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "f2f45d2264ede2de4169baa7d6d027a0d0645151e4e9745252dd7beef1126c43"
+      "evidence_sha256": "b5e42064a129bc39b103f3a9434e1a8372d779323f0374a27baadae2e9f92ba9"
     },
     "dependency_promotion": {
       "status": "supported",
@@ -139,7 +139,7 @@
           "tests/codex-task-finalization-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "e4737e7676b654baf77b294f9f4977cde785b3ca14276a703a8de830981f58d5"
+      "evidence_sha256": "0d5fa4fcc0280ca2426fb562f4294f8ddbd2d8d3f9000817aa604861fa23dd1e"
     },
     "app_native_codex_routing": {
       "status": "supported",
@@ -170,7 +170,7 @@
           "tests/model-routing.test.mjs"
         ]
       },
-      "evidence_sha256": "ab7a1800ab1f9f2b0ffcd393c4ea4726756494d55f8a85e485c11b95ce022fdf"
+      "evidence_sha256": "db3ff04dde70b341a2250d2a114e3a89e7092e6a1f3704a97763991eeaad6b95"
     },
     "git_preflight": {
       "status": "supported",
@@ -186,7 +186,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "7dec2e315701a6d5db270cdb29cd6d719c8e735ead1dc1027382a67da5cf3eb5"
+      "evidence_sha256": "052d5fde729a9662c3d6079fb3f2bf718240de6abd8269f2855163077ad0b9a8"
     },
     "known_issues_recovery": {
       "status": "supported",
@@ -200,7 +200,7 @@
           "tests/known-issues-recovery-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "5e028a51d058f92192e3f1b8b768461371533900dbe19e369cd121b338972206"
+      "evidence_sha256": "629af1397babda87d66935fd9bb587edd63c0c75e40ff35afba3d77619d41e7e"
     },
     "closeout_links": {
       "status": "supported",
@@ -233,7 +233,7 @@
           "tests/check-task-packet.test.mjs"
         ]
       },
-      "evidence_sha256": "4c0f777560760dc54e363c3993bd046c06f2988051b880dd58d5aaa2d498da8f"
+      "evidence_sha256": "57d8a059768df0fc6fb1601a60966148a599de39326563a9646ef4d08d5dff82"
     },
     "execution_environment_routing": {
       "status": "supported",
@@ -251,7 +251,7 @@
           "tests/check-task-packet.test.mjs"
         ]
       },
-      "evidence_sha256": "40b30b5eab520b133798f88eab57ebd1fac1529789ffeb1a23a368912c901f1c"
+      "evidence_sha256": "2481633f73abb07c89a12da9b2439e8e67ba232d7004ef16b1a25b90155310a1"
     },
     "task_execution_profile": {
       "status": "supported",
@@ -269,7 +269,7 @@
           "tests/check-task-packet.test.mjs"
         ]
       },
-      "evidence_sha256": "c6faed83fc780e05de3686156def31e14443891fbfb9ab9015d6f24b52fad9d3"
+      "evidence_sha256": "0dbf012a0487b79358d0bdacf345b55563cf9656d307111a15f72e7091f5309a"
     },
     "linear_single_writer_engine": {
       "status": "supported",
@@ -285,7 +285,7 @@
           "tests/linear-single-writer.test.mjs"
         ]
       },
-      "evidence_sha256": "1a3e3fa42182db45c08a311749a0080169d717b5e411eef0299dc9e28a53d9fe"
+      "evidence_sha256": "129a5aae010990a4d0c325398e0b5a7b7d1dcf93fb3520ca592bee13ec36c4af"
     },
     "linear_single_writer": {
       "status": "not_implemented",
@@ -298,7 +298,7 @@
         ],
         "tests": []
       },
-      "evidence_sha256": "21e1f7240ca2eaf1ddf9743ccae2b96ec06e233bf65b9143083c35b7febe84ef"
+      "evidence_sha256": "fdf09e442f5d3a42a47de128c3974d75b67717e3e190851f15dfd7385319b302"
     },
     "linear_issue_first_thread_titles": {
       "status": "supported",
@@ -314,7 +314,7 @@
           "tests/workboard-thread-title.test.mjs"
         ]
       },
-      "evidence_sha256": "df8749b0b8286cb9c5b56aeb81e4d9e41bda910cdad55e523f9db0fee15355b7"
+      "evidence_sha256": "f1ea17eb5d61c0d7e0e99f63f198a779e4c1ef8238126e44018d8ac205172373"
     },
     "cloud_dispatch_receipts": {
       "status": "supported",
@@ -333,7 +333,7 @@
           "tests/check-task-packet.test.mjs"
         ]
       },
-      "evidence_sha256": "e61eb1b156d60c5a280d4b78b42cd11822f087e066b4bc463facaacae8d9cf17"
+      "evidence_sha256": "b240bdf7b62a93cf3e8307cc2ad00294dbba7e1f2c97345e97e4a38c32bd1c23"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -363,7 +363,7 @@
           "tests/adopter-readiness.test.mjs"
         ]
       },
-      "evidence_sha256": "662770713fb8d47dea8e2c3cb25b5be434beb2135b448e8ac705b8485a023b5b"
+      "evidence_sha256": "9d40c30488fe7b07152f7dfa3d27851541f97b838ed1d28554a0c7d0d1467594"
     }
   }
 }

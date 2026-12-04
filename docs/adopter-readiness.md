@@ -4,6 +4,11 @@ Use a pinned Core commit to prepare a reviewable adoption patch. Code conformanc
 and runtime activation are separate decisions. These commands never access an
 account, change a queue, apply a patch, push, or enable a scheduler.
 
+For new issue-first boards, use the Quickstart and keep GitHub issues as the
+system of record. The pinned readiness contract below still checks evidence
+for adopters using the legacy Linear adapter. A GitHub issue-only setup does
+not satisfy those legacy activation checks.
+
 ## Contract and ownership
 
 `workboard-adopter-release.json` schema 1 declares release/protocol versions,

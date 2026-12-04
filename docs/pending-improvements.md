@@ -130,11 +130,16 @@ Required behavior:
 
 ## P1: Defaults And Operator Experience
 
-### [ST-009: standardize Sol Medium model routing](https://github.com/2xgrowthagency/workboard-core/issues/9)
+### [ST-009: standardize configured model routing](https://github.com/2xgrowthagency/workboard-core/issues/9)
 
-Default root orchestration, implementation, documentation, tests, and routine QA to `gpt-5.6-sol` at medium reasoning.
+Use the configured model and reasoning for root orchestration, implementation,
+documentation, tests, and routine QA.
 
-Packet/project overrides take precedence. Escalate Sol to high only with a machine-recognized packet category of `high_stakes`, `security_sensitive`, `repeatedly_blocked`, or `unusually_complex`; keep descriptive prose separate. Reserve Luna Medium for exact `bounded_high_volume` eligibility with `independent_verification: true`.
+Packet and project overrides take precedence over portable defaults. High
+reasoning requires a machine-recognized packet category of `high_stakes`,
+`security_sensitive`, `repeatedly_blocked`, or `unusually_complex`. Keep
+descriptive prose separate. Where the route requires an eligibility gate, use
+exact `bounded_high_volume` and `independent_verification: true`.
 
 ### [ST-010: finish state-first task closeout and links](https://github.com/2xgrowthagency/workboard-core/issues/10)
 

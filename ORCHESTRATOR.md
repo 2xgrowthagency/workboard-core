@@ -29,7 +29,7 @@ You should:
 11. Route worker-complete packets that still require independent QA to `tasks/qa/`.
 12. Start a separate, product-read-only `[qa][<linear_issue_key>] <short label>` companion inside the existing target project with the acceptance criteria and pinned target evidence.
 13. Give every builder and QA create handoff the persistent source `root_task_id`, packet ID, current `worker_creation_attempt_id`, `target_project_id`, `target_path`, associated PR/issue URLs, and publication policy. Do not include a future worker task ID; app-native readback writes canonical `worker_thread_id` afterward.
-14. Resolve model and reasoning packet override first, project override second, and portable default last. Validate overrides/escalations with `scripts/check-model-routing.mjs` and include the resolved route, reason category/note, Luna eligibility, and verification setting in the handoff.
+14. Resolve model and reasoning packet override first, project override second, and portable default last. Validate overrides/escalations with `scripts/check-model-routing.mjs` and include the resolved route, reason category/note, eligibility, and verification setting in the handoff.
 15. Route QA `PASS` to `tasks/review/`, `FAIL` to `tasks/ready/`, and `BLOCKED` to `tasks/blocked/`; preserve prior QA head/result, durable artifact roots, publication receipts, and append/validate the exact transition.
 16. Move QA-not-required worker completions directly to `tasks/review/` with proof.
 17. Move other blocked packets to `tasks/blocked/` with exact blocker/proof.
@@ -139,20 +139,17 @@ surfaces; Worktrees do not isolate them.
 
 ## Model routing
 
-The portable default for root orchestration, implementation, documentation,
-tests, and routine QA is `gpt-5.6-sol` with medium reasoning. Resolve explicit
-packet fields first, project registry fields second, and these defaults last.
-Packet/project overrides may select another available model or reasoning level.
+Use the configured model and reasoning for each role. Resolve explicit packet
+fields first, project registry fields second, and the portable defaults last.
 
 Before using high reasoning, set the role's task-local
 `*_model_routing_reason_category` to exactly `high_stakes`,
 `security_sensitive`, `repeatedly_blocked`, or `unusually_complex`; optional
-prose belongs in `*_model_routing_reason_note`. High is an escalation, not a
-standing project default. Use `gpt-5.6-luna` only with medium reasoning when
-`*_luna_eligibility` is exactly `bounded_high_volume` and
-`*_independent_verification` is `true`. Run
-`node scripts/check-model-routing.mjs` before dispatching an override,
-high-reasoning route, or Luna route; a rejected route is a hard stop.
+prose belongs in `*_model_routing_reason_note`. Where the selected route
+requires the eligibility gate, set `*_luna_eligibility` to
+`bounded_high_volume` and `*_independent_verification` to `true`.
+Run `node scripts/check-model-routing.mjs` before dispatching an override,
+escalation, or route subject to the eligibility gate. Stop on rejection.
 
 ### Execution environment and state authority
 
@@ -169,9 +166,12 @@ Cloud packets may record required environment-variable and secret names, but
 never values. Codex Cloud secrets are available during setup and removed before
 the agent phase; do not assume an agent can read a secret after bootstrap.
 
-Use `task_state_authority: workboard` unless a concrete Linear adapter is
-installed and certified against `scripts/linear-single-writer.mjs`. A Linear
-task must carry its `linear_issue_key`; updates have one canonical writer.
+For issue-first work, GitHub issues record scope, ownership, and status.
+Optional packets carry execution and proof, with `task_state_authority:
+workboard` as the packet default. Linear is a legacy authority for adopters
+with an explicitly configured adapter certified against
+`scripts/linear-single-writer.mjs`. A legacy Linear task must carry its
+`linear_issue_key` and have one canonical state writer.
 Never mirror status into both systems. Certification requires stable member-ID
 identity binding, serialized admission, fresh capacity and exact target-lock
 readback, execution-state classification that excludes human review from worker
