@@ -46,7 +46,7 @@
     },
     {
       "path": "docs/QUICKSTART.md",
-      "sha256": "be5f4a9549269740edb255b90604241b893380faad06a97e63aa0fdabacfeac8",
+      "sha256": "87c108aad9761cf8d69bb27d5e69bab223255c827e19ab2e0736077e34560f54",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -112,7 +112,7 @@
     },
     {
       "path": "docs/new-workboard-initialization.md",
-      "sha256": "ce8e5529f6499af559bb05fcfb191b27ee7d96720ac9850111d3b74a7360ea64",
+      "sha256": "6df7b9e612f26a0defc8cc8be393b8b44a6fe5f79c6ed3afb6a33a889fb490c0",
       "mode": "100644",
       "delivery": "patch"
     },

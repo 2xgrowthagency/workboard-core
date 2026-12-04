@@ -15,22 +15,29 @@
    ```
 
    Fill in the verified absolute Workboard and target checkout paths in
-   `projects.yaml`. Keep credentials outside the repository. Commit the
-   private configuration and push `main` to your private `origin`. [Private
-   repository setup](new-workboard-initialization.md#recommended-repository-shape)
+   `projects.yaml`. Keep credentials outside the repository. Commit and push
+   the configuration to your private `origin`:
+
+   ```bash
+   git add projects.yaml
+   git commit -m "Configure private Workboard"
+   git push -u origin main
+   ```
+
+   [Private repository setup](new-workboard-initialization.md#recommended-repository-shape)
 
 2. **Pick one root agent and validate the checkout.** Use an agent that can
    run shell commands and Git at the Workboard root. Leave scheduling and
    event wakes disabled. From a clean, pushed `main`, run:
 
    ```bash
-   node scripts/check-workboard-git-preflight.mjs --repo "$PWD"
-   # Continue only on GIT_PREFLIGHT_STATUS=READY or UPDATED.
-   node scripts/check-workboard-capabilities.mjs --repo "$PWD"
-   node scripts/check-workboard-queue.mjs --repo "$PWD" --capacity 1
+   node scripts/check-workboard-git-preflight.mjs --repo "$PWD" &&
+     node scripts/check-workboard-capabilities.mjs --repo "$PWD" &&
+     node scripts/check-workboard-queue.mjs --repo "$PWD" --capacity 1
    ```
 
-   Expect a valid capability manifest and an empty queue on a new board.
+   Continue after preflight reports `READY` or `UPDATED`, the capability
+   manifest reports `VALID`, and the new queue reports `NOTHING_TO_CLAIM`.
    App-native saved projects are part of the Codex Desktop setup. Other
    hosts can use portable worker sessions. [Onboarding checks](team-onboarding.md#validate-the-checkout)
 

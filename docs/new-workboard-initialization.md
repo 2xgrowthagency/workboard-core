@@ -118,7 +118,8 @@ expanded instructions from its shell. The cycle must:
 - require a one-shot completion callback for a canonical worker and retain
   portable completion as reconciliation evidence when using a portable worker;
 - commit and push every Workboard transition; and
-- pause only after the host reports and verifies the configured idle threshold.
+- apply the existing idle-pause rules to any fallback poll and verify the
+  paused state on the host.
 
 If OpenClaw does not expose a native task create/list/read surface, use the
 portable worker contract. Record the portable session identity and do not claim
@@ -236,7 +237,8 @@ single-root and idle-pause controls.
 - capability validation and the full test suite pass;
 - `projects.yaml` contains only real, verified routing targets;
 - the designated controller is the only active root controller;
-- the local operator has a private local operator guide and a paused fallback poller;
+- the local operator has a private setup guide, and any alternate poller is
+  paused;
 - the first packet completed the initial dispatch smoke test;
 - the enabled automatic wake path completed its own smoke test. If used, the
   scheduled polling path completed its own smoke test;
