@@ -28,13 +28,13 @@
     },
     {
       "path": "ORCHESTRATOR.md",
-      "sha256": "506cf97cf858ebe6c87d058dadb6a4746967638ae8ef2f092d5fc95da962edc6",
+      "sha256": "fcef80558198ce36470dde433461daf08eb0bf0756388a0fee3b81790149f239",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "README.md",
-      "sha256": "e0d5a7b685ce60fc51d4fe45a9c42f6123c06f43fe45ec6c6b7a9423706ef7a8",
+      "sha256": "84dd6b81a09ed29b67d21878027d18f2a53faa5e4a11408095759740b15d4571",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -544,7 +544,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "f533b00f93dcfd009100f7be09f020da3daa33af3246d6f9da29383d149fea8c",
+      "sha256": "48a866883034b4cd5fa49eb9a88d6f78f16efa94c93cb7593233cf7d899a7af0",
       "mode": "100644",
       "delivery": "patch"
     }

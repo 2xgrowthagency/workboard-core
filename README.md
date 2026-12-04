@@ -32,7 +32,11 @@ routing, execution, and proof:
 Small teams can manage work directly in GitHub issues and skip packet lanes.
 The queue classifier and packet transitions below apply to packet-based work.
 
-It does not require OpenClaw. It works with Codex Desktop, Claude Desktop, Claude Code, Codex CLI, OpenClaw, or any local agent that can read files, run commands, and use Git.
+For a new setup, use a configured agent that can read files, run shell commands,
+and use Git. The legacy OpenClaw and Hermes onboarding path is retired.
+Existing deployments can follow their compatibility procedures. A live
+shutdown requires a verified remote backup and separate direct approval for
+that instance.
 
 Use the configured model and reasoning for each role. Resolve packet overrides
 first, project overrides second, and the portable defaults last. High reasoning
@@ -193,7 +197,7 @@ docs/
   dependency-promotion.md   # promotion metadata and bounded root workflow
   task-packet-schema.md     # v2 metadata, transitions, validation, migration
   intake-guide.md           # how to write packets
-  automation-examples.md    # Codex/Claude/OpenClaw patterns
+  automation-examples.md    # control cycle and worker examples
   new-workboard-initialization.md # repo, controller, automation, and smoke setup
   github-codex-review-gate.md # exact-head hosted review and rework gate
   live-task-visibility.md   # app-native proof and portable fallback

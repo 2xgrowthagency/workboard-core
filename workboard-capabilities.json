@@ -91,7 +91,7 @@
           "tests/integrated-routing-lifecycle.test.mjs"
         ]
       },
-      "evidence_sha256": "9402d584efec6fa63fb8248ff2359b1313ae05c9be58f172fc23c3c145c6b738"
+      "evidence_sha256": "52e88f76bbc4b98d6f7dfec82cb298db308a5dd2c614bedbc87f5df43d2c500b"
     },
     "qa_publication": {
       "status": "supported",
@@ -107,7 +107,7 @@
           "tests/live-task-visibility-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "b5e42064a129bc39b103f3a9434e1a8372d779323f0374a27baadae2e9f92ba9"
+      "evidence_sha256": "84735587a183976bc7fdd643d83a3b0ebc3c80b2489b4cf962fb7d338d2e056b"
     },
     "dependency_promotion": {
       "status": "supported",
@@ -170,7 +170,7 @@
           "tests/model-routing.test.mjs"
         ]
       },
-      "evidence_sha256": "db3ff04dde70b341a2250d2a114e3a89e7092e6a1f3704a97763991eeaad6b95"
+      "evidence_sha256": "df6d3ba758a7b2e61a6f6475adcf4dcf09a97c09f84d1713bfda7ffa06792a60"
     },
     "git_preflight": {
       "status": "supported",

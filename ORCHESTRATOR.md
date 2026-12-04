@@ -3,7 +3,11 @@
 New to Workboard? Start with the [Quickstart](docs/QUICKSTART.md). Use this
 document as the root controller's reference.
 
-You can run the orchestrator from Codex Desktop, Claude Desktop, Claude Code, Codex CLI, OpenClaw, or another local agent. The tool does not matter as much as the loop discipline.
+Run the orchestrator from a configured agent that can read files, run shell
+commands, and use Git. The legacy OpenClaw and Hermes onboarding path is
+retired. Existing deployments can follow their compatibility procedures.
+Before any live shutdown, verify the instance's remote backup and obtain
+separate direct approval.
 
 If this is an uninitialized or newly derived Workboard, stop here and complete
 `docs/new-workboard-initialization.md` before running the queue. Keep automatic
@@ -202,7 +206,7 @@ Use `projects.yaml` as the routing source of truth.
 - Codex Desktop: use app-native project selection and task creation when exposed, then verify one candidate's exact title, saved-project binding, target project root, resolved Local/Worktree mode, execution cwd kind, host/local identity, and handoff through live list/read tools before writing canonical `worker_thread_id`.
 - Claude Desktop: create/open a worker chat in the project matching the packet target path.
 - Claude Code or Codex CLI: launch from an explicitly prepared checkout matching the resolved environment, paste the packet plus worker handoff, record `worker_portable_session_id`, leave canonical `worker_thread_id` empty, and mark the visibility status `portable_only`.
-- OpenClaw or other agents: start a bounded sub-agent/session with the packet target path, packet text, and proof requirements.
+- Other configured agents: start a bounded sub-agent or worker session with the packet target path, packet text, and proof requirements.
 
 If the target project/path is missing, block and ask. Do not improvise.
 
