@@ -16,7 +16,9 @@ a private Git repo and an agent that can read files, run commands, and use Git.
 ## Quick start
 
 Check Git sync, an empty queue, and the capability manifest on a clean clone.
-Read-only—this does not dispatch a worker or start a scheduler.
+The Git preflight fetches `origin/main` and may fast-forward your local `main`
+branch when it is clean and behind; these commands do not dispatch a worker or
+start a scheduler.
 
 ```sh
 git clone https://github.com/2xgrowthagency/workboard-core.git &&
@@ -31,7 +33,7 @@ node scripts/check-workboard-git-preflight.mjs --repo "$PWD" &&
   node scripts/check-workboard-capabilities.mjs --repo "$PWD"
 ```
 
-Expect `GIT_PREFLIGHT_STATUS=READY` (or `UPDATED` if `main` moved),
+Expect `GIT_PREFLIGHT_STATUS=READY` (or `UPDATED` if local `main` fast-forwarded),
 `QUEUE_STATUS=NOTHING_TO_CLAIM` (`READY=0`, `AVAILABLE_CAPACITY=8`), and
 `CAPABILITY_MANIFEST_STATUS=VALID`. Stop at the first error.
 
