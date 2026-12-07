@@ -32,7 +32,7 @@
       ],
       "properties": {
         "classification": {
-          "const": "backward-compatible"
+          "enum": ["backward-compatible", "behavior-change", "breaking"]
         },
         "minimum_reader_schema_version": {
           "const": 1
@@ -80,24 +80,15 @@
     "capabilities": {
       "type": "object",
       "required": [
-        "queue_classifier",
+        "github_issue_briefs",
+        "role_boundaries",
+        "exact_head_qa_receipts",
         "target_locks",
-        "completion_callbacks",
-        "independent_qa",
-        "qa_publication",
-        "dependency_promotion",
-        "task_finalization_hygiene",
-        "app_native_codex_routing",
-        "model_routing",
-        "task_execution_profile",
-        "linear_single_writer_engine",
-        "linear_single_writer",
-        "linear_issue_first_thread_titles",
         "git_preflight",
-        "known_issues_recovery",
-        "closeout_links",
-        "task_packet_schema",
-        "upstream_synchronization"
+        "fail_closed_recovery",
+        "adopter_tailoring",
+        "upstream_synchronization",
+        "adopter_readiness"
       ],
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9_]*$"

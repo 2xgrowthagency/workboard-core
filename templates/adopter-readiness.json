@@ -8,14 +8,10 @@
     "accountable_operator": "missing",
     "repository_ownership": "missing",
     "github_auth": "missing",
-    "linear_membership": "missing",
-    "operator_executor_labels": "missing",
+    "brief_intake_path": "missing",
     "project_host_binding": "missing",
-    "private_adapter": "missing",
-    "adapter_certification": "missing",
-    "manual_claim_canary": "missing",
-    "manual_callback_canary": "missing",
     "independent_qa": "missing",
+    "merge_authority": "missing",
     "rollback_plan": "missing"
   }
 }

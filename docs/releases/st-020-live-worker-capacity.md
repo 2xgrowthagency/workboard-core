@@ -9,6 +9,8 @@ downstream_adoption_reference: https://github.com/2xgrowthagency/workboard-core/
 
 # ST-020: Live worker capacity
 
+> **Historical (v1):** This release note documents the retired `/tasks/` queue and Linear era and is preserved for history. See [ST-025](st-025-current-operating-model.md) for the current operating model.
+
 ## Compatibility note
 
 Linear workflow state is no longer treated as proof that a worker exists.

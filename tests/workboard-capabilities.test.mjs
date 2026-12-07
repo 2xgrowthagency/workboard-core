@@ -54,82 +54,32 @@ function fixture() {
   return { root: target, manifest };
 }
 
-test('current manifest validates every merged capability through ST-024', () => {
+test('current manifest validates every live protocol 2.0.0 capability through ST-025', () => {
   const manifest = current();
   const result = validateCapabilityManifest({ repo: root, manifest });
   assert.equal(result.valid, true, result.errors.join('\n'));
   assert.deepEqual(CORE_CAPABILITIES.filter((id) => !Object.hasOwn(manifest.capabilities, id)), []);
-  assert.equal(manifest.starter_sync.release, 'ST-024');
+  assert.equal(manifest.protocol_version, '2.0.0');
+  assert.equal(manifest.compatibility.classification, 'breaking');
+  assert.equal(manifest.starter_sync.release, 'ST-025');
   assert.equal(manifest.starter_sync.commit, null);
-  assert.deepEqual(manifest.capabilities.task_finalization_hygiene, {
-    status: 'supported',
-    version: '1.0.0',
-    summary: 'Conservative Codex task finalization classifies bounded candidates for verified app-native hygiene.',
-    evidence: {
-      files: [
-        'scripts/classify-codex-task-finalizer.mjs',
-        'docs/codex-task-finalization.md',
-      ],
-      tests: [
-        'tests/codex-task-finalizer.test.mjs',
-        'tests/codex-task-finalization-docs.test.mjs',
-      ],
-    },
-    evidence_sha256: manifest.capabilities.task_finalization_hygiene.evidence_sha256,
-  });
-  assert.deepEqual(manifest.capabilities.task_packet_schema, {
-    status: 'supported',
-    version: '2.1.0',
-    summary: 'Strict packet schema validation includes explicit Local-versus-Worktree intent and resolution.',
-    evidence: {
-      files: [
-        'scripts/check-task-packet.mjs',
-        'docs/task-packet-schema.md',
-        'templates/task-packet.md',
-      ],
-      tests: ['tests/check-task-packet.test.mjs'],
-    },
-    evidence_sha256: manifest.capabilities.task_packet_schema.evidence_sha256,
-  });
-  assert.deepEqual(manifest.capabilities.execution_environment_routing, {
-    status: 'supported',
-    version: '1.0.0',
-    summary: 'Packet intent, project defaults, canonical reuse, and app-native proof resolve Local or Worktree execution.',
-    evidence: {
-      files: [
-        'docs/orchestrator-protocol.md',
-        'skills/workboard-orchestrator/SKILL.md',
-        'templates/task-packet.md',
-        'projects.example.yaml',
-      ],
-      tests: [
-        'tests/execution-environment-routing.test.mjs',
-        'tests/check-task-packet.test.mjs',
-      ],
-    },
-    evidence_sha256: manifest.capabilities.execution_environment_routing.evidence_sha256,
-  });
-  assert.deepEqual(manifest.capabilities.upstream_synchronization, {
-    status: 'supported',
-    version: '1.0.0',
-    summary: 'Production-derived upgrades require synchronized portable surfaces, release metadata, and manifest validation.',
-    evidence: {
-      files: [
-        'scripts/check-upstream-sync.mjs',
-        'docs/upstream-synchronization.md',
-      ],
-      tests: ['tests/upstream-sync.test.mjs'],
-    },
-    evidence_sha256: manifest.capabilities.upstream_synchronization.evidence_sha256,
-  });
+  assert.deepEqual(manifest.capabilities.exact_head_qa_receipts.evidence.files, [
+    'scripts/check-qa-receipt.mjs',
+    'docs/github-codex-review-gate.md',
+  ]);
+  assert.deepEqual(manifest.capabilities.upstream_synchronization.evidence.files, [
+    'scripts/check-upstream-sync.mjs',
+    'docs/upstream-synchronization.md',
+  ]);
 });
 
-test('rejects duplicate JSON keys at top level and every nested object depth', () => {
+test('rejects duplicate JSON keys at top level and every nested object depth', (t) => {
   const input = fixture();
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   const source = readFileSync(join(input.root, 'workboard-capabilities.json'), 'utf8');
   const duplicateTop = source.replace(
-    '  "protocol_version": "1.5.0",',
-    '  "protocol_version": "1.5.0",\n  "protocol_version": "9.9.9",',
+    '  "protocol_version": "2.0.0",',
+    '  "protocol_version": "2.0.0",\n  "protocol_version": "9.9.9",',
   );
   writeFileSync(join(input.root, 'workboard-capabilities.json'), duplicateTop);
   assert.throws(
@@ -146,7 +96,7 @@ test('rejects duplicate JSON keys at top level and every nested object depth', (
   );
   assert.throws(
     () => readCapabilityManifest({ repo: input.root }),
-    /duplicate JSON key \$\["capabilities"\]\["scheduled_control_cycle"\]\["status"\]/,
+    /duplicate JSON key \$\["capabilities"\]\["github_issue_briefs"\]\["status"\]/,
   );
 
   assert.throws(
@@ -155,13 +105,14 @@ test('rejects duplicate JSON keys at top level and every nested object depth', (
   );
 });
 
-test('rejects stale evidence and refreshes it only through an explicit command', () => {
+test('rejects stale evidence and refreshes it only through an explicit command', (t) => {
   const input = fixture();
-  const evidence = input.manifest.capabilities.queue_classifier.evidence.files[0];
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
+  const evidence = input.manifest.capabilities.exact_head_qa_receipts.evidence.files[0];
   writeFileSync(join(input.root, evidence), `${readFileSync(join(input.root, evidence), 'utf8')}\nchanged\n`);
   let result = validateCapabilityManifest({ repo: input.root, manifest: input.manifest });
   assert.equal(result.valid, false);
-  assert.match(result.errors.join('; '), /queue_classifier evidence digest is stale/);
+  assert.match(result.errors.join('; '), /exact_head_qa_receipts evidence digest is stale/);
 
   refreshEvidenceDigests({ repo: input.root });
   const refreshed = readCapabilityManifest({ repo: input.root }).manifest;
@@ -177,7 +128,7 @@ test('supported claims require SemVer, contract files, and focused tests', () =>
     (entry) => { entry.evidence.tests = []; },
   ]) {
     const candidate = clone(manifest);
-    mutation(candidate.capabilities.queue_classifier);
+    mutation(candidate.capabilities.exact_head_qa_receipts);
     const result = validateCapabilityManifest({ repo: root, manifest: candidate, checkDigests: false });
     assert.equal(result.valid, false);
     assert.match(result.errors.join('; '), /requires a SemVer version|requires file evidence|requires test evidence/);
@@ -187,7 +138,7 @@ test('supported claims require SemVer, contract files, and focused tests', () =>
 test('test evidence must use focused top-level tests files', () => {
   const manifest = current();
   const candidate = clone(manifest);
-  candidate.capabilities.queue_classifier.evidence.tests = ['docs/capability-manifest.md'];
+  candidate.capabilities.exact_head_qa_receipts.evidence.tests = ['docs/capability-manifest.md'];
   const result = validateCapabilityManifest({ repo: root, manifest: candidate, checkDigests: false });
   assert.equal(result.valid, false);
   assert.match(result.errors.join('; '), /top-level tests\/\*\.test\.mjs paths/);
@@ -200,10 +151,10 @@ test('not-implemented claims require a repository file and cannot claim tests', 
     (entry) => { entry.evidence.tests = ['tests/workboard-capabilities.test.mjs']; },
   ]) {
     const candidate = clone(manifest);
-    const entry = candidate.capabilities.task_finalization_hygiene;
+    const entry = candidate.capabilities.adopter_readiness;
     entry.status = 'not_implemented';
     entry.version = null;
-    entry.evidence = { files: ['docs/pending-improvements.md'], tests: [] };
+    entry.evidence = { files: ['docs/adopter-readiness.md'], tests: [] };
     mutation(entry);
     const result = validateCapabilityManifest({ repo: root, manifest: candidate, checkDigests: false });
     assert.equal(result.valid, false);
@@ -211,11 +162,11 @@ test('not-implemented claims require a repository file and cannot claim tests', 
   }
 });
 
-test('requires exactly one portable starter release or full commit coordinate', () => {
+test('requires exactly one portable source release or full commit coordinate', () => {
   const manifest = current();
   for (const sync of [
     { release: null, commit: null },
-    { release: 'ST-014', commit: 'a'.repeat(40) },
+    { release: 'ST-025', commit: 'a'.repeat(40) },
     { release: null, commit: 'short' },
   ]) {
     const candidate = clone(manifest);
@@ -236,8 +187,9 @@ test('rejects missing core capabilities and unknown fields', () => {
   assert.match(result.errors.join('; '), /missing core capability git_preflight/);
 });
 
-test('rejects internal symlink directories and final symlink evidence', () => {
+test('rejects internal symlink directories and final symlink evidence', (t) => {
   const directoryInput = fixture();
+  t.after(() => rmSync(directoryInput.root, { recursive: true, force: true }));
   const scripts = new Set();
   for (const capability of Object.values(directoryInput.manifest.capabilities)) {
     for (const path of capability.evidence.files) {
@@ -253,7 +205,8 @@ test('rejects internal symlink directories and final symlink evidence', () => {
   assert.match(result.errors.join('; '), /path component must not be a symbolic link: scripts/);
 
   const finalInput = fixture();
-  const path = finalInput.manifest.capabilities.known_issues_recovery.evidence.files[0];
+  t.after(() => rmSync(finalInput.root, { recursive: true, force: true }));
+  const path = finalInput.manifest.capabilities.fail_closed_recovery.evidence.files[0];
   const backup = join(dirname(join(finalInput.root, path)), 'known-issues-copy.md');
   copyFileSync(join(finalInput.root, path), backup);
   unlinkSync(join(finalInput.root, path));
@@ -266,13 +219,13 @@ test('rejects internal symlink directories and final symlink evidence', () => {
 test('rejects aliased and non-directory evidence path components', () => {
   const manifest = current();
   const aliased = clone(manifest);
-  aliased.capabilities.queue_classifier.evidence.files = ['docs/../docs/orchestrator-protocol.md'];
+  aliased.capabilities.github_issue_briefs.evidence.files = ['docs/../docs/workboard-workflow.md'];
   let result = validateCapabilityManifest({ repo: root, manifest: aliased, checkDigests: false });
   assert.equal(result.valid, false);
   assert.match(result.errors.join('; '), /must not contain empty, dot, or dot-dot path components/);
 
   const nonDirectory = clone(manifest);
-  nonDirectory.capabilities.queue_classifier.evidence.files = ['README.md/child'];
+  nonDirectory.capabilities.github_issue_briefs.evidence.files = ['README.md/child'];
   result = validateCapabilityManifest({ repo: root, manifest: nonDirectory, checkDigests: false });
   assert.equal(result.valid, false);
   assert.match(result.errors.join('; '), /path component must be a directory: README\.md/);
@@ -281,7 +234,7 @@ test('rejects aliased and non-directory evidence path components', () => {
 test('CLI emits one machine-readable status and rejects unsupported options', () => {
   const valid = spawnSync(process.execPath, [script, '--repo', root], { encoding: 'utf8' });
   assert.equal(valid.status, 0, valid.stderr);
-  assert.match(valid.stdout, /^CAPABILITY_MANIFEST_STATUS=VALID SCHEMA_VERSION=1 PROTOCOL_VERSION=1\.5\.0 /);
+  assert.match(valid.stdout, /^CAPABILITY_MANIFEST_STATUS=VALID SCHEMA_VERSION=1 PROTOCOL_VERSION=2\.0\.0 /);
 
   const rejected = spawnSync(process.execPath, [script, '--repo', root, '--unknown', 'value'], { encoding: 'utf8' });
   assert.equal(rejected.status, 1);

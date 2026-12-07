@@ -1,0 +1,52 @@
+<!--
+Workboard Core GitHub-issue brief template (protocol 2.0.0).
+Open one issue per bounded job on the operator workboard repository.
+Use absolute URLs for target repositories, issues, and pull requests so
+references never resolve against the wrong repository.
+Keep credentials, tokens, secrets, and raw private/client dumps out of issues.
+Production-derived upgrades to this template follow docs/upstream-synchronization.md
+and scripts/check-upstream-sync.mjs.
+-->
+
+BRIEF ID: `<PREFIX>-<SLUG>-<MMDD>`
+Source: `<operator | outer-loop-router | manual>`
+Kind: `<ship | scout | queue>`
+Target: `https://github.com/<org>/<repo>` (base branch: `<branch>`)
+Merger: `<repo-mate | outer-loop-merger | operator | NONE>`
+
+## Authority
+
+- Who authorized this job, when, and under what standing rule or explicit decision.
+- State clearly if this is a read-only scout or draft-only PR (`Merger: NONE`).
+
+## Job
+
+1. Concrete, bounded deliverable(s) with absolute links to any source issue or PR.
+2. Required tests, checks, or verification steps.
+3. For `ship` jobs requiring non-author QA, state the exact-head QA requirement:
+   post on the PR:
+
+   ```text
+   NON-AUTHOR QA <full 40-char head SHA>: PASS
+   <verifier identity>
+   ```
+
+## Limits
+
+- Target branch only; no direct push to default or production branches.
+- No merge while CI is red, no force-push (unless explicitly scoped to rebasing
+  the job's own PR branch), and no history rewrite.
+- Held exceptions: stop and escalate to the accountable operator before any
+  billing, ad-account, live-site/production, DNS, credential/key, or destructive
+  deletion change unless explicitly authorized above.
+- Keep secrets, tokens, and private client data out of issues, commits, and PRs.
+
+## Receipt
+
+Post back on this issue:
+
+- PR URL(s) and full 40-character head SHA(s) (or scout report / findings for `scout`);
+- focused test and check results;
+- the exact-head non-author QA line (`NON-AUTHOR QA <full head SHA>: PASS|FAIL|BLOCKED`
+  plus verifier identity on the next line) when independent QA is required;
+- any caveats, open questions, or blockers.

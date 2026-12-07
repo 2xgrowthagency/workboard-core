@@ -11,10 +11,9 @@ import {
 } from './check-workboard-capabilities.mjs';
 
 const REQUIRED_FILES = [
-  'docs/orchestrator-protocol.md',
-  'skills/workboard-orchestrator/SKILL.md',
-  'templates/task-packet.md',
-  'docs/automation-examples.md',
+  'docs/workboard-workflow.md',
+  'docs/new-workboard-initialization.md',
+  'templates/issue-brief.md',
   'workboard-capabilities.json',
 ];
 
@@ -25,7 +24,7 @@ const COMPATIBILITY_VALUES = new Set([
   'breaking',
 ]);
 
-const PORTABLE_TEXT = /^(?:README\.md|CONTRIBUTING\.md|RELEASE\.md|docs\/.*\.md|skills\/.*\/SKILL\.md|templates\/.*\.md)$/;
+const PORTABLE_TEXT = /^(?:README\.md|CONTRIBUTING\.md|RELEASE\.md|STRATEGY\.md|docs\/.*\.md|templates\/.*\.md)$/;
 const CHECKER_FILES = new Set([
   'docs/upstream-synchronization.md',
   'scripts/check-upstream-sync.mjs',

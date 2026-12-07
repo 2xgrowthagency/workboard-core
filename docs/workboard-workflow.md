@@ -1,251 +1,252 @@
 # How Workboard works
 
-The [README](../README.md) smoke test checks an empty board. This guide explains
-how a configured board runs real task packets. For the root controller's
-standing instructions, see [ORCHESTRATOR.md](../ORCHESTRATOR.md).
+Workboard Core defines the shared task-handling protocol across operator
+workboards. It sits in the middle of a three-layer architecture:
 
-## What this is
+1. **`2x-agent-os` (company governance):** owns shared skills, the repository
+   directory, company policies, profiles, model routing, and repository
+   bootstrap standards.
+2. **`workboard-core` (this repository):** owns portable task handling—how
+   work is briefed in GitHub issues, handed across roles, isolated by target
+   and external-resource custody, verified at exact commit heads, and merged
+   under explicit authority.
+3. **`<operator>-workboard` (per-operator board):** owns one operator's live
+   GitHub issues (briefs and receipts), private project and host bindings,
+   standing authority rules, dispatch transport, and local review artifacts.
 
-Workboard is a Git-backed filesystem protocol:
+## GitHub-issue briefs as the system of record
 
-1. Add a task packet to `tasks/ready/`.
-2. The root orchestrator claims eligible work into `tasks/claimed/`.
-3. The orchestrator delegates each packet to a scoped worker in its target
-   project.
-4. Each worker sends the persistent root task one final callback with immutable
-   proof and the exact next lane.
-5. Work needing independent verification moves to `tasks/qa/`, where a separate
-   QA companion returns `PASS`, `FAIL`, or `BLOCKED`.
-6. QA-passed work (or work not requiring QA) moves to `tasks/review/`.
-7. A human or context owner reviews the evidence and moves it to `tasks/done/`.
+Each durable piece of work lives as a **GitHub issue on the operator's
+workboard repository** (the brief), linking by absolute URL to any target
+repository, target issue, or pull request.
 
-The portable workflow is host-agnostic: any agent that can read files, run
-commands, and use Git (including Codex Desktop, Codex CLI, Claude Desktop,
-Claude Code, and OpenClaw) can use it. Canonical app-native task routing
-requires a host with live task creation and readback; see
-[live task visibility](live-task-visibility.md).
+- **Target-repo GitHub issues** hold repository-native product scope and
+  technical acceptance criteria.
+- **Operator workboard GitHub issues** hold the execution brief (`BRIEF ID`,
+  `Source`, `Kind`, `Target`, `Merger`, `Authority`, `Job`, `Limits`, and
+  `Receipt`), plus status updates and completion receipts as comments.
+- **No `/tasks/` file queue:** File-based lane folders (`tasks/ready/`,
+  `tasks/claimed/`, etc.) and 140-field task packets are retired.
+- **Linear is not the Core default:** Workboard Core does not depend on Linear
+  as a source of truth. Any legacy or optional Linear coordination stays
+  strictly inside an individual operator board that still chooses to maintain
+  it; Core never dual-writes or requires a Linear adapter.
 
-[`workboard-capabilities.json`](../workboard-capabilities.json) declares the
-protocol version, current Core release, and capability status so adopters can
-tell supported features from tracked, unimplemented work. Validate it from the
-repo root with `node scripts/check-workboard-capabilities.mjs --repo "$PWD"`.
-(The `starter_sync` field keeps its 1.x name for downstream compatibility and
-records the Workboard Core source coordinate.)
+Use [`templates/issue-brief.md`](../templates/issue-brief.md) and the
+[intake guide](intake-guide.md) when drafting briefs.
 
-## How the roles fit together
+### Brief kinds
+
+- **`ship`:** produces a bounded repository change on an isolated branch and
+  worktree, opened as a pull request with test receipts and (when required)
+  exact-head non-author QA.
+- **`scout`:** produces an investigation, plan, audit, or QA report with no
+  code changes (`Merger: NONE`). Posts findings directly on the brief issue.
+- **`queue`:** an ordered pointer list of linked briefs. Each linked brief keeps
+  its own scope, limits, and merger.
+
+## The six roles
+
+These are responsibility boundaries, not vendor or model bindings. Keep each
+role separated so no agent self-authorizes or self-certifies its own work.
 
 ```mermaid
 flowchart LR
-    H["Human<br/>request or decision"]
+    OP["Operator<br/>human accountability & approvals"]
+    OL["Outer loop / intake<br/>context, prioritization & briefs"]
+    FM["Firstmate<br/>local execution supervisor"]
+    BL["Builder<br/>isolated ship or scout worker"]
+    QA["Non-author verifier<br/>read-only exact-head QA"]
+    MG["Merger<br/>named merge authority"]
 
-    subgraph CP["Control plane"]
-        A["Assistant or intake agent<br/>context and task shaping"]
-        O["Workboard root<br/>orchestrator and state manager"]
-        R["Human or context-owner review<br/>business judgment"]
-    end
-
-    subgraph EP["Execution plane"]
-        W["Builder worker<br/>one task and one target"]
-        Q["QA companion<br/>independent product-read-only verification"]
-    end
-
-    H --> A
-    A -->|"scope and create packet"| O
-    O -->|"claim and delegate"| W
-    W -->|"one final callback and immutable proof"| O
-    O -->|"QA required"| Q
-    O -->|"QA not required"| R
-    Q -->|"one final PASS callback"| R
-    Q -->|"one final FAIL callback: rework"| O
-    Q -->|"one final BLOCKED callback"| A
-    R -->|"approved"| X["Done"]
-    R -->|"changes needed"| O
+    OP -->|"intent & decisions"| OL
+    OL -->|"GitHub-issue brief"| FM
+    FM -->|"custody check & dispatch"| BL
+    BL -->|"PR + full head SHA + test receipts"| FM
+    FM -->|"exact-head QA request"| QA
+    QA -->|"NON-AUTHOR QA &lt;sha&gt;: PASS / FAIL / BLOCKED"| MG
+    QA -.->|"FAIL: rework to builder"| FM
+    QA -.->|"BLOCKED: missing decision/tool"| OL
+    MG -->|"merge after green checks + QA PASS"| DONE["Merged & receipt posted"]
+    FM -->|"status & receipts"| OL
+    OL -->|"consolidated status & escalations"| OP
 ```
 
-These are responsibility boundaries, not separate vendors or models. Keep each
-role in its own task with only the context and permissions it needs:
+| Role | Owns | Must not do |
+| --- | --- | --- |
+| **Operator** | Business intent, standing authority rules, and explicit approval for held exceptions (billing, ads, live production/DNS, credentials/keys, destructive deletions). | Hidden informal approvals assumed without a record. |
+| **Outer loop / intake** | Business context, prioritization, writing bounded GitHub-issue briefs that preserve original intent, consolidating status, and escalating operator decisions. | Dispatching local builders directly across the supervisor boundary or inventing operator approval. |
+| **Firstmate (local execution supervisor)** | Reading briefs, enforcing target and external-resource custody, dispatching bounded builder or scout workers (or second mates), supervising progress, collecting proof, and posting receipts back to the brief issue. | Editing project repositories directly outside explicit operator approval, self-certifying QA, or merging unless explicitly named as `Merger`. |
+| **Builder** | Executing one bounded `ship` or `scout` job in an isolated worktree/branch on one target repository, running focused tests, opening a PR, and reporting PR URL, full 40-character head SHA, and test results. | Self-certifying non-author QA, merging its own PR, or expanding scope past the brief. |
+| **Non-author verifier** | Independently inspecting the exact PR head commit (read-only on product code), verifying tests/behavior against the brief, and posting the exact-head QA verdict on the PR and brief. | Editing the builder's branch, reusing a verdict from an older head SHA, or verifying its own authored work. |
+| **Merger** | Checking that CI is green, exact-head non-author QA is `PASS` (when required), explicit authority exists, and no held exception is triggered, then merging into the authorized base branch. | Merging on a red check, merging on a stale QA head, or bypassing held-exception operator approval. |
 
-- **Assistant / intake:** understands intent and shapes the packet.
-- **Root orchestrator:** owns queue state, locking, and routing.
-- **Builder worker:** edits one target project and returns proof.
-- **QA companion:** verifies fresh evidence independently without editing code
-  or trusting the builder's conclusion.
-- **Human / context owner:** makes the final review decision.
+## Exact-head QA receipts
 
-## Why use it
+Every independent verification and merge decision binds to the exact
+40-character lowercase Git commit SHA of the PR head.
 
-Chat threads are a poor source of truth. Workboard gives you:
-
-- visible queue state and a plain Git audit trail;
-- clean handoffs between humans and agents;
-- parallel workers without colliding on the same target;
-- proof checks before calling work "done";
-- blockers that survive context resets.
-
-## The mental model
-
-- **Root orchestrator (air traffic control):** inspects the board, claims safe
-  independent packets, enforces per-target locks, reconciles completion
-  callbacks, records proof, and stops on blockers. Keep the root orchestrator
-  out of implementation work.
-- **Builder workers (pilots):** each gets one packet, one target path, and clear
-  proof requirements.
-- **QA companions (inspectors):** run in a separate task (titled
-  `[qa][TEAM-123] <short label>` for Linear-backed work) inside the target
-  project with the acceptance criteria, pinned commit or artifact, verification
-  tools, and a local artifact directory. They return `PASS`, `FAIL`, or
-  `BLOCKED` and do not edit the builder's code.
-
-How routing stays safe without polling workers:
-
-- Ordinary polls never read, monitor, or heartbeat active worker threads.
-- Claimed and active-QA packets consume capacity and lock only their exact
-  decoded `target_project_id` + `target_path` tuple; ready work for other
-  targets keeps routing up to capacity.
-- Every builder and QA handoff receives the persistent `root_task_id` and
-  current `worker_creation_attempt_id` (never a guessed future task ID). Live
-  readback writes the canonical `worker_thread_id`, and the worker sends one
-  final callback.
-- The callback gate requires `worker_creation_status: canonical`,
-  `completion_callback_status: pending`, duplicate-key checks, and matching
-  canonical task and attempt IDs. Delayed or noncanonical callbacks are treated
-  as recovery evidence, and callback failure emits
-  `ROOT_RECONCILIATION_REQUIRED` with the same immutable proof and attempt ID.
-
-## Repo layout
+The verifier posts on the pull request (and links on the brief issue):
 
 ```text
-docs/
-  orchestrator-protocol.md        # standing instructions for the root loop
-  dependency-promotion.md         # promotion metadata and bounded root workflow
-  task-packet-schema.md           # v2 metadata, transitions, validation, migration
-  intake-guide.md                 # how to write packets
-  automation-examples.md          # Codex/Claude/OpenClaw patterns
-  new-workboard-initialization.md # repo, controller, automation, and smoke setup
-  github-codex-review-gate.md     # exact-head hosted review and rework gate
-  live-task-visibility.md         # app-native proof and portable fallback
-  codex-task-finalization.md      # optional local Codex task hygiene
-  known-issues-and-recovery.md    # operator symptoms, stops, evidence, recovery
-  upstream-synchronization.md     # production-derived upgrade and release gate
-  pending-improvements.md         # production hardening backlog for Workboard Core
-  releases/                       # compatibility, migration, and adoption records
-CONTRIBUTING.md                   # contribution workflow and portability boundary
-RELEASE.md                        # release checklist
-ORCHESTRATOR.md                   # first file for the local root orchestrator
-scripts/
-  check-workboard-git-preflight.mjs      # root-owned Git status/fetch/ff-only gate
-  check-workboard-queue.mjs              # read-only local queue classifier
-  classify-codex-task-finalizer.mjs      # read-only task-hygiene candidates
-  check-workboard-target-lock.mjs        # exact decoded target-lock check
-  check-workboard-callback.mjs           # canonical callback check
-  check-task-packet.mjs                  # fail-closed packet schema/lifecycle validator
-  check-task-creation-recovery.mjs       # validate recovery state and proof
-  check-workboard-closeout.mjs           # validate root state title and task-link proof
-  check-workboard-thread-title.mjs       # validate Linear-key-first builder/QA titles
-  reconcile-task-creation-recovery.mjs   # write canonical worker and gate callbacks
-  check-upstream-sync.mjs                # validate production-derived upgrades
-skills/
-  workboard-orchestrator/         # optional portable skill instructions
-templates/
-  task-packet.md                  # copy into tasks/ready/
-  task-creation-recovery.md       # reconcile ambiguous app-native creation
-  local-operator-setup.md         # private local project and automation handoff
-  workboard-initialization-record.md # durable first-smoke and activation proof
-  upstream-sync-record.md         # compatibility/migration/adoption record
-tasks/
-  backlog/                        # valid work not yet eligible to claim
-  ready/                          # ready to claim
-  claimed/                        # active work
-  qa/                             # implementation complete, independent QA pending/active
-  blocked/                        # blocked with reason and proof
-  review/                         # QA-passed or QA-not-required, final review pending
-  done/                           # verified complete
-  archive/                        # terminal archived packets with reason and proof
-projects.example.yaml             # copy to projects.yaml and customize
-tests/
-  check-workboard-callback.test.mjs
-  check-task-packet.test.mjs
-  check-workboard-queue.test.mjs
-  check-workboard-target-lock.test.mjs
-  codex-task-finalizer.test.mjs
-  live-task-visibility-docs.test.mjs
-  task-creation-recovery.test.mjs
-  workboard-closeout.test.mjs
+NON-AUTHOR QA <full 40-char lowercase head SHA>: PASS
+<verifier identity>
 ```
 
-This tree shows the main files and lifecycle lanes, not an exhaustive listing.
-`tasks/backlog/` and `tasks/archive/` do not contain tracked files in a clean
-Core clone.
+Use `FAIL` (with concrete findings) or `BLOCKED` (with exact missing input or
+capability) in place of `PASS` when verification cannot pass.
 
-See the [capability manifest guide](capability-manifest.md) for feature status
-and [pending improvements](pending-improvements.md) for planned work.
+- Any new commit pushed to the PR branch invalidates all earlier QA verdicts
+  and hosted-review clearances. Re-run non-author QA at the new head before
+  merge.
+- Validate receipt lines mechanically with:
 
-## Minimum rules
+```bash
+node scripts/check-qa-receipt.mjs \
+  --receipt-file <RECEIPT_FILE> \
+  --expected-head <FULL_40_CHAR_SHA> \
+  --author <BUILDER_IDENTITY> \
+  --expected-verdict PASS
+```
 
-- **Privacy and scope:** No secrets or raw private memory dumps in the repo. If
-  a project or path is unknown, block and ask—never guess. Done requires proof.
-- **Root and capacity:** One root orchestrator loop at a time. Default max
-  active (claimed + active-QA) tasks: 8. One worker per packet; workers do not
-  spawn workers unless the packet explicitly allows a bounded read-only swarm.
-- **Locks and event-driven workers:** Claimed and active-QA packets lock only
-  their exact target tuple; unrelated targets continue up to capacity. Active
-  workers are event-driven—no periodic history reads, monitoring, or worker
-  heartbeat polling.
-- **Callbacks:** Each builder or QA task sends one final callback to persistent
-  `root_task_id`. Only a callback matching canonical `worker_thread_id` and
-  current `worker_creation_attempt_id` can route; noncanonical callbacks are
-  recovery evidence, and callback failure emits `ROOT_RECONCILIATION_REQUIRED`.
-  Hosts without app-native task APIs use `portable_only`, leave
-  `worker_thread_id` empty, and return root reconciliation evidence.
-- **Desktop visibility and ambiguous creation:** Desktop delegation requires
-  live app-native list/read proof (persisted helper or session metadata is not
-  enough). A task-creation timeout or ambiguous result keeps the packet claimed,
-  holds its target lock and capacity slot, and forbids duplicate creation until
-  recovery resolves it. Move to `tasks/blocked/` and release the lock only after
-  recovery proves no usable canonical worker remains and records the next action.
-- **Independent QA:** QA runs in a separate task and verifies fresh evidence
-  rather than trusting the builder's conclusions.
-- **Worker and QA titles:** Linear-backed implementation titles start with the
-  issue key: `[TEAM-123] <short label>`. Dedicated QA uses
-  `[qa][TEAM-123] <short label>`. State stays in Linear and packet metadata, not
-  in the title prefix. Validate requested titles and exact app-native readback
-  with `scripts/check-workboard-thread-title.mjs` before recording a canonical
-  thread.
-- **Delegation links:** Every verified builder, QA, and canonical recovery
-  response reports both the raw canonical task ID and
-  `::created-thread{threadId="<RAW_TASK_ID>"}` with that same ID; other link
-  directives are unsupported.
-- **Root closeout titles:** Set the root title only after the final outcome is
-  known, using `[idle|claimed|qa|review|blocked|done] <useful project or task label>`,
-  and verify via app-native readback. Reject `[poll]` and generic labels
-  (`WB`, `Workboard`, `poll`/`polling`, `queue check`, `manual Workboard`, or
-  generic-only closeout/check/status labels), while allowing those substrings
-  inside larger real names. If a title change is unavailable or unverified,
-  report the exact failed call, timeout/error, or mismatch.
-- **Standalone closeout identity:** Read the current root task UUID only from
-  `process.env.CODEX_THREAD_ID`; reject missing, malformed, or mismatched IDs
-  and never list tasks or search history to discover it. Only a heartbeat
-  delivered to an intentionally persistent root task may retain an unchanged
-  useful title (with the exception and exact readback recorded).
+See the [exact-head review and QA gate](github-codex-review-gate.md) for full
+rework, hosted-review triage, and merge-readiness rules.
 
-## First training exercise
+## Target and external-resource custody
 
-Use a configured training board and a no-write target. Finish
-[team onboarding](team-onboarding.md) and the
-[manual dispatch canary](new-workboard-initialization.md#phase-4-required-initial-smoke-test)
-before running this loop, and keep recurring schedules paused.
+Parallel builders must never collide on the same target or shared external
+system.
 
-1. Add a harmless packet to `tasks/ready/` (for example, "inspect this repo and
-   suggest one README improvement").
-2. Have the root orchestrator claim it.
-3. Have the root start one worker in the registered no-write target.
-4. Have the worker return proof so the root moves the packet to `tasks/qa/`.
-5. Run a separate product-read-only QA task and record `PASS`, `FAIL`, or
-   `BLOCKED`.
-6. If the packet links a PR or issue and publication is authorized, post the
-   concise QA result and record the comment URL; otherwise follow the
-   worker-notification fallback.
-7. Move a `PASS` to `tasks/review/`, inspect the evidence, and move it to
-   `tasks/done/`.
+- **Repository target custody:** Enforce one active builder or active QA lock
+  per exact `(target_project_id, target_path)` tuple before dispatch. Check
+  candidate targets with:
 
-That dry run exercises the full loop without risking a real project.
+```bash
+node scripts/check-workboard-target-lock.mjs \
+  --target-project-id <PROJECT_ID> \
+  --target-path <TARGET_PATH> \
+  --claimed-locks <CLAIMED_LOCKS> \
+  --qa-active-locks <QA_ACTIVE_LOCKS>
+```
+
+  Malformed lock input fails closed (`TARGET_LOCK_STATUS=CHECK_FAILED`).
+- **External-resource custody:** Git worktrees isolate files, not external
+  systems. Ad accounts, billing dashboards, live storefronts, DNS, cloud
+  deployments, credentials, and shared browser sessions require explicit
+  external-resource locks and operator approval whenever mutated.
+- **Same-repo parallelism:** Running two writers against the same repository
+  requires an explicit non-overlapping scope and merge-order contract in the
+  brief; otherwise serialize them.
+
+## Fail-closed on ambiguity
+
+When required facts, authority, or checkout state are uncertain, stop and
+report the exact blocker rather than guessing:
+
+- **Missing or ambiguous target:** Unknown repository, branch, or local path
+  stops dispatch; never route to a guessed folder or fallback repo.
+- **Missing or conflicting authority:** Unclear `Merger`, missing operator
+  approval on a held exception (billing, ads, live production, DNS, credentials,
+  destructive deletions), or an unverified claim of operator approval stops
+  execution.
+- **Stale or mismatched head:** A QA receipt whose SHA does not match the
+  current PR head, an abbreviated SHA, or a verifier matching the author fails
+  closed.
+- **Unsafe checkout state:** Dirty, conflicted, non-`main`, ahead, or diverged
+  control checkouts fail Git preflight before any work proceeds.
+
+See [known issues and recovery](known-issues-and-recovery.md) for structured
+recovery playbooks.
+
+## Root Git synchronization preflight
+
+Before reading or updating a local checkout of a control or Core repository on
+`main`, run the dependency-free Git preflight gate:
+
+```bash
+node scripts/check-workboard-git-preflight.mjs --repo "$PWD"
+```
+
+Do not replace this gate with generic pull commands.
+
+- **Fail-closed states:** Preflight stops (`GIT_PREFLIGHT_STATUS=STOP`) on
+  dirty, conflicted, non-`main`, ahead, diverged, fetch/auth/network failure,
+  or failed fast-forward states.
+- **Continue only on `GIT_PREFLIGHT_STATUS=READY` or `GIT_PREFLIGHT_STATUS=UPDATED`.**
+  Preflight revalidates branch, conflicts, exact `HEAD` and `FETCH_HEAD`, and
+  full tracked/untracked status immediately before success.
+- **Exact canonical repository root:** Preflight resolves the requested path
+  and compares it against `git rev-parse --show-toplevel` to require exact
+  equality. Symlink and `..` aliases are accepted; nested directories are
+  rejected (`REASON=repo_path_not_top_level`).
+- **Cooperative lock:** Preflight creates
+  `<git-common-dir>/workboard-root-preflight.lock/` atomically. Atomic
+  directory creation makes one compliant root the owner; locks have no
+  automatic expiry. Preserve `owner.json` evidence before any manual stale-lock
+  recovery. The lock cannot stop an uncooperative external writer after the
+  final observation, and it does not provide compare-and-swap for the checkout,
+  so single-writer discipline remains required.
+- **Signal handling:** The first `SIGHUP`, `SIGINT`, or `SIGTERM` is latched,
+  terminates its process group, drains pending signal delivery after child
+  exit, emits `STOP REASON=INTERRUPTED SIGNAL=<signal>`, must never emit
+  `READY` or `UPDATED`, removes only its owned cooperative lock, and exits
+  nonzero.
+
+## Operator tailoring seams
+
+Workboard Core stays adopter-neutral. Every `<operator>-workboard` customizes
+its own private layer across explicit seams:
+
+| Seam | Owned by `<operator>-workboard` | Owned by `workboard-core` |
+| --- | --- | --- |
+| Live work records | GitHub issues (briefs, labels, comments, receipts). | Concise brief schema (`templates/issue-brief.md`) and intake rules. |
+| Operator identity & approvals | Accountable operator, standing merge rules, held-exception overrides. | Six-role responsibility boundaries and fail-closed default holds. |
+| Project & host bindings | Private `projects.yaml` / local checkout paths / host setup (`templates/local-operator-setup.md`). | Target-lock validator (`scripts/check-workboard-target-lock.mjs`). |
+| Dispatch transport | Manual GitHub issues, T3 inbox thread, `fm-inbox`, hosted board, or local supervisor loop. | Transport-neutral brief and receipt handoff contract. |
+| Repo strategy & instructions | Private `AGENTS.md` and `STRATEGY.md`. | Core's own `AGENTS.md` and `STRATEGY.md` (not overwritten on adopters). |
+| Company skills & policies | Consumed from `2x-agent-os` (not copied into Core). | Referenced only; never duplicated in Core. |
+
+## Repository layout
+
+```text
+README.md                                 # overview, three-layer map, smoke commands
+STRATEGY.md                               # product intent, vision, permitted future changes
+AGENTS.md                                 # project instructions for this repo
+CONTRIBUTING.md                           # contribution and upstream-sync rules
+RELEASE.md                                # release checklist
+workboard-capabilities.json               # machine-readable capability manifest (v2.0.0)
+workboard-adopter-release.json            # pinned adopter release file inventory and hashes
+schemas/
+  workboard-capabilities.schema.json      # JSON Schema for capability manifest
+docs/
+  workboard-workflow.md                   # live operating model and protocol (this file)
+  intake-guide.md                         # writing bounded GitHub-issue briefs
+  github-codex-review-gate.md             # exact-head non-author QA and review gate
+  new-workboard-initialization.md         # setting up a private operator workboard
+  team-onboarding.md                      # onboarding manual and supervised operators
+  known-issues-and-recovery.md            # fail-closed failure and recovery playbooks
+  adopter-readiness.md                    # pinned Core release checks and patch plans
+  capability-manifest.md                  # capability manifest versioning and digests
+  upstream-synchronization.md             # production-derived upgrade validation gate
+  releases/                               # ST-025 (live) and historical ST-011..ST-024
+scripts/
+  check-qa-receipt.mjs                    # exact-head non-author QA receipt validator
+  check-workboard-git-preflight.mjs       # fail-closed root Git sync and lock gate
+  check-workboard-target-lock.mjs         # exact target custody tuple lock check
+  check-workboard-capabilities.mjs        # capability manifest and digest validator
+  check-upstream-sync.mjs                 # production-derived upgrade validator
+  workboard-adopter.mjs                   # read-only adopter conformance and patch planner
+templates/
+  issue-brief.md                          # GitHub-issue brief template
+  adopter-readiness.json                  # operator readiness declaration template
+  local-operator-setup.md                 # private operator tailoring record
+  workboard-initialization-record.md      # private initialization and smoke proof record
+  upstream-sync-record.md                 # release compatibility and migration record
+tests/                                    # Node.js built-in test suite
+```
+
+## Production-derived upgrades
+
+When an improvement is proven in a live operator workboard and generalized into
+Workboard Core, follow [upstream synchronization](upstream-synchronization.md)
+and validate the change set with `scripts/check-upstream-sync.mjs`.
