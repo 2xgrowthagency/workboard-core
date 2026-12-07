@@ -34,7 +34,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "0407fdf2cc3faa998f5052f639f6fa2934484e61e34bf20a85b88bcc3cc08ac9",
+      "sha256": "02a02d2454dbd059b9aae9cd17617e614885a37707678b779991a94c8589f975",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -214,19 +214,19 @@
     },
     {
       "path": "docs/workboard-operator-reference.md",
-      "sha256": "bbefdd1b5cdbd6eac43f304c6a89d4c1faf0112f8958bd04a9ca746a11fa3878",
+      "sha256": "cdbaec778b53dd2f2d8c2eb90a94326e1be514546a4448c1d822db910f864af8",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/workboard-packet-reference.md",
-      "sha256": "6354e4d6c4b0feb0e279577f50ac31550ed50e38606e695de44ba782bb314d58",
+      "sha256": "a49b9c6191459dc10d71479511749c2d8ea5b2d7b09a5da225d85a2dbfa97aaa",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/workboard-workflow.md",
-      "sha256": "dbaca32ff5ea1d587f6739c528de56e4f7615460545b24720a462a52759d5658",
+      "sha256": "52a8d4ba6c5d5ec1c026d1f0bcf24aa6e0924f6455f4a59e0bcd8346bfa3fe9e",
       "mode": "100644",
       "delivery": "patch"
     },

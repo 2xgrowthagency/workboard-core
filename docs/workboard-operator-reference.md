@@ -1,67 +1,61 @@
 # Workboard operator reference
 
-Run the commands below from the Workboard repository root. The
-[orchestrator protocol](orchestrator-protocol.md) defines the full operating
-contract. For a new private board, follow the
-[initialization guide](new-workboard-initialization.md) before enabling a poller.
+Run these commands from the Workboard repository root. See the
+[orchestrator protocol](orchestrator-protocol.md) for the full contract, and
+complete the [initialization guide](new-workboard-initialization.md) before
+enabling a poller on a new private board.
 
 ## Root Git preflight
 
-Before queue classification, run the dependency-free root synchronization gate:
+Before classifying the queue, run the dependency-free Git sync gate:
 
 ```bash
 node scripts/check-workboard-git-preflight.mjs --repo "$PWD"
 ```
 
-The requested path is canonicalized first and must exactly equal Git's canonical
-top-level directory. Symlink and `..` aliases are accepted only when they resolve
-to that same root; nested repository directories are rejected explicitly. It
-then inspects branch and status, fetches `origin/main`, and fast-forwards only when
-the checkout is clean `main` and strictly behind. Continue only for
-`GIT_PREFLIGHT_STATUS=READY` or `GIT_PREFLIGHT_STATUS=UPDATED`. Dirty,
-conflicted, non-main, ahead, diverged, fetch/auth/network, and failed
-fast-forward states return `GIT_PREFLIGHT_STATUS=STOP` without queue reads.
-Use `--remote <name>` when the intended remote is not `origin`; the intended
-branch remains `main`. Before a fast-forward and again before reporting success,
-the gate revalidates the branch, conflict state, exact `HEAD` and `FETCH_HEAD`,
-and full tracked/untracked status. A concurrent change fails closed.
+What it checks:
+- Canonicalizes `--repo` and requires an exact match to Git's top-level
+  directory (symlinks and `..` are allowed only when they resolve to that root;
+  nested subdirectories fail closed).
+- Inspects branch and working-tree status, fetches `origin/main` (override the
+  remote with `--remote <name>`; the target branch is always `main`), and
+  fast-forwards only when `main` is clean and strictly behind.
+- Revalidates branch, conflict state, exact `HEAD` and `FETCH_HEAD`, and
+  tracked/untracked status before fast-forwarding and again before reporting
+  success. Any concurrent change fails closed.
+- Continue only on `GIT_PREFLIGHT_STATUS=READY` or
+  `GIT_PREFLIGHT_STATUS=UPDATED`. Dirty, conflicted, non-main, ahead, diverged,
+  fetch/auth/network, or failed fast-forward states return
+  `GIT_PREFLIGHT_STATUS=STOP` without reading the queue.
 
-The gate coordinates root processes with an atomic directory at
-`<git-common-dir>/workboard-root-preflight.lock/`. It acquires the lock after
-repository discovery but before branch, status, or fetch inspection, holds it
-through synchronous `READY`, `UPDATED`, or `STOP` emission, and removes its own
-lock immediately afterward. A competing compliant root stops. Existing locks,
-regardless of age, are never auto-expired or auto-removed; follow the explicit
-[lock recovery procedure](orchestrator-protocol.md#cooperative-lock-and-recovery).
-
-This is cooperative exclusion, not compare-and-swap over the Git checkout. It
-cannot stop an uncooperative external process from changing refs or files after
-the final observation. Keep one root writer per Workboard checkout.
-
-Git commands run as interruptible child process groups. `SIGHUP`, `SIGINT`, or
-`SIGTERM` latches an interruption, terminates the active Git group, suppresses
-`READY`/`UPDATED`, emits `STOP REASON=INTERRUPTED` with the signal, cleans the
-owned lock, and exits nonzero.
+**Cooperative lock and signals.** The gate takes an atomic directory lock at
+`<git-common-dir>/workboard-root-preflight.lock/` before inspecting Git state
+and removes its own lock right after emitting `READY`, `UPDATED`, or `STOP`.
+Competing compliant roots stop. Locks never auto-expire; use the
+[lock recovery procedure](orchestrator-protocol.md#cooperative-lock-and-recovery)
+for stale locks. Because this is cooperative exclusion rather than checkout
+compare-and-swap, keep one root writer per checkout. On `SIGHUP`, `SIGINT`, or
+`SIGTERM`, the gate terminates the active Git process group, emits
+`STOP REASON=INTERRUPTED` with the signal, removes its owned lock, and exits
+nonzero.
 
 ## Queue-first check
 
-Before loading project registries, packet bodies, or task history, run the
-dependency-free classifier:
+Before loading `projects.yaml`, packet bodies, or task history, run the
+read-only queue classifier:
 
 ```bash
 node scripts/check-workboard-queue.mjs --repo "$PWD" --capacity 8
 ```
 
-It does not invoke Git, move packets, create directories, or write inside the
-Workboard repository. It reports local queue counts, claimed and active-QA
-target locks, completed QA results, configured/available capacity, and one
-routing status. Capacity defaults to 8; at capacity it reports
-`WORK_IN_PROGRESS` even when ready work is waiting. As an independent path
-identity guard, it canonicalizes `--repo` and requires a real root `.git` file or
-directory; this rejects nested paths while keeping Git synchronization and
-judgment exclusively in the preflight.
+It never invokes Git, moves packets, or writes inside the repository. It
+verifies `--repo` is a canonical root containing `.git`, then prints queue
+counts, claimed and active-QA target locks, completed QA results, available
+capacity (default `8`), and one routing status. At capacity it reports
+`WORK_IN_PROGRESS` even when ready tasks are waiting.
 
-Scheduled polls can opt into a strict one-line state file outside the repo:
+Scheduled polls can track idle streaks in a strict one-line state file outside
+the repo:
 
 ```bash
 node scripts/check-workboard-queue.mjs \
@@ -71,34 +65,31 @@ node scripts/check-workboard-queue.mjs \
   --idle-pause-action recommend
 ```
 
-Create the external parent directory during automation setup; the classifier
-creates and atomically replaces only the state file.
+Create the parent directory during automation setup; the classifier atomically
+writes only the state file. Stable `NOTHING_TO_CLAIM` and claimed-only
+`WORK_IN_PROGRESS` runs increment `NO_ACTION_STREAK`; any queue change or
+actionable lane resets it. At the threshold, `recommend` suggests pausing and
+`pause` emits `IDLE_PAUSE_REQUESTED=1` for the host scheduler to act on and
+verify (ready or pending-QA work never triggers a pause). The file stores only
+version, outcome, hashed queue signature, streak, and timestamp; malformed,
+multiline, oversized, symlinked, or in-repo files fail closed.
 
-Stable `NOTHING_TO_CLAIM` and claimed-only `WORK_IN_PROGRESS` snapshots increment
-`NO_ACTION_STREAK`. A changed queue signature or any actionable lane resets it.
-At the threshold, `recommend` emits a recommendation; `pause` emits
-`IDLE_PAUSE_REQUESTED=1` for the host automation controller to execute and verify.
-Ready or pending-QA inventory never requests a pause. The memory file contains
-only version, outcome, hashed queue signature, streak, and timestamp; malformed,
-multiline, oversized, symlinked, or in-repo memory fails closed.
+**Optional Codex task hygiene.** Once an outcome is known, Codex operators can
+run the read-only finalizer in
+[codex-task-finalization.md](codex-task-finalization.md). It reads only
+explicitly named local rollout files and exact configured automation ID/name
+pairs, emits canonical `codex-task-finalizer/v1` JSONL candidates, and leaves
+all mutations and readback to app-native tools (no session-root scans, SQLite
+reads, or hard deletes). Always parse raw JSONL fields; never pass encoded wire
+text as an app-native title.
 
-After an outcome is known, Codex operators may run the optional read-only task
-finalizer described in the [task finalization guide](codex-task-finalization.md).
-It accepts only explicitly named local rollout files and exact configured
-automation ID/name pairs, emits bounded state-first candidates, and leaves every mutation
-and readback to app-native task tools. It does not scan private session roots,
-read a Codex database, or hard-delete task rows.
-Its output is canonical `codex-task-finalizer/v1` JSONL: strict parsing yields
-raw task IDs/titles/actions, and encoded or serialized wire text must never be
-used as an app-native title.
-
-When validating a Core checkout, run the tests with:
+**Core test suite:**
 
 ```bash
 node --test tests/*.test.mjs
 ```
 
-When ready work and active locks coexist, check each candidate with:
+**Target-lock check** (when ready work and active locks coexist):
 
 ```bash
 node scripts/check-workboard-target-lock.mjs \
@@ -110,51 +101,47 @@ node scripts/check-workboard-target-lock.mjs \
 
 ## Ambiguous task creation
 
-An app-native task-creation timeout may happen after persistence. Do not retry it
-as if it were a confirmed failure. Keep the packet claim and target lock, copy
-`templates/task-creation-recovery.md`, and use live app-native list/read to find
-the original, authorize a replacement only when the original is proven absent or
-unusable, and select one canonical task. Archive or stand down only proven
-duplicates; preserve their history.
+An app-native task-creation timeout may have persisted the task. Never retry
+blindly:
 
-Validate a filled recovery packet with:
+1. Keep the packet in `tasks/claimed/` with its target lock active.
+2. Copy `templates/task-creation-recovery.md` and use live app-native list/read
+   to find the original task.
+3. Authorize a replacement only when live evidence proves the original is absent
+   or unusable, select one canonical task, and archive or stand down only proven
+   duplicates (preserving history).
+4. Validate the filled recovery packet:
 
 ```bash
 node scripts/check-task-creation-recovery.mjs <RECOVERY_PACKET>
 ```
 
-Recovery completion records and reruns both dependency promotion and queue
-classification before routing resumes. See the
-[orchestrator protocol](orchestrator-protocol.md) for the full checklist.
-Recovery records distinguish a verified
-`canonical_worker` from a conclusively proven `no_usable_worker`; only the
-latter permits a blocked transition and lock release without canonicalization.
+Recovery distinguishes a verified `canonical_worker` from a proven
+`no_usable_worker`; only `no_usable_worker` allows moving the packet to
+`tasks/blocked/` and releasing the lock without canonicalization. After recovery
+completes, rerun dependency promotion and queue classification before resuming
+routing (see [orchestrator-protocol.md](orchestrator-protocol.md)).
 
-For external platform and environment failures beyond creation ambiguity, use
-[known issues and recovery](known-issues-and-recovery.md). Each record maps symptoms and impact to a
-bounded safe response, forbidden shortcuts, evidence, and the existing portable
-mitigation contract.
+For platform or environment failures beyond creation ambiguity, see
+[known issues and recovery](known-issues-and-recovery.md).
 
-Dependency promotion uses the bundled read-only frontmatter scanner:
+**Dependency promotion** uses the bundled read-only scanner (root owns the
+resulting lane move; see [dependency promotion](dependency-promotion.md)):
 
 ```bash
 node scripts/check-workboard-promotions.mjs --repo <WORKBOARD_PATH>
 ```
 
-Root owns the resulting queue transition. See [dependency promotion](dependency-promotion.md) for
-portable packet metadata, policy semantics, output encoding, and bounded review.
+## Upstreaming production-derived upgrades
 
-## Upstreaming Production-Derived Upgrades
+Generalize operational improvements without copying host-specific state. Update
+the protocol, portable skill, task packet template, automation examples, focused
+tests, and one compatibility/migration record together. The record links adopter
+uptake back to the public Core issue or release (no fork or remote naming
+convention required).
 
-Operational improvements must be generalized without copying host-specific
-state. Update the protocol, portable skill, task packet template, automation
-examples, focused tests, and one compatibility/migration record together. The
-record links each customized Workboard's adoption back to the originating public
-Core issue or release; no fork relationship or remote naming convention is
-required.
-
-Follow [`docs/upstream-synchronization.md`](upstream-synchronization.md),
-then validate the actual change set against an explicit local base ref:
+Follow [upstream synchronization](upstream-synchronization.md), then validate
+your diff against an explicit local base ref:
 
 ```bash
 node scripts/check-upstream-sync.mjs \
@@ -163,13 +150,13 @@ node scripts/check-upstream-sync.mjs \
   --record docs/releases/<UPGRADE_RECORD>.md
 ```
 
-The check rejects incomplete synchronization, missing compatibility or migration
-impact, absent adoption backlinks, and newly introduced host-specific paths,
-identifiers, private identity values, credentials, or local persistence
-assumptions. See [`CONTRIBUTING.md`](../CONTRIBUTING.md) and
-[`RELEASE.md`](../RELEASE.md) for the contributor and release checklists.
+The validator rejects incomplete syncs, missing compatibility/migration impact
+or adoption backlinks, and host-specific paths, identifiers, private identities,
+credentials, or local persistence assumptions. See
+[CONTRIBUTING.md](../CONTRIBUTING.md) and [RELEASE.md](../RELEASE.md) for the
+contributor and release checklists.
 
-The ST-013 gate also requires a changed, valid capability manifest. Follow
-[`docs/capability-manifest.md`](capability-manifest.md) to reconcile clone
-status, set the portable Core release or commit coordinate, refresh evidence
-digests, and inspect the manifest diff before running the upstream gate.
+The ST-013 gate also requires an updated, valid capability manifest. Use
+[capability-manifest.md](capability-manifest.md) to reconcile status, set the
+portable Core release or commit coordinate, refresh evidence digests, and review
+the manifest diff before running the gate.
