@@ -34,7 +34,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "84dd6b81a09ed29b67d21878027d18f2a53faa5e4a11408095759740b15d4571",
+      "sha256": "d4b5fdcfbd0e78792cfdefb3b256d274604126c2caca323c796bfdf9a074a5ba",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -215,6 +215,24 @@
     {
       "path": "docs/upstream-synchronization.md",
       "sha256": "d461ca3cbc1073cc487d77b4c5b10a825adb9d685012bc261d2a2a3bfbcd4504",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/workboard-operator-reference.md",
+      "sha256": "0d5d3692e2c2f6ed254aae404924ae7d4db6bf315fbfbce0d2c521acf7378004",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/workboard-packet-reference.md",
+      "sha256": "dc059bb8d2e63b2ddf837709c1887a14f46b34971197da61819c6917ddd34290",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/workboard-workflow.md",
+      "sha256": "fc923ca6367e85919d52b38608b88a235a27e7ac9c94354ac2cce57f0e9c96a9",
       "mode": "100644",
       "delivery": "patch"
     },
