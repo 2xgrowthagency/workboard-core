@@ -66,7 +66,7 @@ judgment, or an operator.
 - [Write a task](docs/intake-guide.md) using the [packet template](templates/task-packet.md).
   <a name="packet-metadata-and-validation"></a><a name="tool-requirements-in-task-packets"></a><a name="execution-environment-and-state-authority"></a>See the [packet reference](docs/workboard-packet-reference.md) for validation, tool requirements, and execution settings.
 - <a name="root-git-preflight"></a><a name="queue-first-check"></a><a name="ambiguous-task-creation"></a>[Operate a board](docs/workboard-operator-reference.md) covers Git preflight, queue checks, and recovery. Use [the root instructions](ORCHESTRATOR.md) and [automation examples](docs/automation-examples.md) to configure your controller.
-- <a name="upstreaming-production-derived-upgrades"></a>[Adopt or upgrade](docs/adopter-readiness.md) from a pinned Core release. See the [contribution guide](CONTRIBUTING.md), [upstream synchronization guide](docs/upstream-synchronization.md), and [release checklist](RELEASE.md) for upstream work.
+- <a name="upstreaming-production-derived-upgrades"></a>[Adopt or upgrade](docs/adopter-readiness.md) from a pinned Core release. For production-derived upgrades, see the [upstream synchronization guide](docs/upstream-synchronization.md) and its [validator](scripts/check-upstream-sync.mjs). See the [contribution guide](CONTRIBUTING.md) and [release checklist](RELEASE.md) for upstream work.
 - [Known issues and recovery](docs/known-issues-and-recovery.md) covers platform and setup failures. See also the [hosted review gate](docs/github-codex-review-gate.md) and [optional Codex task finalization](docs/codex-task-finalization.md).
 
 <details>
@@ -91,9 +91,9 @@ Use the [closeout validator](scripts/check-workboard-closeout.mjs) and app-nativ
 readback. If it is unavailable, report the exact timeout, error, or mismatch.
 
 Standalone closeout uses only `CODEX_THREAD_ID`. Reject a missing or malformed
-ID or a mismatch. Never list tasks or search history to discover it. The
-persistent-root heartbeat may retain a useful title only with readback. That
-exception does not permit worker heartbeat polling. For optional task hygiene,
+ID or a mismatch. Never list tasks or search history to discover it. A
+heartbeat for a persistent root task may retain a useful title only with
+readback. That exception does not permit worker heartbeat polling. For optional task hygiene,
 parse `codex-task-finalizer/v1` and use raw fields, never encoded wire text, in
 app-native calls.
 
