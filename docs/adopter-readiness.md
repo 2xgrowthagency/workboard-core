@@ -26,7 +26,12 @@ resolution is forbidden.
 
 Shared agent skills, the company repository directory, company policies, and
 model routing belong to `2x-agent-os` and are not delivered by Workboard Core
-patches.
+patches. The three legacy v1 compatibility shims retained temporarily for
+downstream CI sync (`scripts/linear-single-writer.mjs`,
+`tests/linear-single-writer.test.mjs`, and
+`skills/workboard-control-cycle/SKILL.md`) are also excluded from
+`workboard-adopter-release.json` (`LEGACY_COMPAT_PATHS`) and are not part of
+protocol `2.0.0`.
 
 ## Operator Prerequisites
 

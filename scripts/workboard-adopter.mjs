@@ -10,6 +10,11 @@ import { parseJsonWithoutDuplicateKeys as parseJSON } from './check-workboard-ca
 export const MANIFEST = 'workboard-adopter-release.json';
 export const OWNED = ['AGENTS.md', 'STRATEGY.md', 'projects.yaml', '.env*', '.local/', 'adopter/', 'scheduler state', 'credentials', 'identity', 'worker history'];
 export const PREREQUISITES = ['accountable_operator', 'repository_ownership', 'github_auth', 'brief_intake_path', 'project_host_binding', 'independent_qa', 'merge_authority', 'rollback_plan'];
+export const LEGACY_COMPAT_PATHS = new Set([
+  'scripts/linear-single-writer.mjs',
+  'tests/linear-single-writer.test.mjs',
+  'skills/workboard-control-cycle/SKILL.md',
+]);
 const COMPATIBILITY = new Set(['backward-compatible', 'behavior-change', 'breaking']);
 const SHA = /^[a-f0-9]{40}$/;
 const HASH = /^[a-f0-9]{64}$/;
@@ -22,6 +27,7 @@ function keys(value, expected, label) {
   requireThat(Object.keys(value).sort().join('|') === [...expected].sort().join('|'), `${label}: missing or unknown fields`);
 }
 function managedPath(path) {
+  if (LEGACY_COMPAT_PATHS.has(path)) return false;
   return ['README.md', 'CONTRIBUTING.md', 'RELEASE.md', 'workboard-capabilities.json'].includes(path) || (typeof path === 'string'
     && /^(scripts|schemas|docs|templates|tests)\/[a-zA-Z0-9_./-]+$/.test(path)
     && path.split('/').every(part => part && part !== '.' && part !== '..')

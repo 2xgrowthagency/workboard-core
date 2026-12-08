@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { MANIFEST, PREREQUISITES, generateManifest, loadRelease } from '../scripts/workboard-adopter.mjs';
+import { LEGACY_COMPAT_PATHS, MANIFEST, PREREQUISITES, generateManifest, loadRelease } from '../scripts/workboard-adopter.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const script = join(root, 'scripts/workboard-adopter.mjs');
@@ -62,8 +62,16 @@ function ready(f, changes = {}) {
   const value = { schema_version: 1, core_commit: f.ref, identity: 'consistent', authority: 'single_writer', scheduler: 'disabled', checks: Object.fromEntries(PREREQUISITES.map(p => [p, 'verified'])), ...changes };
   const path = join(f.home, 'readiness.json'); writeFileSync(path, JSON.stringify(value)); return path;
 }
-test('checked-in release manifest exactly describes the current portable tree', () => {
-  assert.deepEqual(JSON.parse(readFileSync(join(root, MANIFEST))), generateManifest(root));
+test('checked-in release manifest exactly describes the current portable tree and excludes legacy shims', () => {
+  const generated = generateManifest(root);
+  assert.deepEqual(JSON.parse(readFileSync(join(root, MANIFEST))), generated);
+  for (const legacyPath of LEGACY_COMPAT_PATHS) {
+    assert.equal(
+      generated.files.some(file => file.path === legacyPath),
+      false,
+      `legacy compatibility path must not enter v2 adopter manifest: ${legacyPath}`,
+    );
+  }
 });
 test('new adopter is blocked without manifest, then partial; patch is reviewable and idempotent', t => {
   const f = setup(t); assert.equal(run(f, 'check').value.status, 'BLOCKED');

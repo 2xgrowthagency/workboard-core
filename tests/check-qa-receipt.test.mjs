@@ -64,12 +64,68 @@ test('rejects abbreviated SHA, uppercase SHA, or unknown verdict', () => {
   }
 });
 
+test('extracts verifier name after Verifier: label in real two-line receipts', () => {
+  const realFailComment = `NON-AUTHOR QA ${HEAD}: FAIL\nVerifier: Sales\n`;
+  const parsed = parseQaReceipt(realFailComment);
+  assert.equal(parsed.valid, true, parsed.errors.join('\n'));
+  assert.deepEqual(parsed.receipt, {
+    head: HEAD,
+    verdict: 'FAIL',
+    verifier: 'Sales',
+    line: 1,
+  });
+
+  const selfCheck = validateQaReceipt({
+    text: realFailComment,
+    expectedHead: HEAD,
+    author: 'Sales',
+    expectedVerdict: 'FAIL',
+  });
+  assert.equal(selfCheck.valid, false);
+  assert.match(selfCheck.errors.join('; '), /non-author QA violation/);
+
+  const cliFail = spawnSync(
+    process.execPath,
+    [
+      script,
+      '--text', realFailComment,
+      '--expected-head', HEAD,
+      '--author', 'Builder',
+      '--expected-verdict', 'FAIL',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(cliFail.status, 0, cliFail.stderr);
+  assert.equal(
+    cliFail.stdout.trim(),
+    `QA_RECEIPT_STATUS=VALID VERDICT=FAIL HEAD=${HEAD} VERIFIER=Sales`,
+  );
+
+  const multiWord = `NON-AUTHOR QA ${HEAD}: PASS\nverifier:   QA Reviewer Team  \n`;
+  const cliMulti = spawnSync(
+    process.execPath,
+    [
+      script,
+      '--text', multiWord,
+      '--expected-head', HEAD,
+      '--author', 'QA Reviewer Team',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(cliMulti.status, 1);
+  assert.match(cliMulti.stderr, /non-author%20QA%20violation/);
+});
+
 test('rejects missing or placeholder verifier on the next line', () => {
   for (const text of [
     `NON-AUTHOR QA ${HEAD}: PASS`,
     `NON-AUTHOR QA ${HEAD}: PASS\n\nverifier-agent\n`,
     `NON-AUTHOR QA ${HEAD}: PASS\n<verifier>\n`,
     `NON-AUTHOR QA ${HEAD}: PASS\nTBD\n`,
+    `NON-AUTHOR QA ${HEAD}: PASS\nVerifier:\n`,
+    `NON-AUTHOR QA ${HEAD}: PASS\nVerifier:   \n`,
+    `NON-AUTHOR QA ${HEAD}: PASS\nVerifier: <verifier>\n`,
+    `NON-AUTHOR QA ${HEAD}: PASS\nVerifier: TBD\n`,
   ]) {
     const result = parseQaReceipt(text);
     assert.equal(result.valid, false, text);

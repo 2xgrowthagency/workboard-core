@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const FULL_SHA = /^[0-9a-f]{40}$/;
 const HEADER_CANDIDATE = /^NON-AUTHOR QA\b/;
 const STRICT_HEADER = /^NON-AUTHOR QA ([0-9a-f]{40}): (PASS|FAIL|BLOCKED)$/;
+const VERIFIER_LABEL = /^verifier\s*:\s*(.*)$/i;
 const PLACEHOLDER = /^<[^>]+>$|^TBD$|^TODO$|^N\/A$|^unknown$/i;
 const VALID_VERDICTS = new Set(['PASS', 'FAIL', 'BLOCKED']);
 const CLI_FLAGS = new Set([
@@ -51,7 +52,9 @@ export function parseQaReceipt(source) {
 
     const [, head, verdict] = match;
     const verifierLine = lines[index + 1];
-    const verifier = typeof verifierLine === 'string' ? verifierLine.trim() : '';
+    const rawVerifier = typeof verifierLine === 'string' ? verifierLine.trim() : '';
+    const labeled = rawVerifier.match(VERIFIER_LABEL);
+    const verifier = labeled ? labeled[1].trim() : rawVerifier;
     if (!verifier || HEADER_CANDIDATE.test(verifier) || PLACEHOLDER.test(verifier)) {
       errors.push(
         `missing or placeholder verifier identity on line ${index + 2} immediately following NON-AUTHOR QA header`,

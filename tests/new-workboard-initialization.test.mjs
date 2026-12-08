@@ -77,7 +77,9 @@ test('first supervised brief is a bounded no-write smoke test with receipt proof
   assert.match(initializationRecord, /Initial No-Write Smoke Brief/);
   assert.match(initializationRecord, /SMOKE_TEST_OK/);
   assert.match(briefTemplate, /BRIEF ID:/);
-  assert.match(briefTemplate, /NON-AUTHOR QA <full 40-char head SHA>: PASS/);
+  assert.match(briefTemplate, /NON-AUTHOR QA <full 40-char head SHA>: PASS\n   Verifier: <verifier identity>/);
+  assert.match(briefTemplate, /QA-only `scout` reviewing an\nexisting target PR/);
+  assert.match(workflow, /QA-only scouts reviewing an existing target\s+PR may name that target PR's `Merger`/);
   assert.match(operatorTemplate, /Standing Holds and Exceptions/);
 });
 

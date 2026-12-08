@@ -26,10 +26,18 @@ operating model:
    boundaries, plus `scripts/check-qa-receipt.mjs` to machine-verify
    `NON-AUTHOR QA <40-char head SHA>: PASS|FAIL|BLOCKED` lines with verifier
    identity on the next line.
-4. **Retired v1 machinery removed:** Linear single-writer code, Codex Desktop
-   task-finalization/closeout/creation-recovery helpers, legacy packet/queue
-   validators, `ORCHESTRATOR.md`, `projects.example.yaml`, and `skills/` are
-   removed from `main` (preserved in Git history).
+4. **Retired v1 machinery removed (with three temporary compatibility shims):**
+   Codex Desktop task-finalization/closeout/creation-recovery helpers, legacy
+   packet/queue/promotion/callback validators, `ORCHESTRATOR.md`,
+   `projects.example.yaml`, `skills/workboard-orchestrator/SKILL.md`, and
+   `tasks/` lanes are removed from `main` (preserved in Git history). Three
+   v1.5.0 files (`scripts/linear-single-writer.mjs`,
+   `tests/linear-single-writer.test.mjs`, and
+   `skills/workboard-control-cycle/SKILL.md`) remain temporarily byte-identical
+   to v1.5.0 solely so legacy downstream CI sync jobs fetching them from `main`
+   continue to pass; they are excluded from `workboard-capabilities.json` and
+   `workboard-adopter-release.json` and are scheduled for removal once those
+   downstream sync jobs migrate or retire.
 5. **Preserved and migrated machinery:** `scripts/check-workboard-git-preflight.mjs`
    and `scripts/check-workboard-target-lock.mjs` remain intact;
    `scripts/check-workboard-capabilities.mjs`, `scripts/workboard-adopter.mjs`,
@@ -39,10 +47,10 @@ operating model:
 
 - Operator workboards already using GitHub-issue briefs need no queue migration;
   adopt `templates/issue-brief.md` and `scripts/check-qa-receipt.mjs` as needed.
-- Operator workboards still tracking `workboard-core` v1.x files (especially any
-  CI workflow fetching `scripts/linear-single-writer.mjs`,
-  `tests/linear-single-writer.test.mjs`, or `skills/workboard-control-cycle/SKILL.md`
-  from `main`) must pin a legacy v1 tag/commit or retire that sync workflow
-  before updating.
+- Legacy downstream CI sync jobs fetching `scripts/linear-single-writer.mjs`,
+  `tests/linear-single-writer.test.mjs`, and
+  `skills/workboard-control-cycle/SKILL.md` from `main` remain unbroken during
+  the transition window; migrate or retire those sync workflows so the three
+  legacy compatibility shims can be removed in a follow-up cleanup.
 - Historical release notes `ST-011` through `ST-024` remain under
   `docs/releases/` marked as historical records of the retired v1 era.

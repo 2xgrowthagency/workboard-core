@@ -14,21 +14,30 @@ Kind: `<ship | scout | queue>`
 Target: `https://github.com/<org>/<repo>` (base branch: `<branch>`)
 Merger: `<repo-mate | outer-loop-merger | operator | NONE>`
 
+<!--
+A `scout` brief is always read-only: it writes no code, opens no PR, and never
+merges. Set `Merger: NONE` when no PR is produced or merged (research, planning,
+or audit scouts, and draft-only `ship` PRs). For a QA-only `scout` reviewing an
+existing target PR, `Merger:` may name who merges that target PR once QA passes
+(for example: `<repo-mate> (target PR only; this scout writes nothing and does
+not merge)`).
+-->
+
 ## Authority
 
 - Who authorized this job, when, and under what standing rule or explicit decision.
-- State clearly if this is a read-only scout or draft-only PR (`Merger: NONE`).
+- State clearly whether this brief is read-only (`scout`) or draft-only (`Merger: NONE`).
 
 ## Job
 
 1. Concrete, bounded deliverable(s) with absolute links to any source issue or PR.
 2. Required tests, checks, or verification steps.
-3. For `ship` jobs requiring non-author QA, state the exact-head QA requirement:
-   post on the PR:
+3. For `ship` jobs requiring non-author QA (or QA-only `scout` jobs), state the
+   exact-head QA receipt format to post on the PR:
 
    ```text
    NON-AUTHOR QA <full 40-char head SHA>: PASS
-   <verifier identity>
+   Verifier: <verifier identity>
    ```
 
 ## Limits

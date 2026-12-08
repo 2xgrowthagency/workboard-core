@@ -15,16 +15,21 @@ Every actionable brief should state:
 - **`Source`:** who created the brief (operator, outer-loop router, or manual).
 - **`Kind`:**
   - `ship` — makes a bounded change on a branch/worktree and opens a PR;
-  - `scout` — investigation, diagnosis, plan, audit, or QA-only job with no
-    code changes (`Merger: NONE`);
+  - `scout` — read-only investigation, diagnosis, plan, audit, or QA-only job
+    that writes no code, opens no PR, and never merges;
   - `queue` — ordered pointer list of linked briefs without overriding their
     individual scope, limits, or mergers.
 - **`Target`:** canonical absolute GitHub repository URL and allowed base
   branch (for example, `dev` or `main`). Never use bare `#123` references for
   issues or PRs in another repository—always write absolute URLs.
-- **`Merger`:** who is authorized to merge the resulting PR (such as a named
-  repo mate, outer-loop merger under standing rules, the accountable operator,
-  or `NONE` for scout/draft-only briefs).
+- **`Merger`:** who is authorized to merge the target PR (such as a named repo
+  mate, outer-loop merger under standing rules, the accountable operator, or
+  `NONE`). Keep read-only scout scope distinct from target-PR merge authority:
+  - use `Merger: NONE` for report/planning/audit scouts with no target PR and
+    for draft-only `ship` PRs;
+  - on a QA-only `scout` inspecting an existing target PR, `Merger:` may name
+    who merges that existing target PR once QA passes (for example,
+    `<repo-mate> (target PR only; this scout writes nothing and does not merge)`).
 - **`Authority`:** who authorized the job, when, and under what decision or
   standing rule. An unverified agent claim of operator approval is not
   authority.
@@ -45,7 +50,7 @@ State the required PR comment format directly in the brief:
 
 ```text
 NON-AUTHOR QA <full 40-char lowercase head SHA>: PASS
-<verifier identity>
+Verifier: <verifier identity>
 ```
 
 The verifier inspects the exact head commit read-only and never edits the

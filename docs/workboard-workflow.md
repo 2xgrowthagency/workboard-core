@@ -40,8 +40,12 @@ Use [`templates/issue-brief.md`](../templates/issue-brief.md) and the
 - **`ship`:** produces a bounded repository change on an isolated branch and
   worktree, opened as a pull request with test receipts and (when required)
   exact-head non-author QA.
-- **`scout`:** produces an investigation, plan, audit, or QA report with no
-  code changes (`Merger: NONE`). Posts findings directly on the brief issue.
+- **`scout`:** read-only investigation, diagnosis, plan, audit, or QA job. A
+  scout writes no code, opens no PR, and never merges. Report-only scouts with
+  no target PR set `Merger: NONE`; QA-only scouts reviewing an existing target
+  PR may name that target PR's `Merger` separately so merge handoff after QA
+  `PASS` stays explicit without conflating read-only execution with target-PR
+  merge authority.
 - **`queue`:** an ordered pointer list of linked briefs. Each linked brief keeps
   its own scope, limits, and merger.
 
@@ -90,11 +94,13 @@ The verifier posts on the pull request (and links on the brief issue):
 
 ```text
 NON-AUTHOR QA <full 40-char lowercase head SHA>: PASS
-<verifier identity>
+Verifier: <verifier identity>
 ```
 
 Use `FAIL` (with concrete findings) or `BLOCKED` (with exact missing input or
-capability) in place of `PASS` when verification cannot pass.
+capability) in place of `PASS` when verification cannot pass. The validator
+strips the `Verifier:` label (and also accepts an unlabeled verifier identity on
+the second line) before comparing verifier against author.
 
 - Any new commit pushed to the PR branch invalidates all earlier QA verdicts
   and hosted-review clearances. Re-run non-author QA at the new head before
@@ -244,6 +250,21 @@ templates/
   upstream-sync-record.md                 # release compatibility and migration record
 tests/                                    # Node.js built-in test suite
 ```
+
+## Legacy compatibility shims (not part of protocol 2.0.0)
+
+Three v1.5.0 files remain in this repository byte-identical to their final v1
+revision solely so legacy downstream CI sync checks that fetch them directly
+from `main` do not break while those adopters migrate or retire:
+
+- `scripts/linear-single-writer.mjs`
+- `tests/linear-single-writer.test.mjs`
+- `skills/workboard-control-cycle/SKILL.md`
+
+These files are **not** part of protocol `2.0.0`. They are excluded from
+`workboard-capabilities.json` and `workboard-adopter-release.json`
+(`LEGACY_COMPAT_PATHS` in `scripts/workboard-adopter.mjs`) and are scheduled
+for removal once legacy downstream sync workflows migrate or retire.
 
 ## Production-derived upgrades
 

@@ -32,7 +32,7 @@ comment on the pull request in this exact two-line format:
 
 ```text
 NON-AUTHOR QA <full 40-char lowercase head SHA>: PASS
-<verifier identity>
+Verifier: <verifier identity>
 ```
 
 Supported verdicts are `PASS`, `FAIL`, and `BLOCKED`:
@@ -53,9 +53,12 @@ node scripts/check-qa-receipt.mjs \
   --expected-verdict PASS
 ```
 
-The validator fails closed on abbreviated SHAs, mismatched heads, missing or
-placeholder verifiers, multiple conflicting verdict headers, or author
-self-verification (verifier identity matching author identity).
+The validator extracts the verifier name after an optional `Verifier:` label
+(and also accepts an unlabeled verifier name on the second line) before
+comparing verifier against author. It fails closed on abbreviated SHAs,
+mismatched heads, missing or placeholder verifiers, multiple conflicting
+verdict headers, or author self-verification (verifier identity matching
+author identity).
 
 ## Hosted Review States (When Configured)
 

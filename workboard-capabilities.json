@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "4070e425fe6f28850d092580ec728f003e9d69b87e906fb6f40eac156a11cc15"
+      "evidence_sha256": "c7038fef02b42c7da0960750a78ecf83a82d040ab706582864a9b529df3a5d06"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "763c85cb5beef7ea35f09f7adab18cf9b96d6d5b485107c8edc83f068f27a025"
+      "evidence_sha256": "a399e65df6489c789c30e8a793ac690056a294e8f55ac6b0e765de43808f9d17"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -59,7 +59,7 @@
           "tests/github-codex-review-gate.test.mjs"
         ]
       },
-      "evidence_sha256": "12919ad1d9b43ebe98f0c1c320d8de969bf8384bb9adbdba95de56582d61d2e2"
+      "evidence_sha256": "0598cbd3f32ed8bce4726c45c8cd4c417deb2b8338a119e9e1b2b0f1c1f5369e"
     },
     "target_locks": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "0dedc9a9005086ca1ade215402f16a25a0949c34c00a602161b0d3f76b97a90e"
+      "evidence_sha256": "c71177f1be57bed52c21a549305be4d35af1b8f06fcd286d0c27cc0494e72040"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "85c014365b4c3e2a97e67a16b8b95c235d164119a00d5956d71f78dfc445d624"
+      "evidence_sha256": "26d4ca3a3cd6f5ae4fe4018445155cd4022acda21adb20b059c57464d451af6b"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -121,7 +121,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "08cfcf4d968b01ed11d0fa9945377be3e2a714c4aea94e14fbc4fec08c06f951"
+      "evidence_sha256": "c8fc883f9971947a1799b95f25126c2d270d581ea1a6ef36cecc596d6fe854a6"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -152,7 +152,7 @@
           "tests/adopter-readiness.test.mjs"
         ]
       },
-      "evidence_sha256": "f0d483a73e7405851f2ac405dc81911cb218e5cf84fcc90e46e5dc95b5388675"
+      "evidence_sha256": "5ecf3f3e255413755944cd1b161f74af009d6bf990b9bccea2ac1db8310b0f11"
     }
   }
 }
