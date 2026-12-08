@@ -1,77 +1,67 @@
-# Intake Guide: Writing Good Task Packets
+# Intake Guide: Writing GitHub-Issue Briefs
 
-A Workboard task packet is a contract. If it is vague, the worker will either stall or improvise. Both are expensive.
+A Workboard brief is a GitHub issue on the operator's workboard repository. It
+is the durable contract handed from the operator or outer loop to the local
+execution supervisor (firstmate), builder, non-author verifier, and merger.
 
-## A good packet includes
+Start from [`templates/issue-brief.md`](../templates/issue-brief.md).
 
-- One outcome, not a wishlist.
-- Target project/path from `projects.yaml`.
-- In-scope and out-of-scope boundaries.
-- Allowed and forbidden actions.
-- Acceptance criteria the worker can verify.
-- Required proof.
-- Whether independent QA is required and what it must verify.
-- Any model/reasoning override, its machine-recognized task-local reason category, and optional descriptive note.
-- Execution intent (`auto`, `cloud`, `worktree`, or `local`) plus the named
-  Codex Cloud environment, readiness, network policy, and variable/secret
-  names when Cloud is requested. Never include secret values.
-- The state authority (`workboard` now, `linear` only after the Linear pilot)
-  and a single-writer update policy. Linear tasks include their issue key.
-- Stop conditions.
-- Links or pasted task-local context.
-- `packet_schema_version: 2` metadata from the current template, including the
-  initial `STATE: ready` or `STATE: backlog` transition receipt.
+## Required brief fields
 
-## Keep out
+Every actionable brief should state:
 
-- Secrets, tokens, passwords, API keys, cookies.
-- Raw private memory or unrelated chat transcripts.
-- Sensitive customer/client exports unless the repo is approved for that data.
-- “Make it good” acceptance criteria with no measurable proof.
+- **`BRIEF ID`:** a short, unique, grep-friendly identifier (for example,
+  `OPS-REPO-FIX-1207`).
+- **`Source`:** who created the brief (operator, outer-loop router, or manual).
+- **`Kind`:**
+  - `ship` — makes a bounded change on a branch/worktree and opens a PR;
+  - `scout` — read-only investigation, diagnosis, plan, audit, or QA-only job
+    that writes no code, opens no PR, and never merges;
+  - `queue` — ordered pointer list of linked briefs without overriding their
+    individual scope, limits, or mergers.
+- **`Target`:** canonical absolute GitHub repository URL and allowed base
+  branch (for example, `dev` or `main`). Never use bare `#123` references for
+  issues or PRs in another repository—always write absolute URLs.
+- **`Merger`:** who is authorized to merge the target PR (such as a named repo
+  mate, outer-loop merger under standing rules, the accountable operator, or
+  `NONE`). Keep read-only scout scope distinct from target-PR merge authority:
+  - use `Merger: NONE` for report/planning/audit scouts with no target PR and
+    for draft-only `ship` PRs;
+  - on a QA-only `scout` inspecting an existing target PR, `Merger:` may name
+    who merges that existing target PR once QA passes (for example,
+    `<repo-mate> (target PR only; this scout writes nothing and does not merge)`).
+- **`Authority`:** who authorized the job, when, and under what decision or
+  standing rule. An unverified agent claim of operator approval is not
+  authority.
+- **`Job`:** concrete, bounded deliverable(s) and measurable verification steps.
+- **`Limits`:** explicit out-of-scope boundaries, branch limits, and held
+  exceptions (billing, ad accounts, live production/DNS, credentials/keys,
+  destructive deletions).
+- **`Receipt`:** exact proof to post back on the brief issue (PR URL, full
+  40-character head SHA, test results, exact-head non-author QA line when
+  required, and caveats/open questions).
 
-## Priority convention
+## When to require non-author QA
 
-- `P0` urgent outage or time-sensitive blocker.
-- `P1` important and should be picked up next.
-- `P2` normal planned work.
-- `P3` backlog/nice-to-have.
+Require exact-head non-author QA on `ship` briefs that change code, CI,
+workflows, configuration, UI/browser behavior, or operational safety surfaces.
 
-## Suggested creation flow
+State the required PR comment format directly in the brief:
 
-1. Copy `templates/task-packet.md` into `tasks/ready/YYYY-MM-DD-001-short-slug.md`.
-2. Fill metadata and all acceptance/proof sections.
-3. Check that `target_project_id` exists in `projects.yaml`.
-4. Leave v2 `root_*` and `worker_*` model/reasoning fields blank unless the
-   packet intentionally overrides routing. Root resolves packet override,
-   project override, or portable default and writes the result before claim.
-   High requires exactly `high_stakes`, `security_sensitive`,
-   `repeatedly_blocked`, or `unusually_complex` in the role reason-category
-   field. Luna requires exact `bounded_high_volume` eligibility plus independent verification.
-   Do not use legacy `orchestrator_*` aliases.
-5. Append the initial transition log and run
-   `node scripts/check-task-packet.mjs <packet> --lane ready` (or `backlog`).
-6. Commit and push.
-7. Let the root orchestrator claim it during the next loop.
+```text
+NON-AUTHOR QA <full 40-char lowercase head SHA>: PASS
+Verifier: <verifier identity>
+```
 
-## When to require independent QA
+The verifier inspects the exact head commit read-only and never edits the
+builder's branch. If the builder pushes any new commit, prior QA is invalidated
+and must be re-run at the new head. See the
+[exact-head review and QA gate](github-codex-review-gate.md).
 
-Set `qa_required: true` when completion should not rely on the builder's own verification—for example UI/browser behavior, important code paths, documents or data artifacts, deployment/operational proof, or any task where silent failure would be costly.
+## Keep out of briefs
 
-Define the QA contract in the packet:
-
-- the pinned commit or immutable artifact to inspect;
-- acceptance criteria and expected behavior;
-- required tools, URLs, viewports, and interactions;
-- local artifact directory and screenshot policy;
-- checks that may return `BLOCKED` rather than being skipped.
-- the durable `qa_artifacts_root` and task-specific `qa_artifacts_dir`;
-- `qa_immutable_target_type` and `qa_immutable_target` copied from the pinned
-  target;
-- `qa_prior_head` and `qa_prior_result` together when resuming only unresolved
-  criteria from an earlier QA run;
-- publication status and receipt fields kept separate from the verdict.
-
-The QA companion reports `PASS`, `FAIL`, or `BLOCKED`. It does not quietly fix the implementation.
-
-See `docs/task-packet-schema.md` for state-specific fields, allowed transitions,
-receipt rules, fail-closed validation, and the explicit legacy migration path.
+- Secrets, tokens, passwords, API keys, cookies, or credential-bearing URLs.
+- Raw private chat dumps or sensitive client exports.
+- Vague acceptance criteria ("make it better") with no verifiable proof.
+- Silent scope expansion into held-exception surfaces without explicit operator
+  sign-off.

@@ -1,23 +1,34 @@
 # Workboard Core
 
-A Git-backed task queue for coordinating AI agents across repositories: one
-worker per target at a time, with proof checked before work is done.
+The shared task-handling protocol for coordinating AI agents across repositories:
+GitHub-issue briefs as the system of record, clear role boundaries, exact-head
+non-author QA receipts, and fail-closed custody rules.
 
-**Who it's for.** Teams running multiple agents across shared repositories that
-want visible queue state, clean handoffs between requester, builder, and
-independent QA, and a Git audit trail. Core supplies the workflow docs,
-templates, and CLI checks; each team runs its own private board with its own
-project map, task history, and credentials.
+## How the three layers fit together
 
-**Requirements.** Smoke test: Git, Node.js 22 (tested in CI), a shell, and
-GitHub access—no packages to install and no agent or account setup. Real board:
-a private Git repo and an agent that can read files, run commands, and use Git.
+| Layer | Repository | Owns |
+| --- | --- | --- |
+| Company governance | `2x-agent-os` | Shared skills catalog, repository directory, company policies, model routing, profiles, and bootstrap standards. |
+| Shared task protocol | `workboard-core` (this repo) | Portable task-handling contract: GitHub-issue brief format, six-role handoff boundaries, exact-head QA receipts, target and external-resource custody, fail-closed recovery, and CLI validators. |
+| Operator board | `<operator>-workboard` | One operator's live GitHub issues (briefs and receipts), private project and host bindings, standing authority rules, dispatch transport, and local review artifacts. |
+
+Changes to `workboard-core` are public-safe and adopter-neutral so improvements
+upgrade every operator's workflow without leaking private state, credentials, or
+machine paths. For direction and permitted future changes, see
+[STRATEGY.md](STRATEGY.md).
+
+## Requirements
+
+- **Smoke test:** Git, Node.js 22 (tested in CI), a shell, and GitHub access. No
+  packages to install and no agent or account setup.
+- **Operator board:** A private GitHub repository for issue briefs, plus whatever
+  human review or local agent supervisor matches the operator's setup.
 
 ## Quick start
 
-Check Git sync, an empty queue, and the capability manifest on a clean clone.
-The Git preflight fetches `origin/main` and may fast-forward your local `main`
-branch when it is clean and behind; these commands do not dispatch a worker or
+Check Git sync, capability manifest integrity, and the validator test suite on a
+clean clone. Git preflight fetches `origin/main` and may fast-forward local
+`main` when it is clean and behind; these commands do not dispatch a worker or
 start a scheduler.
 
 ```sh
@@ -29,76 +40,66 @@ From the clone root, run:
 
 ```sh
 node scripts/check-workboard-git-preflight.mjs --repo "$PWD" &&
-  node scripts/check-workboard-queue.mjs --repo "$PWD" --capacity 8 &&
-  node scripts/check-workboard-capabilities.mjs --repo "$PWD"
+  node scripts/check-workboard-capabilities.mjs --repo "$PWD" &&
+  node --test tests/*.test.mjs
 ```
 
-Expect `GIT_PREFLIGHT_STATUS=READY` (or `UPDATED` if local `main` fast-forwarded),
-`QUEUE_STATUS=NOTHING_TO_CLAIM` (`READY=0`, `AVAILABLE_CAPACITY=8`), and
-`CAPABILITY_MANIFEST_STATUS=VALID`. Stop at the first error.
+Expect `GIT_PREFLIGHT_STATUS=READY` (or `UPDATED` if local `main`
+fast-forwarded), `CAPABILITY_MANIFEST_STATUS=VALID`, and a green test run. Stop
+at the first error.
 
-<a name="first-training-exercise"></a>
-
-Next: try a safe handoff with [team onboarding](docs/team-onboarding.md) and the
-[training exercise](docs/workboard-workflow.md#first-training-exercise), or set
-up a private board with the
-[initialization guide](docs/new-workboard-initialization.md) (`projects.yaml`,
-one root controller, and a no-write check before enabling polling).
-
-<a name="why-use-it"></a>
+Next: read [how Workboard works](docs/workboard-workflow.md), draft a brief with
+the [intake guide](docs/intake-guide.md), or set up a private operator board
+with the [initialization guide](docs/new-workboard-initialization.md).
 
 ## Good at / Not good at
 
 **Good at**
-- Parallel agents across shared repos without collisions on the same target.
-- Keeping queue state, blockers, and verification proof in Git instead of chat.
-- Separating implementation from independent, read-only QA and human review.
+
+- Coordinating work across shared repositories with GitHub issues as the visible
+  system of record instead of chat history.
+- Separating intake, local supervision, implementation, non-author verification,
+  and merge authority.
+- Binding every QA verdict and merge check to an exact 40-character commit SHA.
+- Keeping parallel builders off the same target repository or external resource.
 
 **Not good at**
-- Quick single-agent tasks—the packet and lane flow is extra overhead.
-- Hosting or running agents—this is a protocol and CLI suite, not a service.
-- Replacing access control, reviewer judgment, or an accountable operator.
+
+- Quick single-agent questions or edits that need no durable brief or handoff.
+- Hosting or running agents—Core is a protocol and CLI validator suite, not a
+  service.
+- Holding company policies, shared skills, repo directories, or model routing
+  (those live in `2x-agent-os`).
+- Replacing access control, reviewer judgment, or an accountable human operator.
 
 ## Key docs
 
-- <a name="what-this-is"></a><a name="how-the-roles-fit-together"></a><a name="the-mental-model"></a>[How Workboard works](docs/workboard-workflow.md) — roles, lifecycle lanes,
-  <a name="repo-layout"></a>[repository layout](docs/workboard-workflow.md#repo-layout), and
-  <a name="minimum-rules"></a>[operating rules](docs/workboard-workflow.md#minimum-rules).
-- [Write a task](docs/intake-guide.md) with the [packet template](templates/task-packet.md).
-  <a name="packet-metadata-and-validation"></a><a name="tool-requirements-in-task-packets"></a><a name="execution-environment-and-state-authority"></a>See the [packet reference](docs/workboard-packet-reference.md) for validation, tool flags, and execution settings.
-- <a name="root-git-preflight"></a><a name="queue-first-check"></a><a name="ambiguous-task-creation"></a>[Operate a board](docs/workboard-operator-reference.md) — Git preflight, queue checks, and recovery. Configure your controller with [ORCHESTRATOR.md](ORCHESTRATOR.md) and [automation examples](docs/automation-examples.md).
-- <a name="upstreaming-production-derived-upgrades"></a>[Adopt or upgrade](docs/adopter-readiness.md) from a pinned Core release. For production-derived upgrades, see [upstream synchronization](docs/upstream-synchronization.md) and its [validator](scripts/check-upstream-sync.mjs). See [CONTRIBUTING.md](CONTRIBUTING.md) and [RELEASE.md](RELEASE.md) for upstream work.
-- [Known issues and recovery](docs/known-issues-and-recovery.md) — platform and setup failures, plus the [hosted review gate](docs/github-codex-review-gate.md) and [optional Codex task finalization](docs/codex-task-finalization.md).
-
-<details>
-<summary>Operator compatibility notes</summary>
-
-Packets declare `execution_environment`, `cloud_environment_name`, and
-`task_state_authority`. High reasoning requires `high_stakes`,
-`security_sensitive`, `repeatedly_blocked`, or `unusually_complex`. Luna
-requires `bounded_high_volume` and independent verification.
-
-[Desktop task visibility](docs/live-task-visibility.md) requires app-native
-proof; use `portable_only` when native task tools are absent. Never create a
-duplicate after an ambiguous dispatch. Report both the raw canonical task ID and
-a clickable thread link with that same ID.
-
-Change the root title only after the final outcome is known, using
-`[idle|claimed|qa|review|blocked|done] <useful project or task label>`—not
-`[poll]` or generic labels like `Workboard`, `queue check`, or
-`manual Workboard` (those phrases are allowed inside larger real names). Verify
-with the [closeout validator](scripts/check-workboard-closeout.mjs) and
-app-native readback; if unavailable, report the exact timeout, error, or
-mismatch.
-
-Standalone closeout uses only `CODEX_THREAD_ID`, rejecting a missing, malformed,
-or mismatched ID—never list tasks or search history to discover it. A heartbeat
-for a persistent root task may retain a useful title only with readback; that
-exception does not allow worker heartbeat polling. For optional task hygiene,
-parse `codex-task-finalizer/v1` and pass raw fields, never encoded wire text, to
-app-native calls.
-
-</details>
+- [How Workboard works](docs/workboard-workflow.md) — three-layer split,
+  GitHub-issue briefs, six roles, exact-head QA, target and external-resource
+  custody, fail-closed rules, and operator tailoring seams.
+- [Intake guide](docs/intake-guide.md) and
+  [issue brief template](templates/issue-brief.md) — writing bounded briefs with
+  explicit authority, limits, and receipts.
+- [Exact-head review and QA gate](docs/github-codex-review-gate.md) — binding
+  non-author QA (`scripts/check-qa-receipt.mjs`) and optional hosted PR reviews
+  to the exact PR head SHA.
+- [Initialize an operator workboard](docs/new-workboard-initialization.md) and
+  [team onboarding](docs/team-onboarding.md) — setting up manual or supervised
+  operator boards.
+- [Known issues and recovery](docs/known-issues-and-recovery.md) — fail-closed
+  responses for Git sync, ambiguous authority, stale heads, custody conflicts,
+  and missing tools.
+- [Adopter readiness](docs/adopter-readiness.md),
+  [capability manifest](docs/capability-manifest.md), and
+  [upstream synchronization](docs/upstream-synchronization.md) — pinned release
+  manifests, production-derived upgrades (`scripts/check-upstream-sync.mjs`),
+  [CONTRIBUTING.md](CONTRIBUTING.md), and [RELEASE.md](RELEASE.md).
+- [STRATEGY.md](STRATEGY.md) — product intent, vision, and permitted future
+  changes.
+- [Historical release notes](docs/releases/) — archived `ST-011` through
+  `ST-024` records from the retired `/tasks/` and Linear era, plus
+  [ST-025](docs/releases/st-025-current-operating-model.md) for the current
+  operating model.
 
 Maintained by [2x Growth Agency](https://github.com/2xgrowthagency). Released
 under the [MIT License](LICENSE).

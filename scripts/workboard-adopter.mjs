@@ -8,8 +8,14 @@ import { fileURLToPath } from 'node:url';
 import { parseJsonWithoutDuplicateKeys as parseJSON } from './check-workboard-capabilities.mjs';
 
 export const MANIFEST = 'workboard-adopter-release.json';
-export const OWNED = ['projects.yaml', 'AGENTS.md', '.env*', '.local/', 'tasks/', 'adopter/', 'scheduler state', 'credentials', 'identity', 'worker history'];
-export const PREREQUISITES = ['accountable_operator', 'repository_ownership', 'github_auth', 'linear_membership', 'operator_executor_labels', 'project_host_binding', 'private_adapter', 'adapter_certification', 'manual_claim_canary', 'manual_callback_canary', 'independent_qa', 'rollback_plan'];
+export const OWNED = ['AGENTS.md', 'STRATEGY.md', 'projects.yaml', '.env*', '.local/', 'adopter/', 'scheduler state', 'credentials', 'identity', 'worker history'];
+export const PREREQUISITES = ['accountable_operator', 'repository_ownership', 'github_auth', 'brief_intake_path', 'project_host_binding', 'independent_qa', 'merge_authority', 'rollback_plan'];
+export const LEGACY_COMPAT_PATHS = new Set([
+  'scripts/linear-single-writer.mjs',
+  'tests/linear-single-writer.test.mjs',
+  'skills/workboard-control-cycle/SKILL.md',
+]);
+const COMPATIBILITY = new Set(['backward-compatible', 'behavior-change', 'breaking']);
 const SHA = /^[a-f0-9]{40}$/;
 const HASH = /^[a-f0-9]{64}$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -21,8 +27,9 @@ function keys(value, expected, label) {
   requireThat(Object.keys(value).sort().join('|') === [...expected].sort().join('|'), `${label}: missing or unknown fields`);
 }
 function managedPath(path) {
-  return ['README.md', 'CONTRIBUTING.md', 'RELEASE.md', 'workboard-capabilities.json', 'ORCHESTRATOR.md', 'projects.example.yaml'].includes(path) || (typeof path === 'string'
-    && /^(scripts|schemas|docs|templates|tests|skills)\/[a-zA-Z0-9_./-]+$/.test(path)
+  if (LEGACY_COMPAT_PATHS.has(path)) return false;
+  return ['README.md', 'CONTRIBUTING.md', 'RELEASE.md', 'workboard-capabilities.json'].includes(path) || (typeof path === 'string'
+    && /^(scripts|schemas|docs|templates|tests)\/[a-zA-Z0-9_./-]+$/.test(path)
     && path.split('/').every(part => part && part !== '.' && part !== '..')
     && /\.(mjs|json|md|yaml)$/.test(path));
 }
@@ -58,7 +65,7 @@ export function validateManifest(m) {
   requireThat(m.schema_version === 1, 'unsupported manifest schema');
   requireThat(/^ST-\d{3}$/.test(m.release) && SEMVER.test(m.protocol_version), 'invalid release or protocol');
   requireThat(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(issues\/\d+|releases\/tag\/[\w.-]+)$/.test(m.source_reference), 'invalid public source reference');
-  requireThat(m.compatibility === 'backward-compatible', 'unsupported compatibility; explicit migration required');
+  requireThat(COMPATIBILITY.has(m.compatibility), 'unsupported compatibility; explicit migration required');
   requireThat(JSON.stringify(m.adopter_owned) === JSON.stringify(OWNED), 'adopter ownership boundary mismatch');
   requireThat(Array.isArray(m.migrations) && m.migrations.length > 0 && m.migrations.every(p => /^docs\/releases\/[a-z0-9-]+\.md$/.test(p)), 'invalid migration records');
   requireThat(Array.isArray(m.files) && m.files.length > 0, 'missing file inventory');
@@ -68,10 +75,10 @@ export function validateManifest(m) {
     requireThat(managedPath(file.path) && file.path > previous, 'unsafe, duplicate, or unordered managed path');
     requireThat(HASH.test(file.sha256), 'invalid compatibility hash');
     requireThat(['100644', '100755'].includes(file.mode), 'invalid file mode');
-    requireThat(file.delivery === (file.path.startsWith('skills/') ? 'workshop' : 'patch'), 'invalid delivery boundary');
+    requireThat(file.delivery === 'patch', 'invalid delivery boundary');
     previous = file.path;
   }
-  for (const p of [...m.migrations, 'ORCHESTRATOR.md', 'projects.example.yaml', 'scripts/workboard-adopter.mjs', 'scripts/check-workboard-thread-title.mjs', 'scripts/linear-single-writer.mjs', 'workboard-capabilities.json']) {
+  for (const p of [...m.migrations, 'README.md', 'docs/workboard-workflow.md', 'scripts/workboard-adopter.mjs', 'scripts/check-workboard-capabilities.mjs', 'scripts/check-workboard-git-preflight.mjs', 'scripts/check-workboard-target-lock.mjs', 'scripts/check-qa-receipt.mjs', 'templates/issue-brief.md', 'workboard-capabilities.json']) {
     requireThat(m.files.some(f => f.path === p), `missing required surface: ${p}`);
   }
   return m;
@@ -83,7 +90,7 @@ export function generateManifest(repo) {
   const files = [...new Set(paths)].sort().map(path => {
     const bytes = bytesAt(repo, path);
     requireThat(bytes !== null, `missing release file: ${path}`);
-    return { path, sha256: sha(bytes), mode: modeAt(repo, path), delivery: path.startsWith('skills/') ? 'workshop' : 'patch' };
+    return { path, sha256: sha(bytes), mode: modeAt(repo, path), delivery: 'patch' };
   });
   return validateManifest({ schema_version: 1, release: capability.starter_sync.release,
     protocol_version: capability.protocol_version, source_reference: capability.starter_sync.source_reference,

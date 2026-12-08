@@ -13,26 +13,22 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const CORE_CAPABILITIES = [
-  'queue_classifier',
+  'github_issue_briefs',
+  'role_boundaries',
+  'exact_head_qa_receipts',
   'target_locks',
-  'completion_callbacks',
-  'independent_qa',
-  'qa_publication',
-  'dependency_promotion',
-  'task_finalization_hygiene',
-  'app_native_codex_routing',
-  'model_routing',
-  'task_execution_profile',
-  'linear_single_writer_engine',
-  'linear_single_writer',
-  'linear_issue_first_thread_titles',
   'git_preflight',
-  'known_issues_recovery',
-  'closeout_links',
-  'task_packet_schema',
-  'execution_environment_routing',
+  'fail_closed_recovery',
+  'adopter_tailoring',
   'upstream_synchronization',
+  'adopter_readiness',
 ];
+
+const COMPATIBILITY_CLASSIFICATIONS = new Set([
+  'backward-compatible',
+  'behavior-change',
+  'breaking',
+]);
 
 const MANIFEST_NAME = 'workboard-capabilities.json';
 const SCHEMA_PATH = 'schemas/workboard-capabilities.schema.json';
@@ -294,8 +290,8 @@ export function validateCapabilityManifest({ repo, manifest, checkDigests = true
   if (!SEMVER.test(manifest.protocol_version || '')) errors.push('protocol_version must be SemVer');
 
   rejectUnknownKeys(manifest.compatibility, COMPATIBILITY_KEYS, 'compatibility', errors);
-  if (manifest.compatibility?.classification !== 'backward-compatible') {
-    errors.push('compatibility.classification must be backward-compatible for ST-014');
+  if (!COMPATIBILITY_CLASSIFICATIONS.has(manifest.compatibility?.classification)) {
+    errors.push('compatibility.classification must be backward-compatible, behavior-change, or breaking');
   }
   if (manifest.compatibility?.minimum_reader_schema_version !== 1) {
     errors.push('compatibility.minimum_reader_schema_version must be 1');

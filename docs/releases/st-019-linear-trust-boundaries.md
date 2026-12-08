@@ -9,6 +9,8 @@ downstream_adoption_reference: https://github.com/2xgrowthagency/workboard-core/
 
 # ST-019: Linear orchestration trust boundaries
 
+> **Historical (v1):** This release note documents the retired `/tasks/` queue and Linear era and is preserved for history. See [ST-025](st-025-current-operating-model.md) for the current operating model.
+
 Production pilot review exposed portable gaps in identity binding, partial-write
 and ambiguous-start recovery, admission serialization, capacity and target-lock
 retention, callback provenance, and independent QA. ST-019 adds one generic,

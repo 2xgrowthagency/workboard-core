@@ -1,38 +1,44 @@
 # Release Process
 
 Use this checklist for every release that includes a production-derived
-Workboard upgrade.
+Workboard Core upgrade.
 
-1. Create or identify a public starter issue that explains the generalized
-   behavior. A published starter release URL is also valid.
-2. Update the protocol, portable skill, task packet template, automation
-   examples, and focused tests together.
+1. Create or identify a public Workboard Core issue or release URL that explains
+   the generalized behavior.
+2. Update the synchronized protocol surfaces together:
+   `docs/workboard-workflow.md`, `docs/new-workboard-initialization.md`,
+   `templates/issue-brief.md`, focused tests under `tests/`, and any affected
+   validators or guides.
 3. Add a record based on `templates/upstream-sync-record.md` under
-   `docs/releases/`.
+   `docs/releases/`. Leave older release records intact; do not rewrite history.
 4. Declare compatibility as `backward-compatible`, `behavior-change`, or
-   `breaking`, and state the migration impact explicitly. Use `none` only when
-   no operator, packet, automation, or clone changes are needed.
-5. Set `downstream_adoption_reference` to the same public starter issue or
-   release as `source_reference`. Customized clones retain this backlink in
-   their adoption change without requiring fork ancestry.
-6. Remove operational details that are not portable: host-specific absolute or
-   home paths, saved automation identifiers, private identity values,
-   credentials, and assumptions about host-private persistence internals.
-7. Run `scripts/check-upstream-sync.mjs` against the intended base ref, then run
-   the full test suite and review the complete diff.
-8. Publish release notes that summarize compatibility, migration impact, and
-   the originating public reference. Do not publish local-only evidence.
-9. Reconcile `workboard-capabilities.json`: update protocol/capability versions
-   and status, set exactly one last synchronized starter release or full commit,
-   verify every evidence list, refresh evidence digests, and inspect the diff.
-   Then regenerate the adopter release manifest using the
-   [Core maintainer procedure](docs/adopter-readiness.md#rollback-and-future-releases).
-   `scripts/check-workboard-capabilities.mjs` and the upstream synchronization
-   gate must both pass.
+   `breaking`, and state `migration_impact` explicitly. Use `none` only when no
+   operator or adopter changes are needed.
+5. Set `downstream_adoption_reference` to the same public Core issue or release
+   URL as `source_reference`.
+6. Remove non-portable details: host-specific absolute or home paths, saved
+   automation identifiers, private operator/client identities, credentials, and
+   host-private persistence assumptions.
+7. Reconcile `workboard-capabilities.json`: update `protocol_version`,
+   compatibility classification, `starter_sync` coordinate (kept under its
+   schema-1 field name for reader compatibility), capability versions, and
+   evidence lists, then refresh digests with:
 
-The release/adoption record and every changed path read by the validator must be
-a regular file whose canonical path remains inside the canonical repository
-root. Symlinks and nonregular file types fail closed.
+   ```bash
+   node scripts/check-workboard-capabilities.mjs --repo "$PWD" --refresh-evidence
+   ```
+
+8. Regenerate `workboard-adopter-release.json` with:
+
+   ```bash
+   node scripts/workboard-adopter.mjs manifest --repo "$PWD" > workboard-adopter-release.json
+   ```
+
+9. Run `scripts/check-upstream-sync.mjs` against the intended base ref, run
+   `scripts/check-workboard-capabilities.mjs`, run `node --test tests/*.test.mjs`,
+   and inspect `git diff --check`.
+10. Publish release notes summarizing compatibility, migration impact, and the
+    originating public reference without exposing private operator evidence.
 
 The detailed rules and command contract are in
 [`docs/upstream-synchronization.md`](docs/upstream-synchronization.md).

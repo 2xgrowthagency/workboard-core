@@ -2,45 +2,59 @@
 
 ## Purpose
 
-Workboard Core is the portable, public-safe protocol and starter implementation
-for Workboard adopters. It owns reusable queue, routing, execution, and proof
-contracts; adopter-specific credentials, mappings, private state, and client
-material must remain outside this repository.
+Workboard Core is the public-safe, adopter-neutral task-handling protocol layer
+in the three-layer stack: `2x-agent-os` owns company governance, shared skills,
+repository directory, policies, and model routing; `workboard-core` owns
+portable task handling; each `<operator>-workboard` owns its live GitHub-issue
+briefs, private bindings, and runtime state.
 
 ## Start here
 
-Read [the repository overview](README.md) and
-[contribution rules](CONTRIBUTING.md). Follow the canonical role, packet,
-execution-environment, state-authority, and root Git preflight sections before
-changing protocol behavior.
+Read [README.md](README.md), [docs/workboard-workflow.md](docs/workboard-workflow.md),
+[STRATEGY.md](STRATEGY.md), and [CONTRIBUTING.md](CONTRIBUTING.md) before
+changing protocol documents, templates, schemas, or validators.
 
 ## Hard invariants
 
-- Keep the core adopter-neutral. Machine paths, account IDs, credentials,
-  client names, and Donna-specific live state do not belong here.
-- Preserve single-writer state transitions, canonical-task reuse, target locks,
-  and fail-closed route resolution.
-- Production-derived improvements must be generalized and proven here; do not
-  copy private adopter state upstream.
-- Executable protocol behavior is authoritative over prompt prose.
+- Keep Core public-safe and adopter-neutral. Machine paths, account IDs,
+  credentials, client data, operator names, and live private state do not belong
+  here.
+- Keep GitHub-issue briefs as the system of record. Do not re-introduce `/tasks/`
+  lane queues, Linear single-writer state engines, or desktop-UI workarounds.
+- Preserve clear role boundaries: operator, outer loop/intake, firstmate,
+  builder, non-author verifier, and merger.
+- Bind verification and merge gates to exact 40-character commit SHAs
+  (`NON-AUTHOR QA <full head SHA>: PASS` with verifier named on the next line).
+- Preserve exact target locks, external-resource custody boundaries, and
+  fail-closed behavior on ambiguity.
+- Keep vision, direction, and permitted future changes in `STRATEGY.md`, not in
+  `README.md` or normative protocol docs.
+- Keep executable checks and tests authoritative over prose.
 
 ## Scope and authority
 
-Issue-scoped source, test, and documentation edits are allowed on feature
-branches. Stop before publishing packages, changing adopter installations,
-merging, deploying, touching credentials, or mutating live Workboard queues
-unless explicitly authorized.
+Issue-scoped edits to documentation, templates, schemas, validators, and tests
+are allowed on feature branches. Stop before merging, tagging, deleting
+branches, rewriting history, touching credentials, or modifying other
+repositories unless explicitly authorized.
 
 ## Verification
 
-Run the focused repository tests for every changed protocol, the documented
-queue and packet validation commands, `git diff --check`, and final review.
-Use disposable fixtures and assert observable state transitions, outputs, and
-failure modes.
+Run the full test suite, capability manifest check, and diff check before
+opening or updating a pull request:
+
+```sh
+node --test tests/*.test.mjs
+node scripts/check-workboard-capabilities.mjs --repo "$PWD"
+git diff --check
+```
+
+When changing managed files, refresh `workboard-capabilities.json` and
+`workboard-adopter-release.json` using the repository's own scripts and inspect
+the resulting diff.
 
 ## Maintaining this file
 
 Keep this file between 150 and 500 words and useful to almost every session.
-Point to canonical docs instead of copying them, rewrite or prune before
-appending, move conditional operations to runbooks, and enforce guarantees in
-tests or schemas.
+Point to canonical docs instead of copying them, prune before appending, and
+enforce recurring guarantees with tests or schemas.

@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -25,25 +25,23 @@ import {
 } from '../scripts/check-workboard-capabilities.mjs';
 
 const REQUIRED = [
-  'docs/orchestrator-protocol.md',
-  'skills/workboard-orchestrator/SKILL.md',
-  'templates/task-packet.md',
-  'docs/automation-examples.md',
+  'docs/workboard-workflow.md',
+  'docs/new-workboard-initialization.md',
+  'templates/issue-brief.md',
   'tests/example.test.mjs',
 ];
 
 function capabilityManifest(root) {
   const capabilities = {};
   for (const id of CORE_CAPABILITIES) {
-    const pending = id === 'task_finalization_hygiene';
     const evidence = {
-      files: ['docs/orchestrator-protocol.md'],
-      tests: pending ? [] : ['tests/example.test.mjs'],
+      files: ['docs/workboard-workflow.md'],
+      tests: ['tests/example.test.mjs'],
     };
     capabilities[id] = {
-      status: pending ? 'not_implemented' : 'supported',
-      version: pending ? null : '1.0.0',
-      summary: pending ? 'This fixture capability remains intentionally unavailable.' : 'This fixture capability is supported by portable evidence.',
+      status: 'supported',
+      version: '2.0.0',
+      summary: 'This fixture capability is supported by portable evidence.',
       evidence,
       evidence_sha256: computeEvidenceDigest(root, evidence),
     };
@@ -51,7 +49,7 @@ function capabilityManifest(root) {
   return `${JSON.stringify({
     $schema: 'schemas/workboard-capabilities.schema.json',
     manifest_schema_version: 1,
-    protocol_version: '1.0.0',
+    protocol_version: '2.0.0',
     compatibility: {
       classification: 'backward-compatible',
       minimum_reader_schema_version: 1,
@@ -60,7 +58,7 @@ function capabilityManifest(root) {
     starter_sync: {
       release: 'ST-TEST',
       commit: null,
-      source_reference: 'https://github.com/example/workboard-starter/issues/42',
+      source_reference: 'https://github.com/example/workboard-core/issues/42',
       adoption_record: 'docs/releases/st-test.md',
     },
     capabilities,
@@ -82,10 +80,10 @@ function record(overrides = {}) {
   const values = {
     schema_version: '1',
     upgrade_id: 'ST-TEST',
-    source_reference: 'https://github.com/example/workboard-starter/issues/42',
+    source_reference: 'https://github.com/example/workboard-core/issues/42',
     compatibility: 'backward-compatible',
     migration_impact: 'none',
-    downstream_adoption_reference: 'https://github.com/example/workboard-starter/issues/42',
+    downstream_adoption_reference: 'https://github.com/example/workboard-core/issues/42',
     ...overrides,
   };
   return `---\n${Object.entries(values).map(([key, value]) => `${key}: ${value}`).join('\n')}\n---\n\n# Test release\n`;
@@ -132,30 +130,34 @@ function cli(script, input, cwd = input.root, extra = []) {
   ], { cwd, encoding: 'utf8' });
 }
 
-test('accepts a complete customized clone change without a remote or fork', () => {
+test('accepts a complete customized clone change without a remote or fork', (t) => {
   const input = fixture();
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
   assert.equal(result.valid, true, result.errors.join('\n'));
   assert.equal(result.record.compatibility, 'backward-compatible');
   assert.equal(result.record.downstream_adoption_reference, result.record.source_reference);
 });
 
-test('ignores clone-specific external diff drivers', () => {
+test('ignores clone-specific external diff drivers', (t) => {
   const input = fixture();
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   run('git', ['config', 'diff.external', 'command-that-must-not-run'], input.root);
   const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
   assert.equal(result.valid, true, result.errors.join('\n'));
 });
 
-test('accepts a fully staged change set', () => {
+test('accepts a fully staged change set', (t) => {
   const input = fixture();
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   run('git', ['add', '.'], input.root);
   const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
   assert.equal(result.valid, true, result.errors.join('\n'));
 });
 
-test('rejects a prohibited staged snapshot hidden by an unstaged worktree edit', () => {
+test('rejects a prohibited staged snapshot hidden by an unstaged worktree edit', (t) => {
   const input = fixture();
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   write(input.root, 'README.md', 'baseline\n/Users/' + 'alice/workboard\n');
   run('git', ['add', '.'], input.root);
   write(input.root, 'README.md', 'baseline\nportable update\n');
@@ -164,32 +166,36 @@ test('rejects a prohibited staged snapshot hidden by an unstaged worktree edit',
   assert.match(result.errors.join('; '), /cannot be mixed|user-specific absolute path/);
 });
 
-test('requires every synchronized surface and focused tests', () => {
+test('requires every synchronized surface and focused tests', (t) => {
   const input = fixture();
-  write(input.root, 'skills/workboard-orchestrator/SKILL.md', 'baseline\n');
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
+  write(input.root, 'templates/issue-brief.md', 'baseline\n');
   write(input.root, 'tests/example.test.mjs', 'baseline\n');
   const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
   assert.equal(result.valid, false);
-  assert.ok(result.errors.includes('required synchronized surface is unchanged: skills/workboard-orchestrator/SKILL.md'));
+  assert.ok(result.errors.includes('required synchronized surface is unchanged: templates/issue-brief.md'));
   assert.ok(result.errors.includes('at least one focused tests/*.test.mjs file must change'));
 });
 
-test('rejects a mode-only change to a pre-existing release record', () => {
+test('rejects a mode-only change to a pre-existing release record', (t) => {
   const input = fixture({ recordInBase: true });
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   chmodSync(join(input.root, input.recordPath), 0o755);
   const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
   assert.equal(result.valid, false);
   assert.ok(result.errors.includes(`release record has no added content: ${input.recordPath}`));
 });
 
-test('rejects internal and escaped release-record symlinks', () => {
+test('rejects internal and escaped release-record symlinks', (t) => {
   for (const escaped of [false, true]) {
     const input = fixture();
+    t.after(() => rmSync(input.root, { recursive: true, force: true }));
     const recordPath = join(input.root, input.recordPath);
     rmSync(recordPath);
     if (escaped) {
       const outside = join(dirname(input.root), `outside-record-${Date.now()}.md`);
       writeFileSync(outside, record());
+      t.after(() => rmSync(outside, { force: true }));
       symlinkSync(outside, recordPath);
     } else {
       write(input.root, 'docs/releases/actual.md', record());
@@ -201,18 +207,20 @@ test('rejects internal and escaped release-record symlinks', () => {
   }
 });
 
-test('rejects internal and escaped synchronized-surface symlinks', () => {
+test('rejects internal and escaped synchronized-surface symlinks', (t) => {
   for (const escaped of [false, true]) {
     const input = fixture();
-    const surface = join(input.root, 'docs/orchestrator-protocol.md');
+    t.after(() => rmSync(input.root, { recursive: true, force: true }));
+    const surface = join(input.root, 'docs/workboard-workflow.md');
     rmSync(surface);
     if (escaped) {
-      const outside = join(dirname(input.root), `outside-protocol-${Date.now()}.md`);
+      const outside = join(dirname(input.root), `outside-workflow-${Date.now()}.md`);
       writeFileSync(outside, 'portable update\n');
+      t.after(() => rmSync(outside, { force: true }));
       symlinkSync(outside, surface);
     } else {
-      write(input.root, 'docs/actual-protocol.md', 'portable update\n');
-      symlinkSync('actual-protocol.md', surface);
+      write(input.root, 'docs/actual-workflow.md', 'portable update\n');
+      symlinkSync('actual-workflow.md', surface);
     }
     const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
     assert.equal(result.valid, false);
@@ -220,8 +228,9 @@ test('rejects internal and escaped synchronized-surface symlinks', () => {
   }
 });
 
-test('rejects directories and FIFOs before reading release content', { skip: process.platform === 'win32' }, () => {
+test('rejects directories and FIFOs before reading release content', { skip: process.platform === 'win32' }, (t) => {
   const directoryInput = fixture();
+  t.after(() => rmSync(directoryInput.root, { recursive: true, force: true }));
   const directoryRecord = join(directoryInput.root, directoryInput.recordPath);
   rmSync(directoryRecord);
   mkdirSync(directoryRecord);
@@ -234,6 +243,7 @@ test('rejects directories and FIFOs before reading release content', { skip: pro
   assert.match(directoryResult.errors.join('; '), /release\/adoption record must be a regular file/);
 
   const fifoInput = fixture();
+  t.after(() => rmSync(fifoInput.root, { recursive: true, force: true }));
   const fifoRecord = join(fifoInput.root, fifoInput.recordPath);
   rmSync(fifoRecord);
   const made = spawnSync('mkfifo', [fifoRecord], { encoding: 'utf8' });
@@ -243,32 +253,34 @@ test('rejects directories and FIFOs before reading release content', { skip: pro
   assert.match(fifoResult.errors.join('; '), /release\/adoption record must be a regular file/);
 });
 
-test('requires explicit compatibility, migration impact, and matching adoption backlink', () => {
+test('requires explicit compatibility, migration impact, and matching adoption backlink', (t) => {
   const input = fixture();
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   write(input.root, input.recordPath, record({
     compatibility: 'maybe',
     migration_impact: '<TODO>',
-    downstream_adoption_reference: 'https://github.com/example/workboard-starter/releases/tag/v2',
+    downstream_adoption_reference: 'https://github.com/example/workboard-core/releases/tag/v2',
   }));
   const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
   assert.equal(result.valid, false);
   assert.match(result.errors.join('; '), /migration_impact is missing or placeholder|compatibility value is invalid/);
 });
 
-test('accepts public starter release URLs as adoption references', () => {
+test('accepts public Core release URLs as adoption references', (t) => {
   const input = fixture();
-  const release = 'https://github.com/example/workboard-starter/releases/tag/v2.1.0';
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
+  const release = 'https://github.com/example/workboard-core/releases/tag/v2.1.0';
   write(input.root, input.recordPath, record({
     source_reference: release,
     compatibility: 'behavior-change',
-    migration_impact: 'rerun the queue classifier after updating',
+    migration_impact: 'rerun capability validation after updating',
     downstream_adoption_reference: release,
   }));
   const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
   assert.equal(result.valid, true, result.errors.join('\n'));
 });
 
-test('rejects newly added non-portable operational details', () => {
+test('rejects newly added non-portable operational details', (t) => {
   const cases = [
     ['/Users/' + 'alice/workboard', 'user-specific absolute path'],
     ['$' + 'HOME/private-state', 'home-directory expansion'],
@@ -282,6 +294,7 @@ test('rejects newly added non-portable operational details', () => {
   ];
   for (const [value, expected] of cases) {
     const input = fixture();
+    t.after(() => rmSync(input.root, { recursive: true, force: true }));
     write(input.root, 'README.md', `baseline\n${value}\n`);
     const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
     assert.equal(result.valid, false, value);
@@ -289,8 +302,9 @@ test('rejects newly added non-portable operational details', () => {
   }
 });
 
-test('CLI emits exactly one status for absolute and relative invocation from paths with spaces', () => {
+test('CLI emits exactly one status for absolute and relative invocation from paths with spaces', (t) => {
   const input = fixture();
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   const script = fileURLToPath(new URL('../scripts/check-upstream-sync.mjs', import.meta.url));
   const absolute = cli(script, input);
   assert.equal(absolute.status, 0, absolute.stderr);
@@ -313,6 +327,7 @@ test('CLI main detection survives the macOS /tmp canonical path alias', {
   skip: process.platform !== 'darwin' || realpathSync('/tmp') === '/tmp',
 }, (t) => {
   const input = fixture({ parent: '/tmp' });
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   const runner = mkdtempSync('/tmp/workboard-validator-');
   t.after(() => rmSync(runner, { recursive: true, force: true }));
   for (const name of ['check-upstream-sync.mjs', 'check-workboard-capabilities.mjs']) {
@@ -325,11 +340,13 @@ test('CLI main detection survives the macOS /tmp canonical path alias', {
   assertSingleStatus(result, 'VALID');
 });
 
-test('CLI main detection survives a symlinked script alias', () => {
+test('CLI main detection survives a symlinked script alias', (t) => {
   const input = fixture();
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
   const script = realpathSync(fileURLToPath(new URL('../scripts/check-upstream-sync.mjs', import.meta.url)));
   const alias = join(dirname(input.root), `validator alias ${Date.now()}.mjs`);
   symlinkSync(script, alias);
+  t.after(() => rmSync(alias, { force: true }));
   const result = cli(alias, input);
   assert.equal(result.status, 0, result.stderr);
   assertSingleStatus(result, 'VALID');
@@ -354,10 +371,9 @@ test('portable entry points describe the same synchronized release contract', ()
     'README.md',
     'CONTRIBUTING.md',
     'RELEASE.md',
-    'docs/orchestrator-protocol.md',
-    'skills/workboard-orchestrator/SKILL.md',
-    'templates/task-packet.md',
-    'docs/automation-examples.md',
+    'docs/workboard-workflow.md',
+    'docs/new-workboard-initialization.md',
+    'templates/issue-brief.md',
   ]) {
     const source = read(path);
     assert.match(source, /production-derived/i, `${path} must identify the trigger`);

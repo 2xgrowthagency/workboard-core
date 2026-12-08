@@ -12,54 +12,81 @@ function read(relativePath) {
   );
 }
 
+const readme = read('README.md');
+const strategy = read('STRATEGY.md');
+const agents = read('AGENTS.md');
+const workflow = read('docs/workboard-workflow.md');
 const guide = read('docs/new-workboard-initialization.md');
+const onboarding = read('docs/team-onboarding.md');
+const briefTemplate = read('templates/issue-brief.md');
 const operatorTemplate = read('templates/local-operator-setup.md');
 const initializationRecord = read('templates/workboard-initialization-record.md');
-const onboarding = read('docs/team-onboarding.md');
-const linearContract = read('docs/linear-single-writer.md');
+
+test('README links STRATEGY.md and AGENTS.md stays within 150-500 words', () => {
+  assert.match(readme, /\[STRATEGY\.md\]\(STRATEGY\.md\)/);
+  assert.match(strategy, /^## Vision$/m);
+  assert.match(strategy, /^### What done looks like$/m);
+  assert.match(strategy, /^### Scope$/m);
+
+  const words = agents.trim().split(/\s+/).length;
+  assert.ok(words >= 150 && words <= 500, `AGENTS.md word count must be 150-500, got ${words}`);
+});
+
+test('live protocol defines the three-layer split and six roles without private identities', () => {
+  assert.match(workflow, /2x-agent-os/);
+  assert.match(workflow, /workboard-core/);
+  assert.match(workflow, /<operator>-workboard/);
+  for (const role of [
+    'Operator',
+    'Outer loop / intake',
+    'Firstmate',
+    'Builder',
+    'Non-author verifier',
+    'Merger',
+  ]) {
+    assert.ok(workflow.includes(role), `workflow must document role: ${role}`);
+  }
+
+  for (const [name, content] of [
+    ['README.md', readme],
+    ['STRATEGY.md', strategy],
+    ['docs/workboard-workflow.md', workflow],
+    ['docs/new-workboard-initialization.md', guide],
+    ['docs/team-onboarding.md', onboarding],
+  ]) {
+    assert.doesNotMatch(
+      content,
+      /\b(?:Orion|Zaid|Zain|Dennis|Donna|Clara|Ellie|Tracy|Jun)\b/,
+      `${name} must stay adopter-neutral`,
+    );
+  }
+});
 
 test('initialization guide uses an independent private repository with auditable Core ancestry', () => {
-  assert.match(guide, /Create a new private repository from Core\. Do not fork by default\./);
+  assert.match(guide, /Create a new private repository per operator/);
   assert.match(guide, /Fork ancestry is not required/);
   assert.match(guide, /git remote rename origin core/);
-  assert.match(guide, /Core commit or release/);
   assert.match(guide, /check-workboard-capabilities\.mjs/);
+  assert.match(guide, /templates\/issue-brief\.md/);
 });
 
-test('initialization keeps controller and local-operator responsibilities generic', () => {
-  assert.match(guide, /Root controller.*owns queue synchronization/);
-  assert.match(guide, /Local operator.*configures local paths/);
-  assert.doesNotMatch(guide, /\b(?:Orion|Zaid|Zain|Dennis|Donna|Clara)\b/);
-  assert.match(guide, /Never run two controllers or a controller and local Codex automation as/);
-  assert.match(guide, /paused manual fallback/);
-  assert.match(guide, /thread-hygiene automation may remain active/);
-  assert.match(operatorTemplate, /fallback queue poll must remain paused/);
-});
-
-test('first task is a bounded dispatch smoke with duplicate and callback proof', () => {
-  assert.match(guide, /first packet on every new Workboard must be a harmless dispatch smoke test/);
+test('first supervised brief is a bounded no-write smoke test with receipt proof', () => {
+  assert.match(guide, /harmless\s+no-write `scout` brief/);
   assert.match(guide, /SMOKE_TEST_OK/);
-  assert.match(guide, /Exactly one worker is created/);
-  assert.match(guide, /second poll while the task is claimed creates no duplicate worker/);
-  assert.match(guide, /completion callback/);
-  assert.match(guide, /moves the packet to `tasks\/review\/`/);
-  assert.match(guide, /only then moves the packet to `tasks\/done\/`/);
-  assert.match(guide, /scheduled polling path completed its own smoke test/);
-  assert.match(initializationRecord, /Initial Dispatch Smoke/);
-  assert.match(initializationRecord, /Scheduled Poll Smoke/);
-  assert.match(initializationRecord, /Callback lane: `tasks\/review\/`/);
-  assert.match(initializationRecord, /Reviewed final lane: `tasks\/done\/`/);
+  assert.match(guide, /does not\s+spawn a duplicate worker/);
+  assert.match(initializationRecord, /Initial No-Write Smoke Brief/);
+  assert.match(initializationRecord, /SMOKE_TEST_OK/);
+  assert.match(briefTemplate, /BRIEF ID:/);
+  assert.match(briefTemplate, /NON-AUTHOR QA <full 40-char head SHA>: PASS\n   Verifier: <verifier identity>/);
+  assert.match(briefTemplate, /QA-only `scout` reviewing an\nexisting target PR/);
+  assert.match(workflow, /QA-only scouts reviewing an existing target\s+PR may name that target PR's `Merger`/);
+  assert.match(operatorTemplate, /Standing Holds and Exceptions/);
 });
 
-test('team onboarding separates training from production activation', () => {
-  assert.match(onboarding, /Training sandbox/);
-  assert.match(onboarding, /Use \$workboard-control-cycle/);
-  assert.match(onboarding, /Keep every recurring scheduler paused/);
-  assert.match(onboarding, /Manual dispatch canary/);
-  assert.match(onboarding, /Scheduled-path canary/);
-  assert.match(onboarding, /Exit criteria/);
-  assert.match(onboarding, /ordered by Priority/);
-  assert.match(onboarding, /first\s+eligible unlocked ticket from the top down/);
-  assert.match(linearContract, /Urgent, High, Medium, Low, then No priority/);
-  assert.match(linearContract, /manual drag position.*not an authoritative scheduling signal/s);
+test('team onboarding supports both lightweight manual and supervised operator lanes', () => {
+  assert.match(onboarding, /Manual issue board/);
+  assert.match(onboarding, /Supervised board/);
+  assert.match(onboarding, /no local Node\.js, shell, or supervisor setup required/i);
+  assert.match(onboarding, /Keep automated dispatch disabled during onboarding/);
+  assert.match(onboarding, /Exit Criteria/);
 });

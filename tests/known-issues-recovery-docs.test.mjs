@@ -24,12 +24,11 @@ function section(source, heading, level = 2) {
 
 const guide = read('docs/known-issues-and-recovery.md');
 const records = [
-  'App-Native Calls Stall Or Time Out',
-  'Task Creation Has An Ambiguous Outcome',
-  'Live Desktop UI Is Stale',
-  'Completion Callback Fails',
-  'Saved Project Is Missing But Local Path Exists',
+  'Ambiguous Brief Or Missing Authority',
+  'Stale Pull-Request Head Or Invalidated QA',
+  'Target Or External-Resource Custody Conflict',
   'Browser Preview Or Specialist Tool Is Unavailable',
+  'Missing Receipt Or Broken Handoff Transport',
   'Git Authentication Or Synchronization Fails',
 ];
 const requiredFields = [
@@ -41,7 +40,7 @@ const requiredFields = [
   'Portable Mitigation',
 ];
 
-test('every record has the complete operator schema and mitigation links', () => {
+test('every recovery record has the complete operator schema and mitigation links', () => {
   for (const record of records) {
     const body = section(guide, record);
     let previous = -1;
@@ -59,52 +58,14 @@ test('every record has the complete operator schema and mitigation links', () =>
   }
 });
 
-test('guide maps known issues and preserves core contracts', () => {
-  for (const issue of [15, 16, 17, 18, 19, 20]) {
+test('guide preserves core fail-closed contracts and links remaining known issues', () => {
+  for (const issue of [19, 20]) {
     assert.match(guide, new RegExp(`workboard-core/issues/${issue}\\b`));
   }
-  assert.match(guide, /`gpt-5\.6-sol` medium default/);
-  assert.match(guide, /dependency promotion remains root-owned/);
-  assert.match(guide, /Git preflight still runs\s+before classification/);
-  assert.match(guide, /ROOT_RECONCILIATION_REQUIRED/);
-  assert.match(guide, /bounded continuation/);
-});
-
-test('non-mutating stalls get one bounded retry while creation never retries blindly', () => {
-  const record = section(guide, 'App-Native Calls Stall Or Time Out');
-  const response = section(record, 'Safe Response', 3);
-  const forbidden = section(record, 'Forbidden Shortcuts', 3);
-  const evidence = section(record, 'Evidence To Capture', 3);
-
-  assert.match(response, /After 15-30 seconds[^.]+non-mutating app-native task\s+call/i);
-  assert.match(response, /at most one bounded read or rerun/i);
-  assert.match(response, /If\s+that attempt also stalls, declare the result ambiguous/i);
-  assert.match(response, /For task creation[\s\S]{0,100}do not\s+rerun the operation[\s\S]{0,40}List\/read back first/i);
-  assert.match(forbidden, /Never retry task creation blindly/i);
-  assert.match(evidence, /15-30 second wait[^.]+one bounded read\/rerun receipt/i);
-});
-
-test('stalled scheduled work hands evidence to the canonical persistent root', () => {
-  const record = section(guide, 'Live Desktop UI Is Stale');
-  const response = section(record, 'Safe Response', 3);
-  const evidence = section(record, 'Evidence To Capture', 3);
-
-  assert.match(response, /stalled scheduled or automation task must hand control and its captured\s+evidence back to the canonical persistent root task/i);
-  assert.match(response, /must not spawn\s+another root task/i);
-  assert.match(evidence, /Scheduled\/automation handback receipt and canonical root task ID/i);
-});
-
-test('Desktop restart is a manual operator-only last resort', () => {
-  const record = section(guide, 'Live Desktop UI Is Stale');
-  const response = section(record, 'Safe Response', 3);
-  const forbidden = section(record, 'Forbidden Shortcuts', 3);
-  const evidence = section(record, 'Evidence To Capture', 3);
-
-  assert.match(response, /Desktop restart is manual and operator-only/i);
-  assert.match(response, /only after the\s+bounded recovery attempts still fail, evidence has been captured/i);
-  assert.match(forbidden, /Never automatically restart Codex Desktop/i);
-  assert.match(forbidden, /or use restart as the primary\s+recovery action/i);
-  assert.match(evidence, /Before any\s+manual restart, capture the bounded attempts and operator decision/i);
+  assert.match(guide, /scripts\/check-qa-receipt\.mjs/);
+  assert.match(guide, /scripts\/check-workboard-target-lock\.mjs/);
+  assert.match(guide, /check-workboard-git-preflight\.mjs/);
+  assert.match(guide, /NON-AUTHOR QA <full head SHA>: BLOCKED/);
 });
 
 test('guide contains no private path, local database, or secret material', () => {
@@ -134,13 +95,8 @@ test('every relative guide link resolves to a repository file and heading', () =
   }
 });
 
-test('portable operator entry points link the guide', () => {
-  for (const path of [
-    'README.md',
-    'docs/orchestrator-protocol.md',
-    'docs/automation-examples.md',
-    'skills/workboard-orchestrator/SKILL.md',
-  ]) {
+test('portable entry points link the recovery guide', () => {
+  for (const path of ['README.md', 'docs/workboard-workflow.md']) {
     assert.match(read(path), /known-issues-and-recovery\.md/, `${path} must link the guide`);
   }
 });

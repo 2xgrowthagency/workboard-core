@@ -1,52 +1,38 @@
 # Workboard Initialization Record
 
+Store this completed record in the private `<operator>-workboard` repository.
+Keep credentials, tokens, machine-local paths, and private runtime output out
+of Git.
+
 ## Source
 
-- Private Workboard repository: `<URL>`
+- Private operator workboard repository: `<URL>`
 - Core repository: `https://github.com/2xgrowthagency/workboard-core`
 - Adopted Core release or full commit: `<RELEASE_OR_FULL_SHA>`
 - Capability validation: `<RESULT_AND_TIMESTAMP>`
 - Full test suite: `<RESULT_AND_TIMESTAMP>`
 
-## Controllers
+## Roles and Tailoring
 
-- Active root controller: `<NAME_AND_HOST>`
-- Local operator: `<NAME>`
-- Fallback root controller: `<NAME_AND_STATUS>`
-- Root handoff record: `<PATH_OR_URL>`
+- Accountable operator: `<NAME>`
+- Outer loop / intake: `<ROLE_OR_MANUAL>`
+- Local execution supervisor (firstmate): `<ROLE_OR_NONE>`
+- Non-author verifier: `<ROLE_OR_HUMAN>`
+- Merge authority: `<RULE_OR_OWNER>`
+- Recurring dispatch / automation status: `disabled` (until smoke proof passes)
 
-## Initial Dispatch Smoke
+## Initial No-Write Smoke Brief
 
-- Packet ID: `<PACKET_ID>`
-- Trigger: `<MANUAL_ROOT_OR_MANUAL_AUTOMATION_TRIGGER>`
-- Worker target: `<PROJECT_OR_PORTABLE_SESSION>`
-- Worker task/session ID: `<ID>`
-- Creation attempt ID: `<ID>`
-- Native readback or portable-only proof: `<EVIDENCE>`
-- Exact worker response: `SMOKE_TEST_OK`
-- Completion callback: `<EVIDENCE>`
-- Duplicate-prevention poll: `<EVIDENCE>`
-- Callback lane: `tasks/review/`
-- Reviewed final lane: `tasks/done/`
-- Claim commit: `<FULL_SHA>`
-- Completion commit: `<FULL_SHA>`
-- Result: `<PASS_OR_FAIL>`
-
-## Scheduled Poll Smoke
-
-- Packet ID: `<PACKET_ID>`
-- Automation name and ID: `<PRIVATE_REFERENCE>`
-- Scheduled run ID: `<ID>`
-- Worker task/session ID: `<ID>`
-- Completion callback: `<EVIDENCE>`
-- Duplicate-prevention proof: `<EVIDENCE>`
-- Callback lane: `tasks/review/`
-- Reviewed final lane: `tasks/done/`
-- Result: `<PASS_OR_FAIL>`
+- Brief issue URL: `<ISSUE_URL>`
+- Brief ID: `<BRIEF_ID>`
+- Target repository: `<NO_WRITE_TARGET_URL>`
+- Kind: `scout` (no code changes; `Merger: NONE`)
+- Supervisor / worker outcome: `<SMOKE_TEST_OK_RECEIPT_SUMMARY>`
+- Non-author verification / operator review: `<REVIEWER_AND_DATE>`
+- Duplicate-dispatch check: `<CONFIRMED_NO_DUPLICATE>`
+- Issue closed / receipt posted: `<DATE_AND_COMMENT_URL>`
 
 ## Activation Decision
 
-- Recurring polling enabled: `<YES_OR_NO>`
-- Enabled controller: `<ONE_CONTROLLER_ONLY>`
-- Fallback poller verified paused: `<YES_OR_NO>`
-- Remaining blockers: `<NONE_OR_EXACT_BLOCKERS>`
+- Automated or supervised dispatch authorized: `no` (update only after operator approval)
+- Rollback procedure verified: `<REVERT_AND_DISABLE_STEPS>`

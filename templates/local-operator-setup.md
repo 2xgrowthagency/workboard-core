@@ -1,51 +1,39 @@
-# Local Workboard Operator Setup
+# Local Operator Workboard Setup
 
 This file is a private-repository template. Replace every placeholder and keep
-the completed file out of the public starter.
+the completed file in the private `<operator>-workboard` repository, never in
+public Workboard Core.
 
-## Ownership
+## Ownership and Roles
 
-- Workboard: `<PRIVATE_WORKBOARD_REPOSITORY>`
-- Active root controller: `<ROOT_CONTROLLER_NAME_AND_HOST>`
-- Local operator: `<LOCAL_OPERATOR_NAME>`
-- Root handoff procedure: `<PAUSE_VERIFY_RECORD_ENABLE_STEPS>`
+- Operator workboard repository: `<PRIVATE_WORKBOARD_REPO_URL>`
+- Accountable operator: `<OPERATOR_NAME>`
+- Outer loop / intake owner: `<ASSISTANT_OR_ROUTER_OR_MANUAL>`
+- Local execution supervisor (firstmate): `<LOCAL_SUPERVISOR_OR_NONE>`
+- Non-author verifier path: `<VERIFIER_ROLE_OR_HUMAN_REVIEWER>`
+- Default merge authority: `<REPO_MATES_OR_OPERATOR_OR_STANDING_RULE>`
 
-## Local Projects
+## Standing Holds and Exceptions
 
-| Purpose | Saved project name | Verified local path | Readback date |
-| --- | --- | --- | --- |
-| Workboard root | `<NAME>` | `<ABSOLUTE_PATH>` | `<ISO_TIMESTAMP>` |
-| Target project | `<NAME>` | `<ABSOLUTE_PATH>` | `<ISO_TIMESTAMP>` |
+List actions that always require direct operator approval (default: billing,
+ad accounts, live production deploys, DNS, credentials/keys, destructive
+deletions, and external outreach):
 
-## Local Automations
+- `<HELD_ACTION_1>`
+- `<HELD_ACTION_2>`
 
-| Purpose | Exact name | Exact ID | Schedule | State file | Status | Owner |
-| --- | --- | --- | --- | --- | --- | --- |
-| Manual fallback queue poll | `<NAME>` | `<ID>` | manual | `<OUTSIDE_REPO_PATH>` | paused | `<OWNER>` |
-| Codex task hygiene | `<NAME>` | `<ID>` | `<SCHEDULE>` | `<OUTSIDE_REPO_PATH>` | `<STATUS>` | `<OWNER>` |
+## Dispatch Transport and Labels
 
-The fallback queue poll must remain paused while another root controller is
-active. Task hygiene must not read or mutate Workboard queue packets.
+- Intake brief source: GitHub issues on `<PRIVATE_WORKBOARD_REPO_URL>`
+- Ready / intake labels (optional): `<e.g. ready, blocked>`
+- Handoff channel to local supervisor (if supervised): `<INBOX_ROUTE_OR_MANUAL>`
+- Fallback handoff: `<FALLBACK_ROUTE>`
 
-## Manual Trigger
+## Verified Target Repositories
 
-1. Confirm the active root controller and current handoff record.
-2. Confirm the Workboard checkout is clean and synchronized.
-3. Confirm the exact saved Workboard project and cwd through live readback.
-4. Trigger `<EXACT_AUTOMATION_NAME_OR_COMMAND>` once.
-5. Record the run ID, classifier outcome, title readback, and any created task.
+Keep local paths and host bindings private to the operator's environment.
+Company-wide repository discovery belongs in `2x-agent-os/useful-repos/`.
 
-## Smoke-Test Proof
-
-- Initial packet ID: `<PACKET_ID>`
-- Trigger path: `<MANUAL_ROOT_OR_MANUAL_AUTOMATION_TRIGGER>`
-- Root task/run ID: `<ID>`
-- Worker task/session ID: `<ID>`
-- Creation attempt ID: `<ID>`
-- Worker response: `SMOKE_TEST_OK`
-- Callback verified: `<YES_OR_NO>`
-- Duplicate-prevention check: `<RESULT>`
-- Final packet path: `<PATH>`
-- Claim commit: `<FULL_SHA>`
-- Completion commit: `<FULL_SHA>`
-
+| Project ID | Canonical repository URL | Default / target branch | Merger | External-resource locks |
+| --- | --- | --- | --- | --- |
+| `<project-id>` | `https://github.com/<org>/<repo>` | `<branch>` | `<merger>` | `<none or named external surface>` |
