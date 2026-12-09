@@ -118,6 +118,30 @@ node scripts/check-qa-receipt.mjs \
 See the [exact-head review and QA gate](github-codex-review-gate.md) for full
 rework, hosted-review triage, and merge-readiness rules.
 
+### Independent post-self-check QA
+
+When a brief requires it, the builder's own validation and self-check come
+first. Only after that self-check passes does exactly one fresh, independent
+verifier run inspect the exact full pull-request head against the ticket
+acceptance criteria. The verifier is read-only: it does not modify the
+candidate, push commits, publish artifacts, approve a merge, or merge.
+
+- One independent run per repository, pull request, and full 40-character head
+  SHA. Record the expected head and the observed head so a mismatch is visible.
+- The verdict is bound to that exact head. Any new commit expires it, including
+  a fix, rebase, or merge commit; a fresh run is required.
+- A `PASS` is verification evidence, not merge authority. Required checks, the
+  exact-head QA receipt, the named `Merger`, and any held-exception approval
+  still apply.
+- If a managed cloud verifier cannot run, a fresh non-author session on another
+  model may give the verdict under the same exact-head and read-only rules. A
+  pass is still never merge authority, and high-stakes changes need a verifier
+  from a different model family than the author.
+
+See [independent post-self-check QA](independent-post-self-check-qa.md) for the
+full rule, the verifier-side head-matching contract to adopt, the rollout
+checklist, and the current unproven status.
+
 ## Target and external-resource custody
 
 Parallel builders must never collide on the same target or shared external

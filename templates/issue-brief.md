@@ -31,7 +31,11 @@ not merge)`).
 ## Job
 
 1. Concrete, bounded deliverable(s) with absolute links to any source issue or PR.
-2. Required tests, checks, or verification steps.
+2. Required tests, checks, or verification steps. When the
+   [independent post-self-check rule](../docs/independent-post-self-check-qa.md)
+   applies, state that the builder runs normal validation and self-check
+   first, then exactly one fresh non-author verifier run inspects the exact
+   full head and these acceptance criteria; a new head expires the verdict.
 3. For `ship` jobs requiring non-author QA (or QA-only `scout` jobs), state the
    exact-head QA receipt format to post on the PR:
 
@@ -58,4 +62,6 @@ Post back on this issue:
 - focused test and check results;
 - the exact-head non-author QA line (`NON-AUTHOR QA <full head SHA>: PASS|FAIL|BLOCKED`
   plus verifier identity on the next line) when independent QA is required;
+- for independent post-self-check QA, the expected and observed full head
+  SHAs and the one run's verdict;
 - any caveats, open questions, or blockers.

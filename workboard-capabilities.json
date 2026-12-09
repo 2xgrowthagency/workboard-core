@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "c7038fef02b42c7da0960750a78ecf83a82d040ab706582864a9b529df3a5d06"
+      "evidence_sha256": "7ceba7d2aeded32ec874f5fbbc65f2cd1426ca58f8d04686252a5999b87c7c5c"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "a399e65df6489c789c30e8a793ac690056a294e8f55ac6b0e765de43808f9d17"
+      "evidence_sha256": "74bc897209e98195cf678ac6cdde3dfe08dd4efca17e170c1560a3c6f9154d14"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -59,7 +59,22 @@
           "tests/github-codex-review-gate.test.mjs"
         ]
       },
-      "evidence_sha256": "0598cbd3f32ed8bce4726c45c8cd4c417deb2b8338a119e9e1b2b0f1c1f5369e"
+      "evidence_sha256": "bc1d360983c0e3a6aa88149649ba54dd44d578770113c65e4cf6eae31b553146"
+    },
+    "independent_post_self_check_qa": {
+      "status": "supported",
+      "version": "1.0.0",
+      "summary": "Builders self-check first, then one fresh read-only verifier run is bound to the exact pull-request head and expires on any new commit.",
+      "evidence": {
+        "files": [
+          "docs/independent-post-self-check-qa.md",
+          "docs/workboard-workflow.md"
+        ],
+        "tests": [
+          "tests/independent-post-self-check-qa.test.mjs"
+        ]
+      },
+      "evidence_sha256": "d73695f0a88d821917fe201a4deb08c3e9083ee188b30e91a166575241dd7270"
     },
     "target_locks": {
       "status": "supported",
@@ -74,7 +89,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "c71177f1be57bed52c21a549305be4d35af1b8f06fcd286d0c27cc0494e72040"
+      "evidence_sha256": "d64ea4f5d0358035449007350c828c05aa73f180a5e4f6c9224c6eda53e78250"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +105,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "26d4ca3a3cd6f5ae4fe4018445155cd4022acda21adb20b059c57464d451af6b"
+      "evidence_sha256": "3d38511d096f2eabf5be21f63924ff7e4a82770af52276284ed545070eb012f0"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -121,7 +136,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "c8fc883f9971947a1799b95f25126c2d270d581ea1a6ef36cecc596d6fe854a6"
+      "evidence_sha256": "48643111dbd466a55fa9a625e38c655a1691ab2b50e44c82a19e876412c5f090"
     },
     "upstream_synchronization": {
       "status": "supported",

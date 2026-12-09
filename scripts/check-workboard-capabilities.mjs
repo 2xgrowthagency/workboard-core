@@ -16,6 +16,7 @@ export const CORE_CAPABILITIES = [
   'github_issue_briefs',
   'role_boundaries',
   'exact_head_qa_receipts',
+  'independent_post_self_check_qa',
   'target_locks',
   'git_preflight',
   'fail_closed_recovery',
