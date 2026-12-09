@@ -84,6 +84,11 @@ in the private `<operator>-workboard` repo—never in public Workboard Core.
 - Consult `2x-agent-os` for company policies, shared skills, repository
   directory entries, and model routing; keep those out of the operator board
   except for narrow local references.
+- Optional: adopt the [independent post-self-check
+  QA](independent-post-self-check-qa.md) rule when the board wants one
+  independent verifier pass after a builder self-check. It is a pilot rule, not
+  required for every adopter, and requires no specific service, account, or
+  installation.
 
 ## Phase 3: Required No-Write Smoke Brief
 

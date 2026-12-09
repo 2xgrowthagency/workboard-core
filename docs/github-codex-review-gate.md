@@ -5,6 +5,18 @@ non-author QA verifies the delivered change against the brief; any optional
 GitHub-hosted PR review (such as hosted Codex review) complements non-author QA
 and does not replace it.
 
+## Independent Post-Self-Check Run
+
+When a brief requires independent post-self-check QA, the builder first runs
+the repository's normal validation and self-check. Then exactly one fresh
+verifier run inspects the exact full head against the ticket acceptance
+criteria. The verifier is read-only and records the expected and observed
+heads. The verdict is bound to that head and expires on any new commit. A
+`PASS` is verification evidence, not merge authority.
+
+See [independent post-self-check QA](independent-post-self-check-qa.md) for the
+sequence, fallback, rollout checklist, and unproven status.
+
 ## Exact-Head Rule
 
 Every verification and merge decision is bound to one exact 40-character
