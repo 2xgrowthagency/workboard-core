@@ -1,5 +1,7 @@
 # Team Onboarding
 
+> Quick start for agents: point your agent at [docs/team-setup-prompt.md](team-setup-prompt.md) for a copy-paste team onboarding prompt.
+
 Use this guide to onboard a new operator onto the live Workboard operating
 model. It supports both non-engineering operators running a lightweight manual
 GitHub-issue board and engineering operators running a supervised local
