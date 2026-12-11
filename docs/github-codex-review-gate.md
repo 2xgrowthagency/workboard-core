@@ -1,5 +1,7 @@
 # Exact-Head Review and Non-Author QA Gate
 
+**Who this is for:** people and agents who review, test, or merge pull requests and need the list of checks a change must pass before it is ready to merge.
+
 Use this gate before any pull request is declared ready to merge. Independent
 non-author QA verifies the delivered change against the brief; any optional
 GitHub-hosted PR review (such as hosted Codex review) complements non-author QA

@@ -1,5 +1,7 @@
 # Initialize an Operator Workboard
 
+**Who this is for:** people and agents setting up a new personal workboard who want a walkthrough for creating the board safely before any work is sent to it.
+
 Use this guide when creating a new private `<operator>-workboard` repository
 grounded in Workboard Core. It separates repository preparation from live
 dispatch activation so new boards stay safe and auditable.

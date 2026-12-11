@@ -28,7 +28,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "ca19210fedc1057d4c3b8cfc2a4ccff7151b9d42c900d2f189249f33fcf967f7",
+      "sha256": "5531953e30a086e62e2bb7290aabde37c93990c6af67c6d6f69e2fc4f84a62b6",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -40,37 +40,37 @@
     },
     {
       "path": "docs/adopter-readiness.md",
-      "sha256": "5d7f5ef805bf292a82974a8e049cb38a1222c4b14a9964a15093aaff583ca108",
+      "sha256": "7085bef3ac790125960d5ea9d046e2b7b0d9c2d99a1cadabfe4da938a0b38d1e",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/capability-manifest.md",
-      "sha256": "84bfcd491b7581fece6c42fd75d75040dcc79356b41a411c181b1ad810a752f5",
+      "sha256": "c795c0721e4afb3fbfa69a91e176a6f2cacbddd42d16e7a23bb370e30afe5051",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/github-codex-review-gate.md",
-      "sha256": "fbb51d496acebe712b3a7f1285414683b9634a49ad123ac56231ad1f96137f4b",
+      "sha256": "e47a7cc234fd5a31a7c692dede44c51fd3e8a327f032d42a61a313c53bf1b44e",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/intake-guide.md",
-      "sha256": "d5f69c4cfab126f5aa3e74ce329406f490d11a95b562187542c0e44d5ef3536c",
+      "sha256": "89ee8fa6684dcf27fd8ed7cec8bc79e2c4a1500a4578a652f169d1ce0ea6635f",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/known-issues-and-recovery.md",
-      "sha256": "67a6bc11993dbef38015b633ae095510c3f601c049a55b7e37b32eabac91a66b",
+      "sha256": "727fe2c978c9c959fc5ceb46ae1e40550b83756ccbfaf98190bbf8b43694a477",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/new-workboard-initialization.md",
-      "sha256": "18cdad8c62cd473418d3e4ff17f0f9a11209db1fc27b7f3110058b179d51cb27",
+      "sha256": "9c22c0601b44732c49d7db163c3a4214420b062f0c58d6da7e4df7dbe1aa64bd",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -160,19 +160,25 @@
     },
     {
       "path": "docs/team-onboarding.md",
-      "sha256": "b8b68f49933f39cc95697d605bae825805e016a308731fd8ea6e9027d4ab9065",
+      "sha256": "2a016a9924fa571050aa94e46b9b46c81b6776abd935a9eb06e20e3542cdd17b",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/team-setup-prompt.md",
+      "sha256": "a1f32bb578834210b1c703af9c1c233f3792e8075c2fefc3c765ac339d77610d",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/upstream-synchronization.md",
-      "sha256": "1cacf17090a0cb5b0b2a8e16ef3688fd53e691c8e1b374bdd74d9216c610aa66",
+      "sha256": "8b735735bec23f5a163d2490e730687a03269b0bb4a5b60fbd10e3093c2de3d1",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/workboard-workflow.md",
-      "sha256": "c451fe9599314040412914e3c219e4e504f1860a1b14d71b8e3b728133c629d2",
+      "sha256": "964fd9347059572ae26ebdc91dee4597c9c15ce1bfb4138c080319c9dd3c5f08",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -310,7 +316,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "a22e3f3e6c15f412895fb20a6d14e356ee0385d98f8bc22dc85007bfeeac82f4",
+      "sha256": "b60ce330c09059e1277ccdfc04b09233f03d75cb0301c0dcf5804dad4ac6647f",
       "mode": "100644",
       "delivery": "patch"
     }

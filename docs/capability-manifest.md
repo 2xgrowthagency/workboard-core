@@ -1,5 +1,7 @@
 # Capability Manifest
 
+**Who this is for:** people and agents comparing a workboard with Workboard Core who need to understand the file that lists what this version can do.
+
 `workboard-capabilities.json` is the portable, machine-readable inventory of
 the protocol and validator capabilities present in this checkout. It lets an
 operator workboard compare inherited behavior without diffing private content.

@@ -1,5 +1,7 @@
 # Adopter Onboarding and Upgrades
 
+**Who this is for:** people and agents who run a workboard and want to check it and prepare a safe, reviewable adoption of or upgrade to a newer Workboard Core.
+
 Use a pinned Workboard Core commit to inspect conformance or prepare a
 reviewable adoption patch for an `<operator>-workboard` repository. Code
 conformance and runtime activation are separate decisions. These commands never

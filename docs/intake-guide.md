@@ -1,5 +1,7 @@
 # Intake Guide: Writing GitHub-Issue Briefs
 
+**Who this is for:** people who write tasks for agents and want to write a clear task (a GitHub issue) so the work gets done right the first time.
+
 A Workboard brief is a GitHub issue on the operator's workboard repository. It
 is the durable contract handed from the operator or outer loop to the local
 execution supervisor (firstmate), builder, non-author verifier, and merger.

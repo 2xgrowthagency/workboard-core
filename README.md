@@ -1,5 +1,7 @@
 # Workboard Core
 
+**Who this is for:** anyone, person or agent, new to Workboard Core who wants to learn in a few minutes what the project is and where to go next.
+
 The shared task-handling protocol for coordinating AI agents across repositories:
 GitHub-issue briefs as the system of record, clear role boundaries, exact-head
 non-author QA receipts, and fail-closed custody rules.
