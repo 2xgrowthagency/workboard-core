@@ -1,6 +1,6 @@
 # Known Issues And Recovery
 
-**Who this is for:** people and agents whose work stopped because a tool, service, or permission failed. It helps you find the problem and take the safe next step.
+**Who this is for:** people and agents whose work stopped because a tool, service, or permission failed and who need to find the problem and take the safe next step.
 
 Use this guide when an external host, tool, repository, or authority failure
 interrupts the normal Workboard loop. Diagnose from current evidence, apply

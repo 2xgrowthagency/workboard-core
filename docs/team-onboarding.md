@@ -2,7 +2,7 @@
 
 > Quick start for agents: point your agent at [docs/team-setup-prompt.md](team-setup-prompt.md) for a copy-paste team onboarding prompt.
 
-**Who this is for:** new team members and their agents. It gets you from zero to working on the live Workboard, step by step.
+**Who this is for:** new team members and their agents who want to get from zero to working on the live Workboard, step by step.
 
 Use this guide to onboard a new operator onto the live Workboard operating
 model. It supports both non-engineering operators running a lightweight manual

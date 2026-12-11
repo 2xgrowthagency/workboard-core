@@ -1,6 +1,6 @@
 # Upstream Synchronization
 
-**Who this is for:** people and agents moving an improvement from one workboard into Workboard Core. It keeps the shared docs, templates, and checks in step.
+**Who this is for:** people and agents moving an improvement from one workboard into Workboard Core while keeping the shared docs, templates, and checks in step.
 
 Use this gate when an improvement was first proven in a live operator workboard
 and is being generalized into Workboard Core. It prevents drift between the
