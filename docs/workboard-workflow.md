@@ -1,5 +1,7 @@
 # How Workboard works
 
+**Who this is for:** anyone, person or agent, who wants to understand how a task moves through Workboard. It describes each role and each step from request to merged change.
+
 Workboard Core defines the shared task-handling protocol across operator
 workboards. It sits in the middle of a three-layer architecture:
 
