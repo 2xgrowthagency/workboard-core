@@ -82,6 +82,9 @@ with the [initialization guide](docs/new-workboard-initialization.md).
 - [Intake guide](docs/intake-guide.md) and
   [issue brief template](templates/issue-brief.md) — writing bounded briefs with
   explicit authority, limits, and receipts.
+- [Fleet inventory practice](docs/fleet-inventory.md) and
+  [inventory template](templates/fleet-inventory.md) — checking a target's hardware,
+  operating system, storage, and runtimes before installation or deployment.
 - [Exact-head review and QA gate](docs/github-codex-review-gate.md) — binding
   non-author QA (`scripts/check-qa-receipt.mjs`) and optional hosted PR reviews
   to the exact PR head SHA.
