@@ -28,7 +28,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "5531953e30a086e62e2bb7290aabde37c93990c6af67c6d6f69e2fc4f84a62b6",
+      "sha256": "9b9a17fa9612b550f7da1ecf4dfb3aa32775a7bce274644f776d2cf395e6330c",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -47,6 +47,12 @@
     {
       "path": "docs/capability-manifest.md",
       "sha256": "c795c0721e4afb3fbfa69a91e176a6f2cacbddd42d16e7a23bb370e30afe5051",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/fleet-inventory.md",
+      "sha256": "b69ffe621d0cef89ade9f0f8fbb6c8e9429cd451cbb03cadc389baca47c5a61e",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -227,6 +233,12 @@
     {
       "path": "templates/adopter-readiness.json",
       "sha256": "3c75c63501c02d2912486741ca5b3f2ad8c53adf899f2623422a21a67276bc58",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "templates/fleet-inventory.md",
+      "sha256": "20dc9b4bca323a8440cb6aa05a07a2a11ecd84ea6681dad5771369b0ad876428",
       "mode": "100644",
       "delivery": "patch"
     },
