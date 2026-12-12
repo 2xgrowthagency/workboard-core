@@ -42,3 +42,24 @@ Workboard Core upgrade.
 
 The detailed rules and command contract are in
 [`docs/upstream-synchronization.md`](docs/upstream-synchronization.md).
+
+## Hardened Merge Gate
+
+For every PR with code changes, run CI on every PR and require server-enforced
+checks, branch protection, and non-author QA. Never gate merges on labels or
+PR titles. Automated merging may follow only explicit owner authorization.
+
+Doc-only PRs (markdown, strategy docs, onboarding docs, comments) skip independent QA, lint, and full CI gates. They require a semantic review by someone other than the author confirming the doc does what it intends. For documents agents follow (AGENTS.md, CLAUDE.md, skills, prompts, and playbooks), that independent review must also confirm the wording is clear and effective. One review can cover intent, clarity, and effectiveness; these documents do not require the full code gate solely because agents follow them. Any PR with code changes takes the full gate. The exception changes checks, not merge authority: passing the gate makes a PR eligible, and the owner's direct OK is still required to merge.
+
+Server-required checks are not bypassed by this policy. They will still block a
+doc-only PR unless configured to pass or skip for doc-only changes without
+leaving a required check waiting. That configuration is a later settings change, outside this policy. Apply the
+full-gate QA and CI guidance elsewhere in this repository to PRs with code
+changes; the doc-only path above is the exception.
+
+## Triage-to-Rule
+
+Regularly triage recurring QA and other defects against named feature-map
+surfaces. Convert recurring failures into suitable automated checks, lint rules,
+tests, or verification rules, and verify that each safeguard addresses the
+observed failure.
