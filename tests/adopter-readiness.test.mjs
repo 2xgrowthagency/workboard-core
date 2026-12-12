@@ -62,6 +62,16 @@ function ready(f, changes = {}) {
   const value = { schema_version: 1, core_commit: f.ref, identity: 'consistent', authority: 'single_writer', scheduler: 'disabled', checks: Object.fromEntries(PREREQUISITES.map(p => [p, 'verified'])), ...changes };
   const path = join(f.home, 'readiness.json'); writeFileSync(path, JSON.stringify(value)); return path;
 }
+test('the adopter can be imported from stdin without running the CLI', () => {
+  const result = spawnSync(process.execPath, ['--input-type=module', '-'], {
+    cwd: root,
+    encoding: 'utf8',
+    input: "import { MANIFEST } from './scripts/workboard-adopter.mjs'; process.stdout.write(MANIFEST);",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.equal(result.stdout, MANIFEST);
+});
 test('checked-in release manifest exactly describes the current portable tree and excludes legacy shims', () => {
   const generated = generateManifest(root);
   assert.deepEqual(JSON.parse(readFileSync(join(root, MANIFEST))), generated);
@@ -185,11 +195,17 @@ test('locally removed baseline files block every patch', t => {
 test('new release surfaces remain eligible for an existing adopter with a pinned baseline', t => {
   const f = setup(t); adopt(f); const previous = f.ref;
   put(f.core, 'docs/new-surface.md', 'new portable surface\n');
+  put(f.core, 'docs/empty.md', '');
   put(f.core, MANIFEST, JSON.stringify(generateManifest(f.core), null, 2) + '\n'); f.ref = commit(f.core);
   const r = run(f, 'plan', ['--previous-core-ref', previous]);
   assert.equal(r.status, 0, r.stderr);
-  const patch = join(f.home, 'new.patch'); writeFileSync(patch, r.value.patch); git(f.adopter, 'apply', patch);
+  const patch = join(f.home, 'new.patch'); writeFileSync(patch, r.value.patch);
+  git(f.adopter, 'apply', '--check', patch); git(f.adopter, 'apply', patch);
+  const empty = statSync(join(f.adopter, 'docs/empty.md'));
+  assert.equal(empty.size, 0);
+  assert.equal(empty.mode & 0o111, 0);
   assert.equal(run(f, 'check').value.status, 'PARTIAL_NOT_ACTIVE');
+  assert.equal(run(f, 'plan').value.patch, '');
 });
 test('first adoption preserves executable modes and mode-only upgrades apply idempotently', t => {
   const f = setup(t); adopt(f); const previous = f.ref;
