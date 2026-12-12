@@ -4,8 +4,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { parseJsonWithoutDuplicateKeys as parseJSON } from './check-workboard-capabilities.mjs';
+import { isMainModule, parseJsonWithoutDuplicateKeys as parseJSON } from './check-workboard-capabilities.mjs';
 
 export const MANIFEST = 'workboard-adopter-release.json';
 export const OWNED = ['AGENTS.md', 'STRATEGY.md', 'projects.yaml', '.env*', '.local/', 'adopter/', 'scheduler state', 'credentials', 'identity', 'worker history'];
@@ -174,7 +173,8 @@ export function inspectAdopter({ repo, release, attestation }) {
 }
 function patchFile(path, before, after, oldMode, newMode) {
   const header = `diff --git a/${path} b/${path}\n${before === null ? `new file mode ${newMode}\n` : oldMode !== newMode ? `old mode ${oldMode}\nnew mode ${newMode}\n` : ''}`;
-  if (before !== null && before.equals(after)) return header;
+  // A new empty file needs only its mode header. Git rejects a zero-line hunk.
+  if (before === null ? after.length === 0 : before.equals(after)) return header;
   const oldLines = before === null ? [] : before.toString().split('\n');
   const newLines = after.toString().split('\n');
   requireThat((before === null || oldLines.at(-1) === '') && newLines.at(-1) === '', `patch requires newline-terminated text: ${path}`);
@@ -247,4 +247,4 @@ export function main(argv) {
     return 2;
   }
 }
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (isMainModule(process.argv[1], import.meta.url)) process.exitCode = main(process.argv.slice(2));
