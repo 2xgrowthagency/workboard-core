@@ -22,6 +22,7 @@ const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
 function requireThat(ok, message) { if (!ok) throw new Error(message); }
+function matchesString(value, pattern) { return typeof value === 'string' && pattern.test(value); }
 function keys(value, expected, label) {
   requireThat(value && typeof value === 'object' && !Array.isArray(value), `${label}: expected object`);
   requireThat(Object.keys(value).sort().join('|') === [...expected].sort().join('|'), `${label}: missing or unknown fields`);
@@ -63,17 +64,17 @@ function modeAt(repo, path) {
 export function validateManifest(m) {
   keys(m, ['schema_version', 'release', 'protocol_version', 'source_reference', 'compatibility', 'migrations', 'adopter_owned', 'files'], 'manifest');
   requireThat(m.schema_version === 1, 'unsupported manifest schema');
-  requireThat(/^ST-\d{3}$/.test(m.release) && SEMVER.test(m.protocol_version), 'invalid release or protocol');
-  requireThat(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(issues\/\d+|releases\/tag\/[\w.-]+)$/.test(m.source_reference), 'invalid public source reference');
+  requireThat(matchesString(m.release, /^ST-\d{3}$/) && matchesString(m.protocol_version, SEMVER), 'invalid release or protocol');
+  requireThat(matchesString(m.source_reference, /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(issues\/\d+|releases\/tag\/[\w.-]+)$/), 'invalid public source reference');
   requireThat(COMPATIBILITY.has(m.compatibility), 'unsupported compatibility; explicit migration required');
   requireThat(JSON.stringify(m.adopter_owned) === JSON.stringify(OWNED), 'adopter ownership boundary mismatch');
-  requireThat(Array.isArray(m.migrations) && m.migrations.length > 0 && m.migrations.every(p => /^docs\/releases\/[a-z0-9-]+\.md$/.test(p)), 'invalid migration records');
+  requireThat(Array.isArray(m.migrations) && m.migrations.length > 0 && m.migrations.every(p => matchesString(p, /^docs\/releases\/[a-z0-9-]+\.md$/)), 'invalid migration records');
   requireThat(Array.isArray(m.files) && m.files.length > 0, 'missing file inventory');
   let previous = '';
   for (const file of m.files) {
     keys(file, ['path', 'sha256', 'mode', 'delivery'], 'file');
     requireThat(managedPath(file.path) && file.path > previous, 'unsafe, duplicate, or unordered managed path');
-    requireThat(HASH.test(file.sha256), 'invalid compatibility hash');
+    requireThat(matchesString(file.sha256, HASH), 'invalid compatibility hash');
     requireThat(['100644', '100755'].includes(file.mode), 'invalid file mode');
     requireThat(file.delivery === 'patch', 'invalid delivery boundary');
     previous = file.path;

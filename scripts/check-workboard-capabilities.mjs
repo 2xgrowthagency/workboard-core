@@ -264,6 +264,7 @@ function validateStringList(value, label, pattern, repo, seen, errors) {
 
 function validatePublicReference(value, label, errors) {
   try {
+    if (typeof value !== 'string') throw new Error('expected a URL string');
     const url = new URL(value);
     if (
       url.protocol !== 'https:' ||
@@ -287,7 +288,9 @@ export function validateCapabilityManifest({ repo, manifest, checkDigests = true
     errors.push(error.message);
   }
   if (manifest.manifest_schema_version !== 1) errors.push('manifest_schema_version must be 1');
-  if (!SEMVER.test(manifest.protocol_version || '')) errors.push('protocol_version must be SemVer');
+  if (typeof manifest.protocol_version !== 'string' || !SEMVER.test(manifest.protocol_version)) {
+    errors.push('protocol_version must be SemVer');
+  }
 
   rejectUnknownKeys(manifest.compatibility, COMPATIBILITY_KEYS, 'compatibility', errors);
   if (!COMPATIBILITY_CLASSIFICATIONS.has(manifest.compatibility?.classification)) {
@@ -303,9 +306,11 @@ export function validateCapabilityManifest({ repo, manifest, checkDigests = true
   rejectUnknownKeys(manifest.starter_sync, SYNC_KEYS, 'starter_sync', errors);
   const release = manifest.starter_sync?.release;
   const commit = manifest.starter_sync?.commit;
-  const releaseSet = typeof release === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(release);
-  const commitSet = typeof commit === 'string' && COMMIT.test(commit);
-  if (releaseSet === commitSet) errors.push('starter_sync must set exactly one valid release or commit');
+  const namedRelease = commit === null && typeof release === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(release);
+  const pinnedCommit = release === null && typeof commit === 'string' && COMMIT.test(commit);
+  if (!namedRelease && !pinnedCommit) {
+    errors.push('starter_sync must set exactly one valid release or commit and set the other to null');
+  }
   validatePublicReference(manifest.starter_sync?.source_reference, 'starter_sync.source_reference', errors);
   try {
     repositoryFile(root, manifest.starter_sync?.adoption_record, 'starter_sync.adoption_record');
@@ -336,7 +341,9 @@ export function validateCapabilityManifest({ repo, manifest, checkDigests = true
     validateStringList(capability?.evidence?.tests, `capability ${id} evidence.tests`, /^tests\/[^/]+\.test\.mjs$/, root, seen, errors);
 
     if (capability?.status === 'supported') {
-      if (!SEMVER.test(capability.version || '')) errors.push(`supported capability ${id} requires a SemVer version`);
+      if (typeof capability.version !== 'string' || !SEMVER.test(capability.version)) {
+        errors.push(`supported capability ${id} requires a SemVer version`);
+      }
       if (!capability.evidence?.files?.length) errors.push(`supported capability ${id} requires file evidence`);
       if (!capability.evidence?.tests?.length) errors.push(`supported capability ${id} requires test evidence`);
     } else {
@@ -345,7 +352,7 @@ export function validateCapabilityManifest({ repo, manifest, checkDigests = true
       if (capability.evidence?.tests?.length) errors.push(`not_implemented capability ${id} cannot claim test evidence`);
     }
 
-    if (!SHA256.test(capability?.evidence_sha256 || '')) {
+    if (typeof capability?.evidence_sha256 !== 'string' || !SHA256.test(capability.evidence_sha256)) {
       errors.push(`capability ${id} requires a SHA-256 evidence digest`);
     } else if (checkDigests && Array.isArray(capability?.evidence?.files) && Array.isArray(capability?.evidence?.tests)) {
       try {

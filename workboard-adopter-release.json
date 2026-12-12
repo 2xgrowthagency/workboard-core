@@ -202,7 +202,7 @@
     },
     {
       "path": "scripts/check-workboard-capabilities.mjs",
-      "sha256": "c84a693c98cef473a1182e6e601a13bc7763c6939f397377d7e1e7c046a866f2",
+      "sha256": "f490e4a0b36f1c546e787531577fbfbfb86756ba7af5b7b9c0eb06c835456595",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -214,13 +214,13 @@
     },
     {
       "path": "scripts/check-workboard-target-lock.mjs",
-      "sha256": "4bab858167ee4fc4372ea0ac23e2a3a51cd5531727fbfcd505f51759259b6960",
+      "sha256": "9e9b7b3485344f8c55f13fdbc5959e597cc99ec258341c3667548d568be5875c",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "scripts/workboard-adopter.mjs",
-      "sha256": "5b76eebc55ee99d51eec489f4f9d81f45f0aa1c3d800a1600a9ff796467e764b",
+      "sha256": "6d521d3e74c4059a3f49a8a82e2d426d276fd1ae9935bf6927efe666ec6114a7",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -256,7 +256,7 @@
     },
     {
       "path": "tests/adopter-readiness.test.mjs",
-      "sha256": "c83fa57102a0bb9040c4cdd113986d8246dd6bc5155d6cfcc83f49f6ff0ce6f2",
+      "sha256": "771c8daa1e254fbb34e6f9ff8ec429b323c4dbaf06b8b7639baa7596876fb347",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -274,7 +274,7 @@
     },
     {
       "path": "tests/check-workboard-target-lock.test.mjs",
-      "sha256": "e8a7830f8622f34a6b3b9d17e2d54db21bbeaca52234e94bd279c47b35d5a470",
+      "sha256": "10e658ac44b0a77585a4b07b00d15bc1109b1723a2e186cc36154606de1a0ba5",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -310,13 +310,13 @@
     },
     {
       "path": "tests/workboard-capabilities.test.mjs",
-      "sha256": "d3ca6101d5ea8911be851e97858431e8440914eb04b93a6e280991c066dba81e",
+      "sha256": "3058d244d5d457b0254f1c3a63335f48edbca2db9db977702ce58bd0aa5f9917",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "b60ce330c09059e1277ccdfc04b09233f03d75cb0301c0dcf5804dad4ac6647f",
+      "sha256": "e0b2a59a7fcd5f5f738e7feabdc0b2001ad15a4fccb42111ec0623f4e0a211c4",
       "mode": "100644",
       "delivery": "patch"
     }
