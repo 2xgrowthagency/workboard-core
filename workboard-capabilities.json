@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "3fa62db21839fe07eee1ce688d1060d5ac59f76f1390f5855947008a55447d93"
+      "evidence_sha256": "33c4886a3d304f8ba9fb53c1e2cbae2ee2ca970cf81fc09a140639c0ade5743b"
     },
     "git_preflight": {
       "status": "supported",
@@ -152,7 +152,7 @@
           "tests/adopter-readiness.test.mjs"
         ]
       },
-      "evidence_sha256": "627f95cb2f0b1e8d375f09e84bc9d324855c1014bbe8d1b40cd02ef68a2b0071"
+      "evidence_sha256": "a7dc2faccda0153a9da88892de5c8685095ab01fdccce5d64bad3e0571eb8459"
     }
   }
 }

@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { LEGACY_COMPAT_PATHS, MANIFEST, PREREQUISITES, generateManifest, loadRelease } from '../scripts/workboard-adopter.mjs';
+import { LEGACY_COMPAT_PATHS, MANIFEST, PREREQUISITES, generateManifest, loadRelease, validateManifest } from '../scripts/workboard-adopter.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const script = join(root, 'scripts/workboard-adopter.mjs');
@@ -72,6 +72,16 @@ test('checked-in release manifest exactly describes the current portable tree an
       `legacy compatibility path must not enter v2 adopter manifest: ${legacyPath}`,
     );
   }
+});
+test('release metadata rejects arrays that stringify to valid strings', () => {
+  const manifest = JSON.parse(readFileSync(join(root, MANIFEST)));
+  for (const key of ['release', 'protocol_version', 'source_reference']) {
+    assert.throws(() => validateManifest({ ...manifest, [key]: [manifest[key]] }), /invalid/, key);
+  }
+  assert.throws(() => validateManifest({ ...manifest, migrations: [manifest.migrations] }), /invalid migration records/);
+  const file = manifest.files[0];
+  file.sha256 = [file.sha256];
+  assert.throws(() => validateManifest(manifest), /invalid compatibility hash/);
 });
 test('new adopter is blocked without manifest, then partial; patch is reviewable and idempotent', t => {
   const f = setup(t); assert.equal(run(f, 'check').value.status, 'BLOCKED');

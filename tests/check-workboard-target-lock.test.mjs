@@ -86,6 +86,21 @@ test('encoded delimiters remain isolated across multiple lock records', () => {
   assert.match(output, /PACKET_ID=packet-two/);
 });
 
+test('duplicate flags cannot replace a lock or redirect the target', () => {
+  const record = `active|shop|${encodeURIComponent(candidate[3])}`;
+  for (const source of ['--claimed-locks', '--qa-active-locks']) {
+    for (const override of [[source, 'none'], ['--target-project-id', 'other'], ['--target-path', 'other']]) {
+      const output = check([...candidate, source, record, ...override], 2);
+      assert.match(output, /TARGET_LOCK_STATUS=CHECK_FAILED REASON=Duplicate/);
+    }
+  }
+});
+
+test('a trailing option cannot supply a missing target value', () => {
+  const output = check(['--target-project-id', 'shop', '--target-path', '--claimed-locks'], 2);
+  assert.match(output, /TARGET_LOCK_STATUS=CHECK_FAILED REASON=Missing/);
+});
+
 test('malformed lock input fails closed', () => {
   const output = check([...candidate, '--claimed-locks', 'missing-components'], 2);
   assert.match(output, /TARGET_LOCK_STATUS=CHECK_FAILED/);
