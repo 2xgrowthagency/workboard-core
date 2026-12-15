@@ -6,7 +6,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { generateManifest, loadRelease, MANIFEST, PREREQUISITES, LEGACY_COMPAT_PATHS } from '../scripts/workboard-adopter.mjs';
-import { refreshEvidenceDigests } from '../scripts/check-workboard-capabilities.mjs';
+import { CORE_CAPABILITIES, refreshEvidenceDigests } from '../scripts/check-workboard-capabilities.mjs';
 import { INDEX, ORIGIN, canonical, digest, entryDigest, validateIndex, appendOnly, verifyPayloads,
   verifyPublicationHistory, validatePublication, makePin, readChannel, migrationReport, trustedSnapshot } from '../scripts/workboard-channel.mjs';
 
@@ -66,9 +66,10 @@ function evidence(label, value) {
 
 coreTest('approved publication gate validates the real repository channel history at the candidate head', () => {
   const candidate = git(root, 'rev-parse', 'HEAD');
-  const verified = verifyPublicationHistory(root, candidate);
-  assert.deepEqual(verified.index, JSON.parse(git(root, 'show', `${candidate}:${INDEX}`)));
-  assert.equal(verified.payloads.size, verified.index.entries.filter(e => e.kind === 'release').length);
+  const base = git(root, 'rev-parse', `${candidate}^1`);
+  const verified = validatePublication({ core: root, base, candidate });
+  assert.equal(verified.channel_status, 'VALID_PUBLICATION');
+  assert.equal(verified.entries, JSON.parse(git(root, 'show', `${candidate}:${INDEX}`)).entries.length);
 });
 
 coreTest('approved channel contract: strict empty index, canonical digest and malformed history rejection', async t => {
@@ -90,7 +91,7 @@ coreTest('approved channel contract: strict empty index, canonical digest and ma
 coreTest('approved publication contract: actual merged trees, full chain, append-only history and all coordinates', t => {
   const f = setup(t);
   assert.equal(validatePublication({ core: f.core, base: baseline, candidate: f.empty }).channel_status, 'VALID_PUBLICATION');
-  assert.equal(validatePublication({ core: f.core, base: f.r2, candidate: f.p2 }).verified_releases, 2);
+  assert.equal(validatePublication({ core: f.core, base: f.r2, candidate: f.p2 }).verified_releases, 1);
   assert.equal(verifyPublicationHistory(f.core, f.p2).payloads.size, 2);
   assert.throws(() => validatePublication({ core: f.core, base: f.p1, candidate: f.p2 }), /history/);
   for (const change of [ { sequence: 4 }, { previous_entry_sha256: '0'.repeat(64) }, { manifest_sha256: '0'.repeat(64) },
@@ -208,4 +209,34 @@ coreTest('approved historical migration: actual ST-024 ownership and retired sur
   put(f.core, MANIFEST, JSON.stringify(m, null, 2) + '\n'); const corrupted = commit(f.core);
   assert.throws(() => migrationReport(f.core, corrupted, corrupted), /historical inventory drift/);
   evidence('actual-st-024', report);
+});
+
+coreTest('chosen from-pin policy keeps historical assurance without imposing future capability rules before the pin', t => {
+  const f = setup(t);
+  const caps = JSON.parse(readFileSync(join(f.core, 'workboard-capabilities.json')));
+  caps.capabilities.stable_v2_reader = { ...caps.capabilities.adopter_readiness,
+    summary: 'Read-only stable v2 discovery preserves the adopted portable boundary.' };
+  put(f.core, 'workboard-capabilities.json', JSON.stringify(caps, null, 2) + '\n');
+  const r3 = release(f, 'backward-compatible', '2.0.2'); const third = entry(f.core, r3, f.second);
+  const p3 = publish(f, [f.first, f.second, third]);
+  const patch = join(f.home, 'baseline.patch'); writeFileSync(patch, read(f, { snapshot: p3 }).patch);
+  git(f.repo, 'apply', '--check', patch); git(f.repo, 'apply', patch); commit(f.repo);
+  // Model a later reader making the already-supported capability mandatory.
+  CORE_CAPABILITIES.push('stable_v2_reader');
+  t.after(() => { assert.equal(CORE_CAPABILITIES.pop(), 'stable_v2_reader'); });
+  assert.throws(() => verifyPayloads(f.core, index([f.first, f.second, third]), r3), /missing core capability stable_v2_reader/);
+  const accepted = read(f, { snapshot: p3, pin: makePin(third, p3) });
+  assert.equal(accepted.channel_status, 'NO_UPDATE'); assert.equal(accepted.readiness_status, 'PARTIAL_NOT_ACTIVE');
+  assert.equal(accepted.activation_authorized, false);
+  assert.equal(read(f, { snapshot: p3, pin: undefined }).channel_status, 'ENROLLMENT_REQUIRED');
+  assert.throws(() => read(f, { snapshot: p3 }), /missing core capability stable_v2_reader/);
+  assert.equal(validatePublication({ core: f.core, base: r3, candidate: p3 }).verified_releases, 1);
+  assert.throws(() => validatePublication({ core: f.core, base: f.r2, candidate: f.p2 }), /missing core capability stable_v2_reader/);
+  const badHistory = index([{ ...f.first, manifest_sha256: '0'.repeat(64) }, f.second, third]);
+  badHistory.entries[1].previous_entry_sha256 = entryDigest(badHistory.entries[0]);
+  badHistory.entries[2].previous_entry_sha256 = entryDigest(badHistory.entries[1]);
+  assert.throws(() => verifyPayloads(f.core, badHistory, r3, { fullFromSequence: 3 }), /manifest digest mismatch/);
+  assert.equal(accepted.patch, '');
+  evidence('chosen-from-pin-policy', { accepted, strictOlderPayload: 'rejected under newer mandatory-capability rule',
+    publication: 'fully checked newly appended release only', historicalTampering: 'rejected despite pre-pin payload boundary' });
 });

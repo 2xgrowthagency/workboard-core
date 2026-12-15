@@ -31,11 +31,16 @@ A `release` entry also requires:
 | `source_reference` | Public canonical Core issue or release URL |
 | `migrations` | Nonempty, unique list of `docs/releases/*.md` paths in the inventory |
 
-These coordinates must match the schema-1 adopter manifest and capabilities.
-The reader verifies the full inventory, bytes, Git regular-file modes and
-capability evidence digests, without executing any payload code. Every release
-commit must strictly advance along reachable history. The ST label may repeat;
-the commit, manifest digest, sequence and entry digest identify the release.
+Every entry's coordinates and manifest digest must match its immutable schema-1
+manifest, including entries before the accepted pin and withdrawn entries. The
+reader fully validates payloads from the accepted release onward: inventory,
+bytes, Git regular-file modes, migration records and capability evidence digests,
+without executing payload code. Earlier entries retain their original published
+assurance; newer readers do not retroactively impose newly required surfaces or
+capabilities on them. Publication fully validates only newly appended payloads.
+Every release commit must still strictly advance along reachable history. The
+ST label may repeat; commit, manifest digest, sequence and entry digest identify
+the release.
 
 A `withdrawal` entry instead requires `target_sequence` (a prior, not previously
 withdrawn release), a nonempty `reason` and a canonical public `source_reference`.
@@ -71,6 +76,10 @@ Establish it by explicit review against matching baseline bytes and modes; never
 guess it from ST or version labels. The reader checks that snapshot's ancestry,
 its accepted entry and the unchanged prefix in the current channel history.
 
+Without an accepted pin, notes-only discovery verifies the complete metadata
+chain, manifest digests/coordinates and ancestry, but does not fully revalidate
+payloads or offer a patch. A caller must not treat those notes as adoption proof.
+
 Channel status is independent of readiness:
 
 - `NO_UPDATE`: empty index or the accepted release is current; no enrollment.
@@ -81,9 +90,9 @@ Channel status is independent of readiness:
   migration, local drift, unsafe readiness or downgrade; the entire patch is
   empty. Treat thrown library errors as blocked too, never as permission.
 
-All intervening releases are checked, including those between a pin and the
-latest release. A later compatible label cannot hide a breaking change or a
-removal. A withdrawal of the accepted or any pending release blocks adoption
+The accepted payload and all intervening releases are fully checked, including
+those between a pin and the latest release. A later compatible label cannot
+hide a breaking change or a removal. A withdrawal of the accepted or any pending release blocks adoption
 and requires review of existing proposals. No automatic rollback or downgrade
 is offered. Dirty adopters stop; clean but locally customized or missing adopted
 files stop. Operator-owned files are never included in the patch.
@@ -113,10 +122,12 @@ This change initializes the channel only; it promotes nothing.
      --candidate "$(git rev-parse HEAD)"
    ```
 
-   The candidate must descend from the resolved default branch. Payloads must
-   already be reachable from that base, and must have been reachable before
-   their original index publication. The validator walks first-parent index
-   history and rejects changed prefixes, deletion, gaps or ambiguous history.
+   The candidate must descend from the resolved default branch. All payload
+   commits must already be reachable from that base and must have been reachable
+   before their original index publication. The validator fully checks newly
+   appended payloads, while retaining every entry's metadata/digest/coordinate,
+   ancestry and downgrade checks. It walks first-parent index history and
+   rejects changed prefixes, deletion, gaps or ambiguous history.
    Re-run after base changes. For the initial empty index only, an absent base
    index is accepted as an empty channel.
 4. Obtain fresh non-author exact-head QA and green checks on the publication

@@ -92,7 +92,7 @@ function versionCompare(a, b) {
   for (let i = 0; i < 3; i++) if (aa[i] !== bb[i]) return aa[i] > bb[i] ? 1 : -1;
   return 0;
 }
-export function verifyPayloads(core, index, mergedHead) {
+export function verifyPayloads(core, index, mergedHead, { fullFromSequence = 1 } = {}) {
   validateIndex(index); commit(core, mergedHead);
   const payloads = new Map();
   let previous;
@@ -102,13 +102,21 @@ export function verifyPayloads(core, index, mergedHead) {
     if (previous) {
       ensure(previous.commit !== entry.commit, 'duplicate release commit');
       ancestor(core, previous.commit, entry.commit);
-      ensure(versionCompare(entry.protocol_version, previous.manifest.protocol_version) >= 0, 'protocol downgrade');
+      ensure(versionCompare(entry.protocol_version, previous.protocol_version) >= 0, 'protocol downgrade');
     }
-    const release = loadRelease(core, entry.commit);
+    const manifestBytes = blob(core, entry.commit, 'workboard-adopter-release.json');
+    const manifest = parseJSON(manifestBytes);
+    keys(manifest, ['schema_version', 'release', 'protocol_version', 'source_reference', 'compatibility', 'migrations', 'adopter_owned', 'files'], 'published manifest');
+    ensure(manifest.schema_version === 1, 'unsupported published manifest schema');
     for (const field of ['release', 'protocol_version', 'compatibility', 'source_reference', 'migrations']) {
-      ensure(canonical(entry[field]) === canonical(release.manifest[field]), `manifest coordinates disagree: ${field}`);
+      ensure(canonical(entry[field]) === canonical(manifest[field]), `manifest coordinates disagree: ${field}`);
     }
-    ensure(entry.manifest_sha256 === release.digest, 'manifest digest mismatch');
+    ensure(entry.manifest_sha256 === digest(manifestBytes), 'manifest digest mismatch');
+    previous = entry;
+    // Earlier published payloads keep their original assurance; newer rules must not
+    // retroactively require new surfaces or capabilities before the accepted pin.
+    if (entry.sequence < fullFromSequence) continue;
+    const release = loadRelease(core, entry.commit);
     for (const path of entry.migrations) {
       const record = validateRecord(release.files.get(path).toString());
       ensure(record.upgrade_id === entry.release && record.source_reference === entry.source_reference
@@ -116,13 +124,13 @@ export function verifyPayloads(core, index, mergedHead) {
     }
     const capabilities = validateCapabilityManifest({ files: release.files, manifest: parseJSON(release.files.get('workboard-capabilities.json').toString()) });
     ensure(capabilities.valid, `invalid capabilities: ${capabilities.errors.join('; ')}`);
-    payloads.set(entry.sequence, release); previous = release;
+    payloads.set(entry.sequence, release);
   }
   return payloads;
 }
 // Each addition must name a payload already reachable before that publication,
 // not merely a commit made reachable by a later merge.
-export function verifyPublicationHistory(core, snapshot) {
+export function verifyPublicationHistory(core, snapshot, { fullFromSequence = 1 } = {}) {
   commit(core, snapshot);
   ensure(git(core, 'rev-parse', '--is-shallow-repository').trim() === 'false', 'complete history required');
   ensure(git(core, 'replace', '-l').trim() === '', 'replacement objects are ambiguous history');
@@ -139,7 +147,7 @@ export function verifyPublicationHistory(core, snapshot) {
     previous = current;
   }
   ensure(canonical(previous) === canonical(readIndex(core, snapshot)), 'ambiguous index history');
-  return { index: previous, payloads: verifyPayloads(core, previous, snapshot) };
+  return { index: previous, payloads: verifyPayloads(core, previous, snapshot, { fullFromSequence }) };
 }
 export function validatePublication({ core, base, candidate }) {
   commit(core, base); commit(core, candidate); ancestor(core, base, candidate);
@@ -147,8 +155,9 @@ export function validatePublication({ core, base, candidate }) {
   const before = initialized ? readIndex(core, base) : { schema_version: 1, repository: ORIGIN, channel: 'stable-v2', entries: [] };
   const after = readIndex(core, candidate);
   appendOnly(before, after);
-  const payloads = verifyPayloads(core, after, base);
-  verifyPublicationHistory(core, candidate);
+  const fullFromSequence = before.entries.length + 1;
+  const payloads = verifyPayloads(core, after, base, { fullFromSequence });
+  verifyPublicationHistory(core, candidate, { fullFromSequence });
   return { schema_version: 1, channel_status: 'VALID_PUBLICATION', base, candidate, entries: after.entries.length, verified_releases: payloads.size, activation_authorized: false };
 }
 export function makePin(entry, publication) {
@@ -166,12 +175,13 @@ function validatePin(core, pin, index, snapshot) {
   return accepted;
 }
 export function readChannel({ core, snapshot, repo, pin, attestation }) {
-  const { index, payloads } = verifyPublicationHistory(core, snapshot);
+  const index = validateIndex(readIndex(core, snapshot));
+  const accepted = pin ? validatePin(core, pin, index, snapshot) : undefined;
+  const { payloads } = verifyPublicationHistory(core, snapshot, { fullFromSequence: accepted?.sequence ?? Infinity });
   const result = { schema_version: 1, repository: ORIGIN, channel: 'stable-v2', publication_commit: snapshot,
     channel_status: 'NO_UPDATE', entries: index.entries, blockers: [], patch: '', activation_authorized: false };
   if (!pin) return { ...result, channel_status: index.entries.length ? 'ENROLLMENT_REQUIRED' : 'NO_UPDATE',
     explanation: 'A reviewed baseline pin is required before adoption. No enrollment or activation is performed.' };
-  const accepted = validatePin(core, pin, index, snapshot);
   const latest = index.entries.filter(e => e.kind === 'release').at(-1);
   const affected = index.entries.filter(e => e.kind === 'withdrawal' && e.target_sequence >= accepted.sequence);
   const pending = index.entries.filter(e => e.kind === 'release' && e.sequence > accepted.sequence);

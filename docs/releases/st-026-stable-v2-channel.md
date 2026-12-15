@@ -28,3 +28,8 @@ Activation and readiness remain independent of channel decisions.
 Use the public reference above for any separately reviewed adoption. Promotion,
 private proposal workflows, enrollment and pilots require their own review and
 authority. This change performs none of them.
+
+Historical channel entries retain their original published assurance. Readers
+fully validate the accepted payload and every newer payload; publication checks
+fully validate newly appended payloads. Every entry still requires matching
+manifest digest/coordinates, chain continuity, ancestry and no downgrade.
