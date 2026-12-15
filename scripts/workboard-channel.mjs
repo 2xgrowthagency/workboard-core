@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadRelease, planUpgrade } from './workboard-adopter.mjs';
+import { loadRelease, planUpgrade, LEGACY_COMPAT_PATHS } from './workboard-adopter.mjs';
 import { validateRecord } from './check-upstream-sync.mjs';
 import { parseJsonWithoutDuplicateKeys as parseJSON, validateCapabilityManifest } from './check-workboard-capabilities.mjs';
 
@@ -270,13 +270,13 @@ export function migrationReport(core, previous, target) {
   const release = loadRelease(core, target);
   const check = validateCapabilityManifest({ files: release.files, manifest: parseJSON(release.files.get('workboard-capabilities.json').toString()) });
   ensure(check.valid, `invalid target capabilities: ${check.errors.join('; ')}`);
-  const removed = legacy.files.filter(f => !release.files.has(f.path)).map(f => f.path);
+  const removed = legacy.files.filter(f => !release.files.has(f.path) && !LEGACY_COMPAT_PATHS.has(f.path)).map(f => f.path);
   return { schema_version: 1, channel_status: 'MIGRATION_REQUIRED', previous_core_commit: previous, target_core_commit: target,
     historical_release: legacy.release, target_release: release.manifest.release,
     ownership: { previous: oldOwned, target: release.manifest.adopter_owned,
       added: release.manifest.adopter_owned.filter(p => !oldOwned.includes(p)), removed: oldOwned.filter(p => !release.manifest.adopter_owned.includes(p)) },
     retired_surfaces: removed,
-    preserved_legacy_shims: ['scripts/linear-single-writer.mjs', 'tests/linear-single-writer.test.mjs', 'skills/workboard-control-cycle/SKILL.md'],
+    preserved_legacy_shims: [...LEGACY_COMPAT_PATHS],
     steps: [
       'Keep dispatch disabled under operator control; preserve private tasks/ history, bindings, credentials and instructions. This report authorizes no deletion.',
       'Review the ownership differences and every retired surface in a separate migration pull request; archive private history privately, never in Core.',

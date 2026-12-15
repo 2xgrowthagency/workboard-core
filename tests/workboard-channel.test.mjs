@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { generateManifest, loadRelease, MANIFEST, PREREQUISITES } from '../scripts/workboard-adopter.mjs';
+import { generateManifest, loadRelease, MANIFEST, PREREQUISITES, LEGACY_COMPAT_PATHS } from '../scripts/workboard-adopter.mjs';
 import { refreshEvidenceDigests } from '../scripts/check-workboard-capabilities.mjs';
 import { INDEX, ORIGIN, canonical, digest, entryDigest, validateIndex, appendOnly, verifyPayloads,
   verifyPublicationHistory, validatePublication, makePin, readChannel, migrationReport, trustedSnapshot } from '../scripts/workboard-channel.mjs';
@@ -62,6 +62,13 @@ function evidence(label, value) {
   if (process.env.WOC_CHANNEL_TRANSCRIPT) process.stdout.write(`ACCEPTANCE ${label}\n${JSON.stringify(value, null, 2)}\n`);
 }
 
+test('approved publication gate validates the real repository channel history at the candidate head', () => {
+  const candidate = git(root, 'rev-parse', 'HEAD');
+  const verified = verifyPublicationHistory(root, candidate);
+  assert.deepEqual(verified.index, JSON.parse(git(root, 'show', `${candidate}:${INDEX}`)));
+  assert.equal(verified.payloads.size, verified.index.entries.filter(e => e.kind === 'release').length);
+});
+
 test('approved channel contract: strict empty index, canonical digest and malformed history rejection', async t => {
   const checkedIn = JSON.parse(readFileSync(join(root, INDEX)));
   assert.equal(validateIndex(checkedIn).channel, 'stable-v2');
@@ -91,8 +98,8 @@ test('approved publication contract: actual merged trees, full chain, append-onl
   }
   assert.throws(() => appendOnly(index([f.first, f.second]), index([f.first])), /rewritten/);
   assert.throws(() => appendOnly(index([f.first]), index([{ ...f.first, release: 'ST-999' }])), /rewritten/);
-  const rewrite = publish(f, [{ ...f.first, source_reference: f.first.source_reference.replace('/57', '/61') }, f.second]);
-  assert.throws(() => verifyPublicationHistory(f.core, rewrite));
+  const rewrite = publish(f, [f.first]);
+  assert.throws(() => verifyPublicationHistory(f.core, rewrite), /rewritten/);
   git(f.core, 'checkout', '-B', 'duplicate-json', f.p2);
   put(f.core, INDEX, JSON.stringify(index([f.first, f.second])).replace('\"schema_version\":1', '\"schema_version\":1,\"schema_version\":1'));
   const duplicate = commit(f.core); assert.throws(() => verifyPublicationHistory(f.core, duplicate), /duplicate/i);
@@ -186,8 +193,10 @@ test('approved historical migration: actual ST-024 ownership and retired surface
   const before = git(f.core, 'status', '--porcelain'); const report = migrationReport(f.core, historical, baseline);
   assert.equal(report.channel_status, 'MIGRATION_REQUIRED'); assert.equal(report.patch, ''); assert.equal(report.activation_authorized, false);
   assert.deepEqual(report.ownership.added, ['STRATEGY.md']); assert.deepEqual(report.ownership.removed, ['tasks/']);
-  assert.ok(report.retired_surfaces.includes('ORCHESTRATOR.md')); assert.ok(report.retired_surfaces.includes('scripts/linear-single-writer.mjs'));
-  assert.equal(report.preserved_legacy_shims.length, 3);
+  assert.ok(report.retired_surfaces.includes('ORCHESTRATOR.md'));
+  assert.ok(report.retired_surfaces.includes('docs/linear-single-writer.md'));
+  assert.deepEqual(new Set(report.preserved_legacy_shims), LEGACY_COMPAT_PATHS);
+  for (const path of LEGACY_COMPAT_PATHS) assert.equal(report.retired_surfaces.includes(path), false);
   assert.throws(() => loadRelease(f.core, historical), /ownership boundary mismatch/);
   assert.equal(git(f.core, 'status', '--porcelain'), before);
   const cli = spawnSync(process.execPath, [join(root, 'scripts/workboard-channel.mjs'), 'migration', '--core', f.core, '--previous-core-ref', historical, '--core-ref', baseline], { encoding: 'utf8' });
