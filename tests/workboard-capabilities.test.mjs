@@ -17,6 +17,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { validateRecord } from '../scripts/check-upstream-sync.mjs';
 import {
   CORE_CAPABILITIES,
   parseJsonWithoutDuplicateKeys,
@@ -54,14 +55,15 @@ function fixture() {
   return { root: target, manifest };
 }
 
-test('current manifest validates every live protocol 2.0.0 capability through ST-025', () => {
+test('approved stable-v2 addition preserves live v2 capabilities and matches its release record', () => {
   const manifest = current();
+  const release = validateRecord(readFileSync(join(root, 'docs/releases/st-026-stable-v2-channel.md'), 'utf8'));
   const result = validateCapabilityManifest({ repo: root, manifest });
   assert.equal(result.valid, true, result.errors.join('\n'));
   assert.deepEqual(CORE_CAPABILITIES.filter((id) => !Object.hasOwn(manifest.capabilities, id)), []);
   assert.equal(manifest.protocol_version, '2.0.0');
-  assert.equal(manifest.compatibility.classification, 'breaking');
-  assert.equal(manifest.starter_sync.release, 'ST-025');
+  assert.equal(manifest.compatibility.classification, release.compatibility);
+  assert.equal(manifest.starter_sync.release, release.upgrade_id);
   assert.equal(manifest.starter_sync.commit, null);
   assert.deepEqual(manifest.capabilities.exact_head_qa_receipts.evidence.files, [
     'scripts/check-qa-receipt.mjs',

@@ -328,7 +328,7 @@
     },
     {
       "path": "tests/workboard-capabilities.test.mjs",
-      "sha256": "d3ca6101d5ea8911be851e97858431e8440914eb04b93a6e280991c066dba81e",
+      "sha256": "2b64a678691c7e275a61240cc556789ddc9db84a0da7ad95950c97dd562575e7",
       "mode": "100644",
       "delivery": "patch"
     },
