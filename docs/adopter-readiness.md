@@ -128,3 +128,15 @@ node scripts/workboard-adopter.mjs manifest --repo "$PWD" > workboard-adopter-re
 
 The manifest excludes itself to avoid recursive hashes; release receipts bind
 its digest and commit SHA.
+
+## Optional stable-v2 discovery and v1 migration
+
+Use the [stable-v2 reader](stable-v2-channel.md) only from already trusted code.
+It requires canonical origin and complete history, verifies all intervening
+entries and returns a non-writing patch only for a clean, reviewed baseline.
+Missing pin, local drift, migration and withdrawals cannot authorize adoption.
+Readiness remains independent and every output denies activation authorization.
+The dedicated historical migration command explains actual ST-024 ownership
+changes and retired surfaces without relaxing the strict v2 parser or deleting
+private history. The generic v2 `plan` command cannot parse that v1 ownership
+boundary; use the report and a separate reviewed migration, not a parser bypass.

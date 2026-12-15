@@ -139,7 +139,7 @@ function parseFrontmatter(source) {
   return values;
 }
 
-function validateRecord(source) {
+export function validateRecord(source) {
   const record = parseFrontmatter(source);
   const required = [
     'schema_version',

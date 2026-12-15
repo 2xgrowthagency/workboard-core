@@ -226,20 +226,28 @@ function manifestLocation(repo, requested = MANIFEST_NAME) {
   return repositoryFile(repo, requested, 'manifest');
 }
 
-export function computeEvidenceDigest(repo, evidence) {
-  const root = canonicalRepo(repo);
+export function computeEvidenceDigest(repo, evidence, files) {
+  const root = files ? null : canonicalRepo(repo);
   const hash = createHash('sha256');
   for (const path of [...evidence.files, ...evidence.tests]) {
-    const absolute = repositoryFile(root, path, 'capability evidence');
+    const absolute = files ? inventoryFile(files, path) : repositoryFile(root, path, 'capability evidence');
     hash.update(path, 'utf8');
     hash.update('\0');
-    hash.update(readFileSync(absolute));
+    hash.update(files ? files.get(absolute) : readFileSync(absolute));
     hash.update('\0');
   }
   return hash.digest('hex');
 }
 
-function validateStringList(value, label, pattern, repo, seen, errors) {
+function inventoryFile(files, path) {
+  if (typeof path !== 'string' || !path || path.includes('\\')
+      || path.split('/').some(part => !part || part === '.' || part === '..') || !files.has(path)) {
+    throw new Error(`missing or unsafe inventory evidence: ${path}`);
+  }
+  return path;
+}
+
+function validateStringList(value, label, pattern, repo, seen, errors, files) {
   if (!Array.isArray(value)) {
     errors.push(`${label} must be an array`);
     return;
@@ -255,7 +263,8 @@ function validateStringList(value, label, pattern, repo, seen, errors) {
     }
     seen.add(path);
     try {
-      repositoryFile(repo, path, 'capability evidence');
+      if (files) inventoryFile(files, path);
+      else repositoryFile(repo, path, 'capability evidence');
     } catch (error) {
       errors.push(error.message);
     }
@@ -275,14 +284,15 @@ function validatePublicReference(value, label, errors) {
   }
 }
 
-export function validateCapabilityManifest({ repo, manifest, checkDigests = true }) {
-  const root = canonicalRepo(repo);
+export function validateCapabilityManifest({ repo, manifest, checkDigests = true, files }) {
+  const root = files ? null : canonicalRepo(repo);
   const errors = [];
   rejectUnknownKeys(manifest, TOP_LEVEL_KEYS, 'manifest', errors);
 
   if (manifest.$schema !== SCHEMA_PATH) errors.push(`$schema must be ${SCHEMA_PATH}`);
   try {
-    repositoryFile(root, SCHEMA_PATH, 'manifest schema');
+    if (files) inventoryFile(files, SCHEMA_PATH);
+    else repositoryFile(root, SCHEMA_PATH, 'manifest schema');
   } catch (error) {
     errors.push(error.message);
   }
@@ -308,7 +318,8 @@ export function validateCapabilityManifest({ repo, manifest, checkDigests = true
   if (releaseSet === commitSet) errors.push('starter_sync must set exactly one valid release or commit');
   validatePublicReference(manifest.starter_sync?.source_reference, 'starter_sync.source_reference', errors);
   try {
-    repositoryFile(root, manifest.starter_sync?.adoption_record, 'starter_sync.adoption_record');
+    if (files) inventoryFile(files, manifest.starter_sync?.adoption_record);
+    else repositoryFile(root, manifest.starter_sync?.adoption_record, 'starter_sync.adoption_record');
   } catch (error) {
     errors.push(error.message);
   }
@@ -332,8 +343,8 @@ export function validateCapabilityManifest({ repo, manifest, checkDigests = true
     }
     rejectUnknownKeys(capability?.evidence, EVIDENCE_KEYS, `capability ${id} evidence`, errors);
     const seen = new Set();
-    validateStringList(capability?.evidence?.files, `capability ${id} evidence.files`, null, root, seen, errors);
-    validateStringList(capability?.evidence?.tests, `capability ${id} evidence.tests`, /^tests\/[^/]+\.test\.mjs$/, root, seen, errors);
+    validateStringList(capability?.evidence?.files, `capability ${id} evidence.files`, null, root, seen, errors, files);
+    validateStringList(capability?.evidence?.tests, `capability ${id} evidence.tests`, /^tests\/[^/]+\.test\.mjs$/, root, seen, errors, files);
 
     if (capability?.status === 'supported') {
       if (!SEMVER.test(capability.version || '')) errors.push(`supported capability ${id} requires a SemVer version`);
@@ -349,7 +360,7 @@ export function validateCapabilityManifest({ repo, manifest, checkDigests = true
       errors.push(`capability ${id} requires a SHA-256 evidence digest`);
     } else if (checkDigests && Array.isArray(capability?.evidence?.files) && Array.isArray(capability?.evidence?.tests)) {
       try {
-        const actual = computeEvidenceDigest(root, capability.evidence);
+        const actual = computeEvidenceDigest(root, capability.evidence, files);
         if (actual !== capability.evidence_sha256) errors.push(`capability ${id} evidence digest is stale`);
       } catch (error) {
         errors.push(error.message);

@@ -42,3 +42,22 @@ Workboard Core upgrade.
 
 The detailed rules and command contract are in
 [`docs/upstream-synchronization.md`](docs/upstream-synchronization.md).
+
+## Stable v2 channel publication
+
+The [channel procedure](docs/stable-v2-channel.md) is a separate reviewed change
+after a payload is merged and tested. The index is initially empty; do not
+promote this implementation implicitly. Validate the entire append-only history
+and exact already-merged payload with:
+
+```sh
+node scripts/workboard-channel.mjs publication --core "$PWD" \
+  --candidate "$(git rev-parse HEAD)"
+```
+
+Use a complete canonical-origin object cache. Test the read-only reader and
+historical migration report on disposable repositories. Compare regenerated
+inventory byte-for-byte; the channel index must remain excluded. Review every
+intervening compatibility record, withdrawal, file hash, mode and capability
+evidence digest. Publication requires fresh exact-head non-author QA and green
+checks under the named merger; this command performs no publication itself.

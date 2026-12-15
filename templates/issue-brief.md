@@ -59,3 +59,10 @@ Post back on this issue:
 - the exact-head non-author QA line (`NON-AUTHOR QA <full head SHA>: PASS|FAIL|BLOCKED`
   plus verifier identity on the next line) when independent QA is required;
 - any caveats, open questions, or blockers.
+
+For an optional stable-v2 adoption brief, include the accepted and proposed
+sequence, exact Core commit, manifest and entry digests, trusted publication
+snapshot, intervening compatibility/migration records and withdrawal readback.
+Require a clean baseline, isolated patch checks, no private-file changes,
+independent exact-head QA, named merger and reviewed files-plus-pin rollback.
+A channel result is not readiness, merge or activation authority.
