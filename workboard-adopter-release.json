@@ -334,13 +334,13 @@
     },
     {
       "path": "tests/workboard-channel.test.mjs",
-      "sha256": "37cdeaf1810d7b7ff11f0119c4dad7f662b84a936d4d03e846a64b4933ef8e71",
+      "sha256": "76e22d11237535521abe285984ee1dde4591e5e0033dd269356dc36eb25b1f0b",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "8d6d826ebc3b8ba673c5627b26d4f8534f2e63a34e8360982a7ba2bf712c4fe1",
+      "sha256": "efed342e018aba0fd68e2d6442da0c14488f617d652506be4ff4b25d304a11eb",
       "mode": "100644",
       "delivery": "patch"
     }

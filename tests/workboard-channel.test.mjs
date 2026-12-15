@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, chmodSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,8 @@ import { INDEX, ORIGIN, canonical, digest, entryDigest, validateIndex, appendOnl
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const baseline = '5be26c0c0af6514dbbaf953d908bbd156704d128';
+// The public index and Core history are intentionally not delivered to adopters.
+const coreTest = (name, fn) => test(name, { skip: !existsSync(join(root, INDEX)) }, fn);
 // Fixture commits have their own identity, not the execution environment's author.
 function git(repo, ...args) {
   const env = { ...process.env }; for (const k of ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL']) delete env[k];
@@ -62,14 +64,14 @@ function evidence(label, value) {
   if (process.env.WOC_CHANNEL_TRANSCRIPT) process.stdout.write(`ACCEPTANCE ${label}\n${JSON.stringify(value, null, 2)}\n`);
 }
 
-test('approved publication gate validates the real repository channel history at the candidate head', () => {
+coreTest('approved publication gate validates the real repository channel history at the candidate head', () => {
   const candidate = git(root, 'rev-parse', 'HEAD');
   const verified = verifyPublicationHistory(root, candidate);
   assert.deepEqual(verified.index, JSON.parse(git(root, 'show', `${candidate}:${INDEX}`)));
   assert.equal(verified.payloads.size, verified.index.entries.filter(e => e.kind === 'release').length);
 });
 
-test('approved channel contract: strict empty index, canonical digest and malformed history rejection', async t => {
+coreTest('approved channel contract: strict empty index, canonical digest and malformed history rejection', async t => {
   const checkedIn = JSON.parse(readFileSync(join(root, INDEX)));
   assert.equal(validateIndex(checkedIn).channel, 'stable-v2');
   assert.deepEqual(validateIndex(index()), index());
@@ -85,7 +87,7 @@ test('approved channel contract: strict empty index, canonical digest and malfor
   }
 });
 
-test('approved publication contract: actual merged trees, full chain, append-only history and all coordinates', t => {
+coreTest('approved publication contract: actual merged trees, full chain, append-only history and all coordinates', t => {
   const f = setup(t);
   assert.equal(validatePublication({ core: f.core, base: baseline, candidate: f.empty }).channel_status, 'VALID_PUBLICATION');
   assert.equal(validatePublication({ core: f.core, base: f.r2, candidate: f.p2 }).verified_releases, 2);
@@ -106,7 +108,7 @@ test('approved publication contract: actual merged trees, full chain, append-onl
   evidence('publication', { bootstrap: f.empty, valid: f.p2, rejected: 'unmerged payload, rewrite, gap, unknown fields and coordinate drift' });
 });
 
-test('approved adoption contract: compatible plan, repeat, byte/mode rollback, private preservation and independent readiness', t => {
+coreTest('approved adoption contract: compatible plan, repeat, byte/mode rollback, private preservation and independent readiness', t => {
   const f = setup(t); const before = git(f.repo, 'rev-parse', 'HEAD');
   const plan = read(f); assert.equal(plan.channel_status, 'UPDATE_AVAILABLE'); assert.equal(plan.readiness_status, 'UPGRADE_REQUIRED');
   assert.equal(plan.activation_authorized, false); assert.deepEqual(plan.checked_sequences, [2]); assert.ok(plan.patch.includes('README.md'));
@@ -124,7 +126,7 @@ test('approved adoption contract: compatible plan, repeat, byte/mode rollback, p
   evidence('compatible-and-rollback', { plan: { ...plan, patch: '<reviewed patch applied only to disposable repository>' }, adopted, rollback: 'git diff empty, bytes and modes restored, private files unchanged' });
 });
 
-test('approved unsafe adoption stops: local edits, missing pin, missing files, unsafe readiness and pin rewrite', t => {
+coreTest('approved unsafe adoption stops: local edits, missing pin, missing files, unsafe readiness and pin rewrite', t => {
   const f = setup(t);
   assert.equal(read(f, { pin: undefined }).channel_status, 'ENROLLMENT_REQUIRED');
   assert.equal(read(f, { pin: undefined, snapshot: f.empty }).channel_status, 'NO_UPDATE');
@@ -140,7 +142,7 @@ test('approved unsafe adoption stops: local edits, missing pin, missing files, u
   evidence('blocked-adoption', { blocked, unsafe });
 });
 
-test('approved intervening semantics: breaking release cannot be skipped; withdrawal blocks both pending and accepted pins', t => {
+coreTest('approved intervening semantics: breaking release cannot be skipped; withdrawal blocks both pending and accepted pins', t => {
   const f = setup(t);
   const w = withdrawal(f); const withdrawn = publish(f, [f.first, f.second, w]);
   assert.equal(read(f, { snapshot: withdrawn }).channel_status, 'BLOCKED');
@@ -164,7 +166,7 @@ test('approved intervening semantics: breaking release cannot be skipped; withdr
   evidence('withdrawal-and-intervening', { pending: withdrawn, accepted: 'blocked', intervening: report, downgrade: 'rejected', p4 });
 });
 
-test('approved payload validation: capability evidence drift and Git mode tampering cannot be promoted', t => {
+coreTest('approved payload validation: capability evidence drift and Git mode tampering cannot be promoted', t => {
   const f = setup(t);
   const caps = JSON.parse(readFileSync(join(f.core, 'workboard-capabilities.json')));
   caps.capabilities.adopter_readiness.evidence_sha256 = '0'.repeat(64);
@@ -188,7 +190,7 @@ test('approved payload validation: capability evidence drift and Git mode tamper
   assert.throws(() => verifyPublicationHistory(f.core, modePub), /mode mismatch/);
 });
 
-test('approved historical migration: actual ST-024 ownership and retired surfaces, no v2 bypass and no writes', t => {
+coreTest('approved historical migration: actual ST-024 ownership and retired surfaces, no v2 bypass and no writes', t => {
   const f = setup(t); const historical = git(f.core, 'rev-parse', 'c01543b');
   const before = git(f.core, 'status', '--porcelain'); const report = migrationReport(f.core, historical, baseline);
   assert.equal(report.channel_status, 'MIGRATION_REQUIRED'); assert.equal(report.patch, ''); assert.equal(report.activation_authorized, false);
