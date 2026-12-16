@@ -3,15 +3,15 @@
   "manifest_schema_version": 1,
   "protocol_version": "2.0.0",
   "compatibility": {
-    "classification": "breaking",
+    "classification": "backward-compatible",
     "minimum_reader_schema_version": 1,
     "unknown_capability_policy": "ignore"
   },
   "starter_sync": {
-    "release": "ST-025",
+    "release": "ST-026",
     "commit": null,
-    "source_reference": "https://github.com/2xgrowthagency/workboard-core/issues/57",
-    "adoption_record": "docs/releases/st-025-current-operating-model.md"
+    "source_reference": "https://github.com/2xgrowthagency/workboard-core/issues/61",
+    "adoption_record": "docs/releases/st-026-stable-v2-channel.md"
   },
   "capabilities": {
     "github_issue_briefs": {
@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "666b690994c55ec0899b3eea2a90b9e1eb79beb4b36e4d939742f9026d6bf7d0"
+      "evidence_sha256": "4e3135e8d2c20d1230df4f28efee1d09fc6d696010ea14e29b0d218f3b9ce22b"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "604dab1079903cd7766be2922ebea7d36b605a03457a9582a849d33d6afe0590"
+      "evidence_sha256": "aed8d2880b38d1b848800b309317a56e1c21944bf92370d4ac949051f32dd9c4"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "3fa62db21839fe07eee1ce688d1060d5ac59f76f1390f5855947008a55447d93"
+      "evidence_sha256": "d6219026f409c44f8df8d131949d7610957717892e4f28d1669da63664336906"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "9d77d4145c3dc20c40220c26a2958b41bc0d537c42243db196e55c32d15dcda0"
+      "evidence_sha256": "fbff2d560f700359160e3a6723c67b86f79051b3f71ce969ff0f7366821b1059"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -121,7 +121,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "80eef7ffbe216af1c544032ab0bbbe93b65f0ef7c3441a9bb44463256376b4d2"
+      "evidence_sha256": "4c43ca3c08c3fab17bfc36a0831c77f4edc33feb11f2ee3a5ba5c7ec817c1738"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -136,23 +136,26 @@
           "tests/upstream-sync.test.mjs"
         ]
       },
-      "evidence_sha256": "9a8f96e8c308a3e23c3ef16e0e8408d6f8c1538b28c28f09a5bee08d119a74af"
+      "evidence_sha256": "29de1ee514b4da4a29e42aedd131291c09a02ed719d2242d7aac3ef9851fb48a"
     },
     "adopter_readiness": {
       "status": "supported",
-      "version": "2.0.0",
-      "summary": "Pinned portable release conformance and read-only upgrade proposals preserve operator ownership and separate code adoption from activation.",
+      "version": "2.1.0",
+      "summary": "Pinned conformance, read-only stable-v2 discovery and explicit historical migration preserve ownership and never authorize activation.",
       "evidence": {
         "files": [
           "scripts/workboard-adopter.mjs",
           "docs/adopter-readiness.md",
-          "templates/adopter-readiness.json"
+          "templates/adopter-readiness.json",
+          "scripts/workboard-channel.mjs",
+          "docs/stable-v2-channel.md"
         ],
         "tests": [
-          "tests/adopter-readiness.test.mjs"
+          "tests/adopter-readiness.test.mjs",
+          "tests/workboard-channel.test.mjs"
         ]
       },
-      "evidence_sha256": "627f95cb2f0b1e8d375f09e84bc9d324855c1014bbe8d1b40cd02ef68a2b0071"
+      "evidence_sha256": "c772314c52b14e284c665d4e012e8a187406c5e4842bdef5262114bd69bdc128"
     }
   }
 }

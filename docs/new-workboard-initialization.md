@@ -127,3 +127,12 @@ Code preparation and runtime activation are separate decisions:
 When initialization practices improve in live use, generalize the change back
 into Workboard Core using [upstream synchronization](upstream-synchronization.md)
 and validate with `scripts/check-upstream-sync.mjs`.
+
+## Optional release discovery
+
+Initialization does not enroll a board in updates. The
+[stable v2 channel](stable-v2-channel.md) starts empty and requires a separately
+reviewed baseline pin matching adopted bytes and modes. Keep update policy and
+readiness private and separate from the updateable pin. V1 boards use the
+non-writing migration report before establishing a clean v2 baseline. Neither a
+channel result nor matching files authorizes activation or dispatch.

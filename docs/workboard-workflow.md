@@ -273,3 +273,12 @@ for removal once legacy downstream sync workflows migrate or retire.
 When an improvement is proven in a live operator workboard and generalized into
 Workboard Core, follow [upstream synchronization](upstream-synchronization.md)
 and validate the change set with `scripts/check-upstream-sync.mjs`.
+
+## Stable v2 discovery
+
+The optional [stable v2 channel](stable-v2-channel.md) is a reviewed, append-only
+public index outside the portable inventory. Its read-only reader verifies
+canonical origin, immutable payloads, full intervening history and an explicitly
+accepted baseline pin before offering a patch. A withdrawal or migration blocks
+adoption. Channel decisions never replace independent QA, named merger
+authority, board readiness or activation approval.
