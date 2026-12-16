@@ -364,7 +364,7 @@
     },
     {
       "path": "tests/workboard-capabilities.test.mjs",
-      "sha256": "2b64a678691c7e275a61240cc556789ddc9db84a0da7ad95950c97dd562575e7",
+      "sha256": "431b2fa5cee24dc56650d42b651a1eb293f7bf68bb49e0395fb0ba679e7fdd00",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -376,13 +376,13 @@
     },
     {
       "path": "tests/workboard-update.test.mjs",
-      "sha256": "632f139c1fab657224109b784d59d8b7c248f8b12aac9eb12b29b3189c6c6e42",
+      "sha256": "118dfc5facf58d0098da2164d8cd49527cc69b39de57471af8d7285351acf6b6",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "41536b682ef88510a9a01bcfadd4fd96c9b607fa8cf287cd796ce44cfd7d0492",
+      "sha256": "172228e4671b900f7f2cf0dc24ba7ff815a3d89a493491d76922914f12a2527e",
       "mode": "100644",
       "delivery": "patch"
     }

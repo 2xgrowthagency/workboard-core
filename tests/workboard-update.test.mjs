@@ -192,7 +192,8 @@ coreTest('approved stale base, changed channel and forged candidate validation c
   assert.equal(transport.calls.includes('branch'), false);
   git(f.remote, 'update-ref', 'refs/heads/main', baseline, f.base);
   await assert.rejects(send(f, transport), /stale board base/);
-  assert.throws(() => candidate({ ...f, proposal: planned(f), policy: f.policy, directory: join(f.repo, 'unsafe-candidate') }), /outside source/);
+  assert.throws(() => candidate({ ...f, proposal: planned(f), policy: f.policy, directory: join(f.repo, 'unsafe-candidate') }), /source repositor/);
+  assert.equal(existsSync(join(f.repo, 'unsafe-candidate')), false);
   const p = planned(f); p.patch += '\n';
   assert.throws(() => candidate({ ...f, proposal: p, policy: f.policy, directory: join(f.home, 'tamper') }), /digest mismatch/);
   const forged = planned(f);
