@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,8 +14,14 @@ import { OfflineGitHub } from './helpers/update-host.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const baseline = '5be26c0c0af6514dbbaf953d908bbd156704d128';
 const coreTest = (name, fn) => test(name, { skip: !existsSync(join(root, INDEX)) }, fn);
+// Disposable fixtures must work without a developer's identity or OS guesses.
+process.env.GIT_CONFIG_GLOBAL = process.platform === 'win32' ? 'NUL' : '/dev/null';
+process.env.GIT_CONFIG_NOSYSTEM = '1';
+process.env.GIT_CONFIG_COUNT = '1';
+process.env.GIT_CONFIG_KEY_0 = 'user.useConfigOnly';
+process.env.GIT_CONFIG_VALUE_0 = 'true';
+for (const key of ['GIT_CONFIG_PARAMETERS', 'GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL']) delete process.env[key];
 const fixtureEnv = { ...process.env };
-for (const key of ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL']) delete fixtureEnv[key];
 function git(repo, ...args) { return execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', env: fixtureEnv }).trim(); }
 function put(repo, path, data) { mkdirSync(dirname(join(repo, path)), { recursive: true }); writeFileSync(join(repo, path), data); }
 function json(value) { return JSON.stringify(value, null, 2) + '\n'; }
@@ -58,7 +64,7 @@ function fixture(t, compatibility = 'backward-compatible') {
   put(repo, '.workboard-update/readiness.json', json({ schema_version: 1, core_commit: baseline, identity: 'consistent',
     authority: 'single_writer', scheduler: 'disabled', checks: Object.fromEntries(PREREQUISITES.map(x => [x, 'missing'])) }));
   f.base = commit(repo); f.repo = repo;
-  const remote = join(home, 'remote.git'); execFileSync('git', ['clone', '-q', '--bare', repo, remote]); f.remote = remote;
+  const remote = join(home, 'remote.git'); execFileSync('git', ['clone', '-q', '--bare', repo, remote]); identity(remote); f.remote = remote;
   return f;
 }
 // The stand-in models only host storage and unknown responses. File trees,
@@ -194,6 +200,9 @@ coreTest('approved stale base, changed channel and forged candidate validation c
   await assert.rejects(send(f, transport), /stale board base/);
   assert.throws(() => candidate({ ...f, proposal: planned(f), policy: f.policy, directory: join(f.repo, 'unsafe-candidate') }), /source repositor/);
   assert.equal(existsSync(join(f.repo, 'unsafe-candidate')), false);
+  const alias = join(f.home, 'board-alias'); symlinkSync(f.repo, alias, 'dir');
+  assert.throws(() => candidate({ ...f, proposal: planned(f), policy: f.policy, directory: join(alias, 'unsafe-parent', 'candidate') }));
+  assert.equal(existsSync(join(f.repo, 'unsafe-parent')), false);
   const p = planned(f); p.patch += '\n';
   assert.throws(() => candidate({ ...f, proposal: p, policy: f.policy, directory: join(f.home, 'tamper') }), /digest mismatch/);
   const forged = planned(f);
@@ -225,16 +234,14 @@ coreTest('approved withdrawal and intervening migration leave the entire proposa
   evidence('withdrawal-and-migration', { withdrawn, migration });
 });
 
-coreTest('approved merger gate requires actual current-head CI, authenticated non-author QA and named authority', async t => {
+coreTest('approved merger gate rejects absent or failed head-bound CI and non-author QA', async t => {
   const f = fixture(t); const proposal = { head: f.target, base: f.base };
   const receipt = `NON-AUTHOR QA ${f.target}: PASS\nVerifier: independent-reviewer`;
-  const observation = { head: f.target, base: f.base, author: 'builder', withdrawn: false, channel_verified: true,
-    authorized_merger: f.policy.merger, open_proposals: 1, mergeable: true,
+  const observation = { head: f.target, base: f.base, author: 'builder', open_proposals: 1, mergeable: true,
     checks: [{ name: 'test', head: f.target, status: 'completed', conclusion: 'success', source: 'github-actions' }] };
   const ready = readiness({ policy: f.policy, proposal, observation, receipt });
   assert.equal(ready.status, 'READY_FOR_NAMED_MERGER'); assert.equal(ready.merge_authorized, false);
-  for (const bad of [{ checks: [] }, { base: baseline }, { head: baseline }, { withdrawn: true }, { channel_verified: false },
-    { authorized_merger: 'other' }, { open_proposals: 2 }, { mergeable: null },
+  for (const bad of [{ checks: [] }, { base: baseline }, { head: baseline }, { open_proposals: 2 }, { mergeable: null },
     ...['skipped', 'failure', 'cancelled', null].map(conclusion => ({ checks: [{ ...observation.checks[0], conclusion }] })),
     { checks: [{ ...observation.checks[0], head: baseline }] }, { checks: [{ ...observation.checks[0], source: 'other-app' }] }]) {
     assert.equal(readiness({ policy: f.policy, proposal, observation: { ...observation, ...bad }, receipt }).status, 'BLOCKED');

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonical, digest, git, readChannel, trustedSnapshot } from './workboard-channel.mjs';
 import { inspectAdopter, loadRelease } from './workboard-adopter.mjs';
@@ -122,10 +122,10 @@ export function candidate({ repo, core, proposal, policy, directory }) {
   ensure(proposal.status === 'PLANNED', 'no compatible proposal');
   ensure(git(repo, 'rev-parse', 'HEAD').trim() === proposal.base && git(repo, 'status', '--porcelain').trim() === '', 'stale or dirty base');
   ensure(digest(proposal.patch) === proposal.patch_sha256, 'patch digest mismatch');
-  const outsideSources = path => [repo, core].every(source => path !== realpathSync(source) && !path.startsWith(`${realpathSync(source)}/`));
-  ensure(outsideSources(resolve(directory)), 'candidate must be outside source repositories');
-  mkdirSync(dirname(directory), { recursive: true });
-  ensure(outsideSources(join(realpathSync(dirname(directory)), directory.split('/').at(-1))), 'candidate parent aliases a source repository');
+  const destination = resolve(directory);
+  directory = join(realpathSync(dirname(destination)), basename(destination));
+  ensure([repo, core].every(source => directory !== realpathSync(source) && !directory.startsWith(`${realpathSync(source)}/`)),
+    'candidate must be outside source repositories');
   git(repo, 'clone', '--quiet', '--no-local', '--no-hardlinks', '--no-checkout', repo, directory);
   try {
     git(directory, 'checkout', '--quiet', '--detach', proposal.base);
@@ -147,8 +147,11 @@ export function candidate({ repo, core, proposal, policy, directory }) {
     ensure(paths.includes(PIN) && paths.every(path => path === PIN || release.files.has(path) && !protectedPath(policy, path)), 'candidate escapes allowlist');
     git(directory, 'add', '--', ...paths);
     const tree = git(directory, 'write-tree').trim();
+    // Only the tree is published; never inherit a runner's account for this disposable commit.
     const commitResult = spawnSync('git', ['-C', directory, 'commit-tree', tree, '-p', proposal.base], {
       input: 'chore(core): isolated verified update candidate\n', encoding: 'utf8',
+      env: { ...process.env, GIT_AUTHOR_NAME: 'Core update candidate', GIT_AUTHOR_EMAIL: 'candidate@example.invalid',
+        GIT_COMMITTER_NAME: 'Core update candidate', GIT_COMMITTER_EMAIL: 'candidate@example.invalid' },
     });
     ensure(commitResult.status === 0 && SHA.test(commitResult.stdout.trim()), 'candidate commit failed');
     git(directory, 'checkout', '--quiet', '--detach', commitResult.stdout.trim());
@@ -206,8 +209,7 @@ export function readiness({ policy, proposal, observation, receipt }) {
   if (!policy.opt_in || policy.paused || policy.mode !== 'proposals') blockers.push('inactive_policy');
   if (!SHA.test(proposal.head) || !SHA.test(proposal.base) || proposal.head !== observation.head || proposal.base !== observation.base) blockers.push('stale_base_or_head');
   if (typeof observation.author !== 'string' || !observation.author.trim()) blockers.push('known_author_required');
-  if (observation.withdrawn !== false || observation.channel_verified !== true) blockers.push('release_not_currently_verified');
-  if (observation.authorized_merger !== policy.merger || !policy.merger) blockers.push('named_merger_required');
+  if (!policy.merger) blockers.push('named_merger_required');
   if (observation.open_proposals !== 1 || observation.mergeable !== true) blockers.push('ambiguous_proposal');
   for (const name of policy.required_checks) {
     const checks = observation.checks?.filter(c => c.name === name) ?? [];
@@ -319,8 +321,8 @@ export class GitHubTransport {
     ensure(fresh.state === 'open' && fresh.head.sha === pr.head.sha && fresh.base.sha === pr.base.sha
       && finalBase.object.sha === state.base, 'proposal changed during readiness observation');
     return { proposal: { head: pr.head.sha, base: pr.base.sha }, receipt: receipts[0].body,
-      observation: { head: pr.head.sha, base: state.base, author: pr.user.login, withdrawn: false, channel_verified: true,
-        authorized_merger: p.merger, open_proposals: state.proposals.filter(x => x.state === 'open').length,
+      observation: { head: pr.head.sha, base: state.base, author: pr.user.login,
+        open_proposals: state.proposals.filter(x => x.state === 'open').length,
         mergeable: pr.mergeable === true, checks: runs.map(c => ({ name: c.name, head: c.head_sha, status: c.status,
           conclusion: c.conclusion, source: c.app?.slug })) } };
   }

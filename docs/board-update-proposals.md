@@ -65,16 +65,30 @@ bootstrap upgrade is a separate board-owned review, never automatic adoption.
    the board's `.github/workflows/`. Replace its deliberately invalid container
    image placeholder with a reviewed immutable Node 22 image digest. Verify the
    pinned checkout action, board branch protections, required checks and token
-   settings. Record the exact target and external-resource custody in the board
-   brief. Use one workflow concurrency group and the same custody ref for every
-   updater on this board; serialize other same-target writers too.
+   settings. In **Settings → Actions → General → Workflow permissions**, verify
+   **Allow GitHub Actions to create and approve pull requests**. If disabled,
+   stop enrollment for an explicit owner decision; the updater never changes
+   that setting. PR creation otherwise returns 403 and conservative unknown-write
+   handling can retain custody and the intent branch, requiring reconciliation.
+   Record the exact target and external-resource custody in the board brief. Use
+   one workflow concurrency group and the same custody ref for every updater on
+   this board; serialize other same-target writers too.
 7. Rehearse on a disposable board first: notes, isolated compatible proposal,
    repeat, decline, unknown result, stale base/head, withdrawal and rollback.
-   Verify a token-created PR actually receives its required CI. This template
-   intentionally does not dispatch CI or merge. If repository settings suppress
-   bot-created PR checks, the named merger must arrange an authorized real run;
-   absent/all-skipped CI is blocked, not success. Do not widen updater authority
-   to solve that setup problem.
+   Never assume a `GITHUB_TOKEN`-created PR has running CI. GitHub's current
+   [trigger rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
+   put workflows triggered by its `pull_request` opened/synchronize/reopened
+   events into an approval-required state. A reviewer with repository write
+   access selects **Approve workflows to run** on the PR. Other PR activity types
+   do not create runs. If no suitable run is queued, the named merger must use a
+   separately authorized board CI workflow with `workflow_dispatch`: in Actions,
+   select **Run workflow**, select the exact proposal branch, then verify the
+   resulting run's full head SHA and required check names. Review that manual CI
+   entry point before enrollment; never substitute a base-branch run or status
+   assertion. This updater neither approves nor dispatches CI, and never merges.
+   Missing, pending or entirely skipped CI remains blocked. Do not widen updater
+   authority to solve setup problems. See GitHub's
+   [repository settings guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository).
 
 A short board-owned `AGENTS.md` pointer may tell future agents where this guide
 and private policy live. It does not wake an agent, inherit Agent OS/Core
@@ -96,6 +110,10 @@ node .workboard-update/trusted/scripts/workboard-update.mjs prepare \
   --repo <CLEAN_BOARD_ROOT> --core <COMPLETE_CANONICAL_CORE_CACHE> \
   --trigger manual --out <NEW_DISPOSABLE_CANDIDATE_DIRECTORY>
 ```
+
+The candidate directory's parent must already exist. The adapter resolves that
+parent before creating anything and rejects destinations within either source
+repository, including symlink aliases.
 
 Production commands always use `trustedSnapshot`; there is no snapshot override.
 The caller refreshes the cache only from canonical Core. The small index is

@@ -42,8 +42,6 @@ jobs:
           if [ "$active" = true ]; then
             git clone --quiet https://github.com/2xgrowthagency/workboard-core.git "$RUNNER_TEMP/core-cache"
           fi
-          git config user.name 'Workboard update candidate'
-          git config user.email 'candidate@example.invalid'
           node .workboard-update/trusted/scripts/workboard-update.mjs prepare \
             --repo "$GITHUB_WORKSPACE" --core "$RUNNER_TEMP/core-cache" --trigger "$trigger" \
             --out "$RUNNER_TEMP/candidate" > "$RUNNER_TEMP/plan.json"
@@ -97,13 +95,14 @@ jobs:
           set -euo pipefail
           git clone --quiet https://github.com/2xgrowthagency/workboard-core.git "$RUNNER_TEMP/core-cache"
           printf '%s\n' "$VALIDATED" > "$RUNNER_TEMP/validated.json"
-          git config user.name 'Workboard update candidate'
-          git config user.email 'candidate@example.invalid'
           trigger=manual
           if [ "$EVENT" = schedule ]; then trigger=weekly; fi
           node .workboard-update/trusted/scripts/workboard-update.mjs publish \
             --repo "$GITHUB_WORKSPACE" --core "$RUNNER_TEMP/core-cache" --trigger "$trigger" \
             --validated "$RUNNER_TEMP/validated.json"
-# The token-created PR may start no CI. This workflow NEVER marks it ready to merge.
-# Independently trigger/read actual required CI, get non-author exact-head QA,
-# and have only the named merger recheck the current base/head/channel and merge.
+# Enrollment must review Settings > Actions > General > Workflow permissions >
+# Allow GitHub Actions to create and approve pull requests; the updater changes no setting.
+# GITHUB_TOKEN PR opened/synchronize/reopened runs require Approve workflows to run.
+# Otherwise the named merger must start an authorized workflow_dispatch CI run on
+# the exact proposal branch. This updater never approves/dispatches CI or merges.
+# Require actual successful head-bound CI and non-author QA before the named merger acts.
