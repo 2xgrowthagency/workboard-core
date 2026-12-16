@@ -136,3 +136,11 @@ reviewed baseline pin matching adopted bytes and modes. Keep update policy and
 readiness private and separate from the updateable pin. V1 boards use the
 non-writing migration report before establishing a clean v2 baseline. Neither a
 channel result nor matching files authorizes activation or dispatch.
+
+The [inactive proposal template](board-update-proposals.md) does not change the
+initialization phases. Enrollment is a separate board-owned review of a promoted
+baseline, protected trusted tooling, default-off policy, runtime custody evidence
+and repository-scoped authority. Notes-only remains valid indefinitely. A weekly
+schedule requires explicit opt-in; installing a guide or instruction pointer does
+not authorize it. Rehearse proposal, refusal, unknown-result reconciliation and
+files-plus-pin rollback on a disposable board before any live pilot.

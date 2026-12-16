@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "board": "BOARD-OWNER/BOARD-REPOSITORY",
+  "base": "main",
+  "mode": "off",
+  "cadence": "manual",
+  "paused": true,
+  "opt_in": false,
+  "merger": null,
+  "brief": null,
+  "required_checks": [],
+  "protected_paths": [],
+  "reauthorizations": []
+}

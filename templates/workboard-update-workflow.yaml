@@ -1,0 +1,109 @@
+# Inactive template: review and enroll on ONE private board before copying to .github/workflows/.
+# Keep the trusted bootstrap outside Core-managed files; never run a candidate's writer.
+name: Reviewed Core update proposals
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'
+permissions: {}
+concurrency:
+  group: workboard-core-update-single-writer
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      validated: ${{ steps.validate.outputs.validated }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare using the separately reviewed trusted bootstrap
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          trigger=manual
+          if [ "$EVENT" = schedule ]; then trigger=weekly; fi
+          export TRIGGER="$trigger"
+          active=$(node --input-type=module - <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { enabled } from './.workboard-update/trusted/scripts/workboard-update.mjs';
+          import { parseJsonWithoutDuplicateKeys } from './.workboard-update/trusted/scripts/check-workboard-capabilities.mjs';
+          console.log(enabled(parseJsonWithoutDuplicateKeys(readFileSync('.workboard-update/policy.json', 'utf8')), process.env.TRIGGER));
+          NODE
+          )
+          if [ "$active" = true ]; then
+            git clone --quiet https://github.com/2xgrowthagency/workboard-core.git "$RUNNER_TEMP/core-cache"
+          fi
+          git config user.name 'Workboard update candidate'
+          git config user.email 'candidate@example.invalid'
+          node .workboard-update/trusted/scripts/workboard-update.mjs prepare \
+            --repo "$GITHUB_WORKSPACE" --core "$RUNNER_TEMP/core-cache" --trigger "$trigger" \
+            --out "$RUNNER_TEMP/candidate" > "$RUNNER_TEMP/plan.json"
+      - name: Validate without network, credentials or host write access
+        id: validate
+        env:
+          # Enrollment MUST replace this with a reviewed Node 22 image digest.
+          NODE_IMAGE: 'REVIEWED_NODE_IMAGE_AT_SHA256'
+        run: |
+          set -euo pipefail
+          status=$(node -p 'JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/plan.json")).status')
+          if [ "$status" != CANDIDATE ]; then
+            cat "$RUNNER_TEMP/plan.json"
+            exit 0
+          fi
+          [[ "$NODE_IMAGE" =~ ^[a-zA-Z0-9./:-]+@sha256:[a-f0-9]{64}$ ]]
+          docker pull "$NODE_IMAGE"
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --pids-limit 256 --memory 2g --cpus 2 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=1g \
+            --mount "type=bind,src=$RUNNER_TEMP/candidate,dst=/candidate,readonly" \
+            --workdir /candidate --env GIT_CONFIG_COUNT=1 \
+            --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0=/candidate \
+            "$NODE_IMAGE" sh -ec 'node scripts/check-workboard-capabilities.mjs --repo /candidate; node --test tests/*.test.mjs'
+          node - <<'NODE'
+          const fs = require('fs');
+          const plan = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/plan.json'));
+          const validated = {base:plan.base, publication:plan.publication, key:plan.key, tree:plan.tree, success:true};
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'validated='+JSON.stringify(validated)+'\n');
+          NODE
+  propose:
+    needs: validate
+    if: needs.validate.outputs.validated != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reconstruct and publish with trusted code only
+        env:
+          WORKBOARD_UPDATE_TOKEN: ${{ github.token }}
+          VALIDATED: ${{ needs.validate.outputs.validated }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          git clone --quiet https://github.com/2xgrowthagency/workboard-core.git "$RUNNER_TEMP/core-cache"
+          printf '%s\n' "$VALIDATED" > "$RUNNER_TEMP/validated.json"
+          git config user.name 'Workboard update candidate'
+          git config user.email 'candidate@example.invalid'
+          trigger=manual
+          if [ "$EVENT" = schedule ]; then trigger=weekly; fi
+          node .workboard-update/trusted/scripts/workboard-update.mjs publish \
+            --repo "$GITHUB_WORKSPACE" --core "$RUNNER_TEMP/core-cache" --trigger "$trigger" \
+            --validated "$RUNNER_TEMP/validated.json"
+# The token-created PR may start no CI. This workflow NEVER marks it ready to merge.
+# Independently trigger/read actual required CI, get non-author exact-head QA,
+# and have only the named merger recheck the current base/head/channel and merge.
