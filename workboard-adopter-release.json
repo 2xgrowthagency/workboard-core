@@ -28,7 +28,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "5531953e30a086e62e2bb7290aabde37c93990c6af67c6d6f69e2fc4f84a62b6",
+      "sha256": "368069c953ce6018d5aa76216ed3a1a34d4e94ffdf5e80e50daca09f874aa380",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -46,7 +46,7 @@
     },
     {
       "path": "docs/board-update-proposals.md",
-      "sha256": "729f2e8d706eb7526ce930c3ef676bff91e8a36572b2dd3ca20f7bb6bfe005e9",
+      "sha256": "cd547bb9fa7d9d343523e2588b2e2113b660b6a546b25d8c48545bac29d2a9f7",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -82,7 +82,7 @@
     },
     {
       "path": "docs/releases/README.md",
-      "sha256": "94d5013fb6a6c30e838c5795455ed834f42989d25c301bfa7235a1974149f7e5",
+      "sha256": "8635d324caff05a691e22d18d2634b5802895cff9b6b65923c8464eee5be5779",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -376,13 +376,13 @@
     },
     {
       "path": "tests/workboard-update.test.mjs",
-      "sha256": "6fd777e9e06cd908acc14ca596cec8e42879466f990eee9d11b7357969698825",
+      "sha256": "24320fdbfda3f5a21465afeefbc089e748b5829b9ad8e3cd962228d40160fbf4",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "2a7055cee483599b812a57e6c0da8b197ea58c0a2e950d5b64c59b49e414c447",
+      "sha256": "56ea3c86aa6ddd4ff1c93c210f62a18eb891c8b3ae55012180df11c4cabf4546",
       "mode": "100644",
       "delivery": "patch"
     }

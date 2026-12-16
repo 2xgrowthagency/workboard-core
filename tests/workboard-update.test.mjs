@@ -201,8 +201,8 @@ coreTest('approved stale base, changed channel and forged candidate validation c
   assert.throws(() => candidate({ ...f, proposal: planned(f), policy: f.policy, directory: join(f.repo, 'unsafe-candidate') }), /source repositor/);
   assert.equal(existsSync(join(f.repo, 'unsafe-candidate')), false);
   const alias = join(f.home, 'board-alias'); symlinkSync(f.repo, alias, 'dir');
-  assert.throws(() => candidate({ ...f, proposal: planned(f), policy: f.policy, directory: join(alias, 'unsafe-parent', 'candidate') }));
-  assert.equal(existsSync(join(f.repo, 'unsafe-parent')), false);
+  assert.throws(() => candidate({ ...f, proposal: planned(f), policy: f.policy, directory: join(alias, 'candidate') }), /source repositor/);
+  assert.equal(existsSync(join(f.repo, 'candidate')), false);
   const p = planned(f); p.patch += '\n';
   assert.throws(() => candidate({ ...f, proposal: p, policy: f.policy, directory: join(f.home, 'tamper') }), /digest mismatch/);
   const forged = planned(f);

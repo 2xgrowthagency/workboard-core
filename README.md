@@ -98,10 +98,13 @@ with the [initialization guide](docs/new-workboard-initialization.md).
   [CONTRIBUTING.md](CONTRIBUTING.md), and [RELEASE.md](RELEASE.md).
 - [STRATEGY.md](STRATEGY.md) — product intent, vision, and permitted future
   changes.
-- [Historical release notes](docs/releases/) — archived `ST-011` through
-  `ST-024` records from the retired `/tasks/` and Linear era, plus
+- [Release records](docs/releases/) — archived `ST-011` through `ST-024`
+  records from the retired `/tasks/` and Linear era;
   [ST-025](docs/releases/st-025-current-operating-model.md) for the current
-  operating model.
+  operating model, [ST-026](docs/releases/st-026-stable-v2-channel.md) for
+  read-only release discovery, and
+  [ST-027](docs/releases/st-027-board-update-proposals.md) for inactive
+  board-local update proposals.
 
 Maintained by [2x Growth Agency](https://github.com/2xgrowthagency). Released
 under the [MIT License](LICENSE).

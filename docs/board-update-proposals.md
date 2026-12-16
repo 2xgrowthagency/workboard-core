@@ -189,7 +189,10 @@ checks, board brief, named merger and rollback. A check result asserted by a
 candidate or publisher is not hosted CI and is not independent QA.
 
 Before the named merger acts, run the trusted read-only readiness command with
-a read-only board token and the current canonical Core cache:
+a read-only board token and the current canonical Core cache. Supply the token
+through the approved process environment as `WORKBOARD_UPDATE_TOKEN`, never in
+command arguments or logs. `publish` reads the same variable with the separately
+reviewed board-local contents and pull-request write scope:
 
 ```sh
 node .workboard-update/trusted/scripts/workboard-update.mjs ready \
