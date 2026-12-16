@@ -76,7 +76,7 @@
     },
     {
       "path": "docs/new-workboard-initialization.md",
-      "sha256": "c8dfb9b59b26e8a71b1a626801f5d5aa6cad9b461c5761a44009abccd757726e",
+      "sha256": "aa6c615356830b684a27330fc73a789bb410b499fb682d38591b71c413c7187e",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -382,7 +382,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "56ea3c86aa6ddd4ff1c93c210f62a18eb891c8b3ae55012180df11c4cabf4546",
+      "sha256": "db240f3cf34a52c0f81ca869f207b6b027e1653fd371bef751b9e53cadcd3ff1",
       "mode": "100644",
       "delivery": "patch"
     }

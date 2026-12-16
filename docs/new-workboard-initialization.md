@@ -137,6 +137,11 @@ readiness private and separate from the updateable pin. V1 boards use the
 non-writing migration report before establishing a clean v2 baseline. Neither a
 channel result nor matching files authorizes activation or dispatch.
 
+To receive the shared Agent OS guidance block, follow Agent OS's repository
+opt-in procedure and have the board added to its opted-in repository list. This
+is separate from Core release enrollment and does not authorize update
+proposals, scheduled work, or activation.
+
 The [inactive proposal template](board-update-proposals.md) does not change the
 initialization phases. Enrollment is a separate board-owned review of a promoted
 baseline, protected trusted tooling, default-off policy, runtime custody evidence
