@@ -282,3 +282,13 @@ canonical origin, immutable payloads, full intervening history and an explicitly
 accepted baseline pin before offering a patch. A withdrawal or migration blocks
 adoption. Channel decisions never replace independent QA, named merger
 authority, board readiness or activation approval.
+
+The optional [board-local proposal template](board-update-proposals.md) remains
+inactive in Core. A separately enrolled board may choose notes only or explicitly
+opt into manual/weekly compatible proposals. A protected trusted adapter verifies
+its baseline, serializes one writer, reconstructs only verified released files
+and the pin together, and suppresses open, declined, replayed or unknown results.
+Candidate tests run without credentials or host write access; the separate writer
+never executes candidate code. Actual successful CI, fresh authenticated
+non-author exact-head QA and the named merger remain required. Rollback restores
+files and pin together without changing runtime activation.

@@ -66,3 +66,11 @@ snapshot, intervening compatibility/migration records and withdrawal readback.
 Require a clean baseline, isolated patch checks, no private-file changes,
 independent exact-head QA, named merger and reviewed files-plus-pin rollback.
 A channel result is not readiness, merge or activation authority.
+
+For optional board-local proposal automation, name the protected trusted adapter,
+board policy mode/cadence and opt-in, target/external-resource custody, proposal
+key, exact board base/tree/head, actual required CI names and authenticated
+non-author QA receipt. Record open/declined/unknown-result reconciliation and
+explicit reauthorization separately. Candidate validation has no credentials or
+host write access; the scoped writer never executes candidate code. Adoption
+success requires merged-pin readback. No automatic merge, enrollment or activation.

@@ -55,9 +55,9 @@ function fixture() {
   return { root: target, manifest };
 }
 
-test('approved stable-v2 addition preserves live v2 capabilities and matches its release record', () => {
+test('approved release evolution preserves live v2 capabilities and matches the declared release record', () => {
   const manifest = current();
-  const release = validateRecord(readFileSync(join(root, 'docs/releases/st-026-stable-v2-channel.md'), 'utf8'));
+  const release = validateRecord(readFileSync(join(root, manifest.starter_sync.adoption_record), 'utf8'));
   const result = validateCapabilityManifest({ repo: root, manifest });
   assert.equal(result.valid, true, result.errors.join('\n'));
   assert.deepEqual(CORE_CAPABILITIES.filter((id) => !Object.hasOwn(manifest.capabilities, id)), []);

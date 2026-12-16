@@ -3,6 +3,8 @@
 ## Current Operating Model (v2)
 
 - [ST-025: Current operating model (GitHub-issue briefs and three-layer split)](st-025-current-operating-model.md) — Protocol `2.0.0` (`breaking`).
+- [ST-026: Read-only stable v2 discovery](st-026-stable-v2-channel.md) — Protocol `2.0.0` (`backward-compatible`); no release promotion or enrollment.
+- [ST-027: Inactive board-local update proposals](st-027-board-update-proposals.md) — Protocol `2.0.0` (`backward-compatible`); separate reviewed enrollment required.
 
 ## Historical Release Notes (Retired v1 `/tasks/` & Linear Era)
 
