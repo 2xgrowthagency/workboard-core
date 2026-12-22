@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "513912f83e863199c29bb2a8f1d04fca8acbc8c0beb133e503c5aaa47cb97e6d"
+      "evidence_sha256": "5d2749a2291a9d605526a861f2c6e4d9d78ab6b4f8057076a099dac1458ca5a8"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "58676046aa2ae9afc9f48c05414558df64e5d97e1598b499ea4eb8694a07681b"
+      "evidence_sha256": "a7930bb3d5dbffd1e8ae6a50ad2f67853e8c6deaf342b90207b1547a38be1778"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "1b0e9f12f82ae7bfa73171605896479a48d46343823bb55ce95a4438de9fada3"
+      "evidence_sha256": "c10d26c23884c1f196f7b8427341b8a75503c6935d33c384869a1ac1ccd919af"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "3323628ef4e4cb167c07fa8034ac70f448c037b52143338fae1693f9abef1998"
+      "evidence_sha256": "28a31b5834f7f54fda092067345d770611bfe27f6955bceaed5cd20fdf6a6346"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -109,19 +109,24 @@
     "adopter_tailoring": {
       "status": "supported",
       "version": "2.0.0",
-      "summary": "Operator workboards keep identity, private bindings, standing holds, and dispatch transport outside Core.",
+      "summary": "Operator workboards keep identity, private bindings, standing holds, and dispatch transport outside Core; an agent can create a private board from its name alone.",
       "evidence": {
         "files": [
+          "docs/agent-setup.md",
           "docs/new-workboard-initialization.md",
           "docs/team-onboarding.md",
+          "templates/board/AGENTS.md",
+          "templates/board/README.md",
+          "templates/board/workboard-brief.md",
           "templates/local-operator-setup.md",
           "templates/workboard-initialization-record.md"
         ],
         "tests": [
+          "tests/agent-setup.test.mjs",
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "2f1118e1447a2108eb1ca0d14e570fc06c86f3405cb28d39d3c917c9420c9cbe"
+      "evidence_sha256": "7f4deeffc547f384686d5ebc28c461e05eaace78b57de35540cefe0cdb10c400"
     },
     "upstream_synchronization": {
       "status": "supported",

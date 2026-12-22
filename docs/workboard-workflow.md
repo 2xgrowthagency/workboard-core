@@ -5,9 +5,10 @@
 Workboard Core defines the shared task-handling protocol across operator
 workboards. It sits in the middle of a three-layer architecture:
 
-1. **`2x-agent-os` (company governance):** owns shared skills, the repository
-   directory, company policies, profiles, model routing, and repository
-   bootstrap standards.
+1. **Company governance (optional):** an organization's own governance
+   repository owns shared skills, the repository directory, company policies,
+   profiles, model routing, and repository bootstrap standards. 2x Growth
+   Agency uses `2x-agent-os`; a board works without one.
 2. **`workboard-core` (this repository):** owns portable task handling—how
    work is briefed in GitHub issues, handed across roles, isolated by target
    and external-resource custody, verified at exact commit heads, and merged
@@ -212,7 +213,7 @@ its own private layer across explicit seams:
 | Project & host bindings | Private `projects.yaml` / local checkout paths / host setup (`templates/local-operator-setup.md`). | Target-lock validator (`scripts/check-workboard-target-lock.mjs`). |
 | Dispatch transport | Manual GitHub issues, T3 inbox thread, `fm-inbox`, hosted board, or local supervisor loop. | Transport-neutral brief and receipt handoff contract. |
 | Repo strategy & instructions | Private `AGENTS.md` and `STRATEGY.md`. | Core's own `AGENTS.md` and `STRATEGY.md` (not overwritten on adopters). |
-| Company skills & policies | Consumed from `2x-agent-os` (not copied into Core). | Referenced only; never duplicated in Core. |
+| Company skills & policies | Consumed from the organization's governance repository, if any, such as `2x-agent-os` (not copied into Core). | Referenced only; never duplicated in Core. |
 
 ## Repository layout
 

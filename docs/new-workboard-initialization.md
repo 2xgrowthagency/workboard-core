@@ -2,8 +2,10 @@
 
 **Who this is for:** people and agents setting up a new personal workboard who want a walkthrough for creating the board safely before any work is sent to it.
 
-Use this guide when creating a new private `<operator>-workboard` repository
-grounded in Workboard Core. It separates repository preparation from live
+To have an agent create a lightweight private board from its name alone, use
+[agent setup](agent-setup.md). Use this guide when creating a new private
+`<operator>-workboard` repository grounded in Workboard Core by hand, or when
+preparing supervised execution. It separates repository preparation from live
 dispatch activation so new boards stay safe and auditable.
 
 ## Recommended Repository Shape
@@ -19,6 +21,11 @@ capability manifest, or synchronization validator.
 
 Retain a read-only reference to the adopted Workboard Core commit or release so
 future upgrades stay auditable:
+
+Before pushing, confirm `<PRIVATE_OPERATOR_WORKBOARD_REPO_URL>` is an empty
+private repository you own. A full copy includes Core's
+`.github/workflows/tests.yml`, which uses a hosted runner label; replace or
+remove it unless your organization approves that runner.
 
 ```bash
 git clone https://github.com/2xgrowthagency/workboard-core.git <OPERATOR_WORKBOARD_DIR>
@@ -49,8 +56,9 @@ Before opening real work, record who fills each role in a private copy of
 - **Merger:** named merge authority per target repository (for example, repo
   mate, outer-loop merger under standing rules, or human operator).
 
-Keep real operator identities, credentials, local paths, and standing overrides
-in the private `<operator>-workboard` repo—never in public Workboard Core.
+Keep real operator identities, local paths, and standing overrides in the
+private `<operator>-workboard` repo—never in public Workboard Core. Keep
+credentials and tokens out of Git in both.
 
 ## Phase 1: Prepare the Private Repository
 
@@ -83,8 +91,9 @@ in the private `<operator>-workboard` repo—never in public Workboard Core.
   installed as a GitHub issue template in `.github/ISSUE_TEMPLATE/`).
 - Do not create a `/tasks/` file queue or mirror briefs into a second task
   tracker.
-- Consult `2x-agent-os` for company policies, shared skills, repository
-  directory entries, and model routing; keep those out of the operator board
+- If your organization keeps company policies, shared skills, repository
+  directory entries, and model routing in a governance repository (2x Growth
+  Agency uses `2x-agent-os`), consult it; keep those out of the operator board
   except for narrow local references.
 
 ## Phase 3: Required No-Write Smoke Brief

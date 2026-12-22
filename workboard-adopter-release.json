@@ -28,7 +28,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "368069c953ce6018d5aa76216ed3a1a34d4e94ffdf5e80e50daca09f874aa380",
+      "sha256": "6d988d78811f477b2b39e775b125e5da62579b75a304c3e5e1d2b0edfe3963eb",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -41,6 +41,12 @@
     {
       "path": "docs/adopter-readiness.md",
       "sha256": "4ad9e36715045926019656cd971cadb5e8bd2adb7cacb0a3c16b8c4551808a83",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/agent-setup.md",
+      "sha256": "939ec89d33627cda33958dc6bf5a8cb0ddf024da3b98192e5887a204adf55043",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -76,7 +82,7 @@
     },
     {
       "path": "docs/new-workboard-initialization.md",
-      "sha256": "aa6c615356830b684a27330fc73a789bb410b499fb682d38591b71c413c7187e",
+      "sha256": "bdee1f13a7fb9f04a4296ee8799c427e25355da9de0f4f1616f38b8421918233",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -184,13 +190,13 @@
     },
     {
       "path": "docs/team-onboarding.md",
-      "sha256": "2a016a9924fa571050aa94e46b9b46c81b6776abd935a9eb06e20e3542cdd17b",
+      "sha256": "6cab2ec3ba1a10891c566c599c59f9d2c8a9d71d73aabde79658674d7d0ac74e",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/team-setup-prompt.md",
-      "sha256": "a1f32bb578834210b1c703af9c1c233f3792e8075c2fefc3c765ac339d77610d",
+      "sha256": "eb3393ed9c721a8953522fe919a2cb1e406fe4cde9be086f90d1ebf61577f094",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -202,7 +208,7 @@
     },
     {
       "path": "docs/workboard-workflow.md",
-      "sha256": "5e0f725a5d47b60abfd50addbf65eaa80b792ee5f104228986309b8c4055b832",
+      "sha256": "50ab7b9308d3e56b20dd017c16951f6c669a8c632196a7323a34e19b45002b26",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -267,6 +273,24 @@
       "delivery": "patch"
     },
     {
+      "path": "templates/board/AGENTS.md",
+      "sha256": "10011a1c7642a6385dfde4f162beeddf1b560d17f841bd334045ba03436beb1f",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "templates/board/README.md",
+      "sha256": "80e69a9692d58844041b144c5f990be606ec974ccdaa6a9a869836c1c5be5ff5",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "templates/board/workboard-brief.md",
+      "sha256": "458a294f1e016a20fe56da9c0a2444dca839837c4d3814fa5f981cc4852ec1e6",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "templates/issue-brief.md",
       "sha256": "cb6f33083dbc442da892188e9aa4132d3173d364dc991795493e7ba7d564d3b5",
       "mode": "100644",
@@ -274,7 +298,7 @@
     },
     {
       "path": "templates/local-operator-setup.md",
-      "sha256": "3dcceecc8c34383516afba344a96af94c2e27325144d1f3cb5f1d93fbfe8ed63",
+      "sha256": "ef594d81a64276f2368e4cfc062b7fe70737959c4bbb671d0d50428df4e033cf",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -305,6 +329,12 @@
     {
       "path": "tests/adopter-readiness.test.mjs",
       "sha256": "c83fa57102a0bb9040c4cdd113986d8246dd6bc5155d6cfcc83f49f6ff0ce6f2",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "tests/agent-setup.test.mjs",
+      "sha256": "a639c34e89894fa9fbfeab38a0777c4585116375aa61e49d108e91593539cbce",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -382,7 +412,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "db240f3cf34a52c0f81ca869f207b6b027e1653fd371bef751b9e53cadcd3ff1",
+      "sha256": "0aa29c3a49346e81e516147f6401129a6242d828db18a7421c1420aca52b5cc5",
       "mode": "100644",
       "delivery": "patch"
     }
