@@ -6,11 +6,20 @@ The shared task-handling protocol for coordinating AI agents across repositories
 GitHub-issue briefs as the system of record, clear role boundaries, exact-head
 non-author QA receipts, and fail-closed custody rules.
 
+## Set up your own workboard
+
+Point your AI agent at this repository and say "I want to set this up". The
+agent asks what to name your workboard, creates it as a private GitHub
+repository under your own account or organization, and returns its link.
+Agents: follow [docs/agent-setup.md](docs/agent-setup.md). You need no clone,
+fork or copy of Core, only a GitHub sign-in allowed to create private
+repositories.
+
 ## How the three layers fit together
 
 | Layer | Repository | Owns |
 | --- | --- | --- |
-| Company governance | `2x-agent-os` | Shared skills catalog, repository directory, company policies, model routing, profiles, and bootstrap standards. |
+| Company governance (optional) | Your organization's governance repository; 2x Growth Agency uses `2x-agent-os` | Shared skills catalog, repository directory, company policies, model routing, profiles, and bootstrap standards. Boards work without one. |
 | Shared task protocol | `workboard-core` (this repo) | Portable task-handling contract: GitHub-issue brief format, six-role handoff boundaries, exact-head QA receipts, target and external-resource custody, fail-closed recovery, and CLI validators. |
 | Operator board | `<operator>-workboard` | One operator's live GitHub issues (briefs and receipts), private project and host bindings, standing authority rules, dispatch transport, and local review artifacts. |
 
@@ -24,7 +33,8 @@ machine paths. For direction and permitted future changes, see
 - **Smoke test:** Git, Node.js 22 (tested in CI), a shell, and GitHub access. No
   packages to install and no agent or account setup.
 - **Operator board:** A private GitHub repository for issue briefs, plus whatever
-  human review or local agent supervisor matches the operator's setup.
+  human review or local agent supervisor matches the operator's setup. An agent
+  can create one for you with [docs/agent-setup.md](docs/agent-setup.md).
 
 ## Quick start
 
@@ -71,7 +81,8 @@ with the [initialization guide](docs/new-workboard-initialization.md).
 - Hosting or running agents—Core is a protocol and CLI validator suite, not a
   service.
 - Holding company policies, shared skills, repo directories, or model routing
-  (those live in `2x-agent-os`).
+  (those live in an organization's own governance repository, such as
+  `2x-agent-os`).
 - Replacing access control, reviewer judgment, or an accountable human operator.
 
 ## Key docs
@@ -85,6 +96,8 @@ with the [initialization guide](docs/new-workboard-initialization.md).
 - [Exact-head review and QA gate](docs/github-codex-review-gate.md) — binding
   non-author QA (`scripts/check-qa-receipt.mjs`) and optional hosted PR reviews
   to the exact PR head SHA.
+- [Set up a private workboard](docs/agent-setup.md) — the name-first flow an
+  agent follows when someone says "I want to set this up".
 - [Initialize an operator workboard](docs/new-workboard-initialization.md) and
   [team onboarding](docs/team-onboarding.md) — setting up manual or supervised
   operator boards.

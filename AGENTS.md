@@ -8,6 +8,11 @@ repository directory, policies, and model routing; `workboard-core` owns
 portable task handling; each `<operator>-workboard` owns its live GitHub-issue
 briefs, private bindings, and runtime state.
 
+## Setting up a workboard
+
+If someone asks to set up or use Workboard, rather than change Core, follow
+[docs/agent-setup.md](docs/agent-setup.md) and do not edit this repository.
+
 ## Start here
 
 Read [README.md](README.md), [docs/workboard-workflow.md](docs/workboard-workflow.md),

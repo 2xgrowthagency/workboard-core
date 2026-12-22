@@ -1,6 +1,6 @@
 # Team Onboarding
 
-> Quick start for agents: point your agent at [docs/team-setup-prompt.md](team-setup-prompt.md) for a copy-paste team onboarding prompt.
+> Quick start: point your agent at this repository and say "I want to set this up". It asks for your workboard's name, creates your private board and returns its link by following [docs/agent-setup.md](agent-setup.md).
 
 **Who this is for:** new team members and their agents who want to get from zero to working on the live Workboard, step by step.
 
@@ -13,7 +13,7 @@ execution loop.
 
 | Lane | Who it fits | What you need |
 | --- | --- | --- |
-| **Manual issue board** | Non-engineering operators, project managers, or new adopters before dispatch is wired. | A private `<operator>-workboard` GitHub repo, GitHub access, and `templates/issue-brief.md` (no local Node.js, shell, or supervisor setup required). |
+| **Manual issue board** | Non-engineering operators, project managers, or new adopters before dispatch is wired. | A private `<operator>-workboard` GitHub repo created by [agent setup](agent-setup.md), GitHub access, and `templates/issue-brief.md` (no local Node.js, shell, or supervisor setup required). |
 | **Supervised board** | Operators delegating repo work to a local supervisor (firstmate) and builder/verifier workers. | Private `<operator>-workboard` repo, Git, Node.js 22, GitHub CLI auth, verified local checkouts, and an explicit initialization record. |
 
 Keep automated dispatch disabled during onboarding. Never copy another
@@ -24,7 +24,8 @@ operator's private bindings, paths, credentials, or standing approvals.
 Every participant should understand the three-layer split and six roles from
 [how Workboard works](workboard-workflow.md):
 
-1. **`2x-agent-os`** holds company policies, shared skills, the repository
+1. **An organization governance repository** (optional; 2x Growth Agency uses
+   `2x-agent-os`) holds company policies, shared skills, the repository
    directory, and model routing.
 2. **`workboard-core`** holds the shared task-handling contract and validators.
 3. **`<operator>-workboard`** holds your live GitHub-issue briefs, receipts,
@@ -47,7 +48,8 @@ Key rules to internalize:
 
 ### Track A: Manual Issue Board (No Local Runtime Needed)
 
-1. Open your assigned `<operator>-workboard` repository on GitHub.
+1. Open your `<operator>-workboard` repository on GitHub, or have your agent
+   create it with [agent setup](agent-setup.md).
 2. Create one harmless `scout` brief using
    [`templates/issue-brief.md`](../templates/issue-brief.md) with
    `Merger: NONE` and an absolute link to a real read-only target.
@@ -83,8 +85,8 @@ Key rules to internalize:
 
 An onboarded operator can:
 
-- explain what belongs in `2x-agent-os`, `workboard-core`, and
-  `<operator>-workboard`;
+- explain what belongs in an organization governance repository (if any),
+  `workboard-core`, and `<operator>-workboard`;
 - write a bounded GitHub-issue brief with explicit authority, limits, and
   merger;
 - identify held exceptions that require direct operator approval;

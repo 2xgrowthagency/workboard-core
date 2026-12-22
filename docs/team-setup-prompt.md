@@ -2,4 +2,20 @@
 
 This doc is for humans pointing an agent at it during team onboarding (agent-facing).
 
-Set up my personal workboard by creating or using my private `<name>-workboard` repo, following the manual GitHub-issue board setup in `docs/new-workboard-initialization.md`, and adding the `ready` label to that repo. Next, help me create the On webhook task in T3 so we get its relay URL and secret, and either ask for my explicit approval before registering that webhook on GitHub or give me the URL and secret to paste under Settings > Webhooks. Once the repo, `ready` label, and webhook are in place, stop—do not configure T3 beyond the webhook, and do not add any Second Mates.
+Say this to your agent, with this repository's link:
+
+> I want to set this up.
+
+Agent: follow [docs/agent-setup.md](agent-setup.md). Ask only what to name the
+workboard, create it as a private repository with Issues, the `ready` label,
+the Workboard brief issue template, `AGENTS.md` and the Core pin, read it back,
+and return its link. Install no CI, webhooks, relays or automatic dispatch.
+
+## Optional webhook relay
+
+Only when the operator asks for it after the board exists: help them create a
+webhook relay task in their relay tool (for example, T3) to get its relay URL
+and secret. Confirm the recipient and the events and data it receives, then
+either ask for explicit approval before registering the webhook on GitHub or
+give them the URL and secret to paste under Settings > Webhooks. Then stop: do
+not configure the relay tool further and do not add any Second Mates.

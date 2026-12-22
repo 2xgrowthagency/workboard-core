@@ -32,7 +32,8 @@ deletions, and external outreach):
 ## Verified Target Repositories
 
 Keep local paths and host bindings private to the operator's environment.
-Company-wide repository discovery belongs in `2x-agent-os/useful-repos/`.
+Company-wide repository discovery belongs in your organization's governance
+repository, if it has one (for example, `2x-agent-os/useful-repos/`).
 
 | Project ID | Canonical repository URL | Default / target branch | Merger | External-resource locks |
 | --- | --- | --- | --- | --- |
