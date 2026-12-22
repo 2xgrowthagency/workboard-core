@@ -6,6 +6,8 @@ The shared task-handling protocol for coordinating AI agents across repositories
 GitHub-issue briefs as the system of record, clear role boundaries, exact-head
 non-author QA receipts, and fail-closed custody rules.
 
+[Changelog](docs/CHANGELOG.md) — major improvements and what operators need to do.
+
 ## Set up your own workboard
 
 Point your AI agent at this repository and say "I want to set this up". The

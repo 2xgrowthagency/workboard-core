@@ -26,6 +26,9 @@ and update these surfaces in one change:
 - `docs/new-workboard-initialization.md`;
 - `templates/issue-brief.md`;
 - focused tests under `tests/`;
+- for significant changes, a plain-language [changelog entry](docs/CHANGELOG.md)
+  explaining what changed, why it matters, whether it is available yet, and
+  what operators need to do, if anything;
 - one compatibility and migration record under `docs/releases/`;
 - `workboard-capabilities.json`, with status/version/evidence reconciled and
   evidence digests explicitly refreshed after review; and
