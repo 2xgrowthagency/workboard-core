@@ -27,10 +27,13 @@ fork or customize Core to set up a board.
 - **Stop instead of guessing.** Each [stop](#stops) tells the operator what is
   wrong, what was and was not changed, and what they can do.
 
-Commands use the GitHub CLI (`gh`). An agent with another signed-in GitHub
-client may make the same REST and GraphQL calls. Below, `<OWNER>` is the
-verified board owner, `<NAME>` the board name, and `<CORE_COMMIT>` the pinned
-40-character Core commit.
+Commands use the GitHub CLI (`gh`) against github.com. If `GH_HOST` is set to
+another host, unset it for these commands. An agent with another signed-in
+GitHub client may make the same REST and GraphQL calls. Below, `<OWNER>` is the
+verified board owner, `<NAME>` the board name, `<REPO_ID>` the repository's
+numeric `id`, and `<CORE_COMMIT>` the pinned 40-character Core commit. Keep
+working files in a new empty folder (`work=$(mktemp -d)`) and never write
+anywhere else on the operator's computer.
 
 ## Step 1: Ask for the name
 
@@ -50,7 +53,7 @@ characters, so an invalid name must never reach it.
 1. Confirm the sign-in and its scopes:
 
    ```sh
-   gh auth status
+   gh auth status --hostname github.com
    gh api user --jq .login
    ```
 
@@ -78,17 +81,23 @@ characters, so an invalid name must never reach it.
 ## Step 3: Check the name
 
 ```sh
-gh api repos/<OWNER>/<NAME> --jq '[.full_name, .private, .description] | @tsv'
+gh api repos/<OWNER>/<NAME> \
+  --jq '[.id, .full_name, .private, .permissions.admin, .description] | @tsv'
 ```
 
 - **Not found (HTTP 404):** go to [Step 4](#step-4-create-the-private-repository).
-- **Found, private, owned by `<OWNER>`, and its description is exactly
-  `Private Workboard board set up from Workboard Core`:** this is an earlier,
-  possibly unfinished, setup of the same board. Skip Step 4 and resume at
+- **Found and all of these hold:** it is private, owned by `<OWNER>`, the
+  operator has admin permission, its description is exactly
+  `Private Workboard board set up from Workboard Core`, and its top level holds
+  nothing besides `README.md`, `AGENTS.md` and `.github` (check with
+  `gh api repos/<OWNER>/<NAME>/contents --jq '.[].name'`; an empty repository
+  answers HTTP 404, which also passes). This is an earlier, possibly
+  unfinished, setup of the same board: tell the operator you are resuming it,
+  record its `id` as `<REPO_ID>`, skip Step 4 and resume at
   [Step 5](#step-5-pin-core); every later step checks before it writes.
-- **Anything else** (a public repository, another description, another owner):
-  stop. The name is taken; ask the operator for a different name. Do not change
-  the existing repository.
+- **Anything else** (a public repository, another description, another owner,
+  other files): stop. The name is taken; ask the operator for a different
+  name. Do not change the existing repository.
 
 ## Step 4: Create the private repository
 
@@ -107,7 +116,8 @@ gh api -X POST user/repos \
 
 The description marks the repository as this setup's own, so a retry can
 resume it. Expect `private` to be `true` and the full name to be
-`<OWNER>/<NAME>`; otherwise stop.
+`<OWNER>/<NAME>`; otherwise stop. Record the response's `id` as `<REPO_ID>`
+(add `.id` to the `--jq` list).
 
 - **HTTP 422 (name already exists):** stop. The name may belong to a repository
   the operator cannot see.
@@ -137,6 +147,15 @@ gh api repos/2xgrowthagency/workboard-core/commits/main --jq .sha
 
 ## Step 6: Add the board files
 
+Before writing, re-read the repository and continue only if it is unchanged:
+
+```sh
+gh api repos/<OWNER>/<NAME> --jq '[.id, .private, .owner.login] | @tsv'
+```
+
+It must show `<REPO_ID>`, `true` and `<OWNER>`. If anything differs, stop:
+never repair visibility or ownership.
+
 Write these files in this order, so the pin lands first:
 
 | Board path | Core source at `<CORE_COMMIT>` |
@@ -152,19 +171,22 @@ For each file:
    ```sh
    gh api -H 'Accept: application/vnd.github.raw' \
      'repos/2xgrowthagency/workboard-core/contents/<SOURCE>?ref=<CORE_COMMIT>' \
-     > source.md
+     > "$work/source.md"
    ```
 
+   If the command fails, stop; never render from a partial or old file.
+
 2. Replace every `{{BOARD_NAME}}` with `<NAME>`, `{{BOARD_OWNER}}` with
-   `<OWNER>` and `{{CORE_COMMIT}}` with `<CORE_COMMIT>`. Change nothing else,
-   including whitespace and the final newline. If any `{{` remains, stop.
+   `<OWNER>` and `{{CORE_COMMIT}}` with `<CORE_COMMIT>`, saving the result as
+   `"$work/rendered.md"`. Change nothing else, including whitespace and the
+   final newline. If any `{{` remains, stop.
 3. Read the board path with the raw command from Step 5.
    - **Not found:** create it:
 
      ```sh
      gh api -X PUT repos/<OWNER>/<NAME>/contents/<BOARD_PATH> \
        -f message='Set up workboard: add <BOARD_PATH>' \
-       -f content="$(base64 < rendered.md | tr -d '\n')" \
+       -f content="$(base64 < "$work/rendered.md" | tr -d '\n')" \
        --jq .content.path
      ```
 
@@ -177,11 +199,12 @@ and equal means it landed; absent means stop and report what is missing.
 ## Step 7: Issues and the `ready` label
 
 ```sh
-gh api repos/<OWNER>/<NAME> --jq .has_issues
+gh api repos/<OWNER>/<NAME> --jq '[.id, .private, .owner.login, .has_issues] | @tsv'
 gh api repos/<OWNER>/<NAME>/labels/ready --jq .name
 ```
 
-If `has_issues` is `false`, turn it on with
+If the id, privacy or owner differ from Step 6, stop. If `has_issues` is
+`false`, turn it on with
 `gh api -X PATCH repos/<OWNER>/<NAME> -F has_issues=true`. If the label is not
 found, create it; keep an existing `ready` label as it is:
 

@@ -46,7 +46,7 @@
     },
     {
       "path": "docs/agent-setup.md",
-      "sha256": "76f3c3e64497bd78288e94034e93688d100b0622bd6f55f134a45c124905a554",
+      "sha256": "8eec5b3e8792a3a031352900203e20e5566fa2e8d33b12277562510d5fc1c814",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -412,7 +412,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "8935648d3c27c64fe7ce727394238601676004ac1d9ce8b0863dc6e38d322045",
+      "sha256": "552c9265542a4106f0841e5609c79f1119c551001d414b6573c8d4fb287e8ce2",
       "mode": "100644",
       "delivery": "patch"
     }
