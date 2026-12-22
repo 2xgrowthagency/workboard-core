@@ -82,22 +82,32 @@ characters, so an invalid name must never reach it.
 
 ```sh
 gh api repos/<OWNER>/<NAME> \
-  --jq '[.id, .full_name, .private, .permissions.admin, .description] | @tsv'
+  --jq '[.id, .full_name, .private, .fork, .permissions.admin, .description] | @tsv'
 ```
 
 - **Not found (HTTP 404):** go to [Step 4](#step-4-create-the-private-repository).
-- **Found and all of these hold:** it is private, owned by `<OWNER>`, the
-  operator has admin permission, its description is exactly
-  `Private Workboard board set up from Workboard Core`, and its top level holds
-  nothing besides `README.md`, `AGENTS.md` and `.github` (check with
-  `gh api repos/<OWNER>/<NAME>/contents --jq '.[].name'`; an empty repository
-  answers HTTP 404, which also passes). This is an earlier, possibly
-  unfinished, setup of the same board: tell the operator you are resuming it,
-  record its `id` as `<REPO_ID>`, skip Step 4 and resume at
-  [Step 5](#step-5-pin-core); every later step checks before it writes.
-- **Anything else** (a public repository, another description, another owner,
-  other files): stop. The name is taken; ask the operator for a different
-  name. Do not change the existing repository.
+- **Found and all of these hold:** it is private, owned by `<OWNER>`, not a
+  fork, the operator has admin permission, its description is exactly
+  `Private Workboard board set up from Workboard Core`, and it holds no file
+  outside the three board files from Step 6. Check the file shape with these
+  listings; an empty repository answers HTTP 404 to the first, which passes:
+
+  ```sh
+  gh api repos/<OWNER>/<NAME>/contents --jq '.[].name'
+  gh api repos/<OWNER>/<NAME>/contents/.github --jq '.[].name'
+  gh api repos/<OWNER>/<NAME>/contents/.github/ISSUE_TEMPLATE --jq '.[].name'
+  ```
+
+  The top level may hold only `README.md`, `AGENTS.md` and `.github`;
+  `.github` only `ISSUE_TEMPLATE`; and that folder only `workboard-brief.md`.
+  This is an earlier setup of the same board: record its `id` as
+  `<REPO_ID>`, skip Step 4 and resume at [Step 5](#step-5-pin-core). If Steps
+  6 and 7 find anything missing, first tell the operator which repository you
+  found and what is missing, and ask whether to finish it; write nothing until
+  they agree. A complete board needs no question.
+- **Anything else** (a public repository, a fork, another description, another
+  owner, other files): stop. The name is taken; ask the operator for a
+  different name. Do not change the existing repository.
 
 ## Step 4: Create the private repository
 
@@ -147,7 +157,8 @@ gh api repos/2xgrowthagency/workboard-core/commits/main --jq .sha
 
 ## Step 6: Add the board files
 
-Before writing, re-read the repository and continue only if it is unchanged:
+Immediately before each write in Steps 6 and 7, re-read the repository and
+continue only if it is unchanged:
 
 ```sh
 gh api repos/<OWNER>/<NAME> --jq '[.id, .private, .owner.login] | @tsv'
@@ -203,7 +214,8 @@ gh api repos/<OWNER>/<NAME> --jq '[.id, .private, .owner.login, .has_issues] | @
 gh api repos/<OWNER>/<NAME>/labels/ready --jq .name
 ```
 
-If the id, privacy or owner differ from Step 6, stop. If `has_issues` is
+If the id, privacy or owner differ from `<REPO_ID>`, `true` and `<OWNER>`,
+stop. If `has_issues` is
 `false`, turn it on with
 `gh api -X PATCH repos/<OWNER>/<NAME> -F has_issues=true`. If the label is not
 found, create it; keep an existing `ready` label as it is:
@@ -218,8 +230,9 @@ gh api -X POST repos/<OWNER>/<NAME>/labels \
 
 Report success only when every check passes:
 
-1. `gh api repos/<OWNER>/<NAME> --jq '[.full_name, .private, .has_issues, .description, .html_url] | @tsv'`
-   shows `<OWNER>/<NAME>`, `true`, `true` and the setup description.
+1. `gh api repos/<OWNER>/<NAME> --jq '[.id, .full_name, .private, .has_issues, .description, .html_url] | @tsv'`
+   shows `<REPO_ID>`, `<OWNER>/<NAME>`, `true`, `true` and the setup
+   description.
 2. `gh api repos/<OWNER>/<NAME>/labels/ready --jq .name` prints `ready`.
 3. Each of the three board files reads back byte-for-byte equal to its rendered
    file.

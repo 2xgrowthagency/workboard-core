@@ -126,7 +126,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "32dc6d0d1ba6bbf20e545775abe0d678ffc0294f933f0e30526c2064092bffbf"
+      "evidence_sha256": "7f4deeffc547f384686d5ebc28c461e05eaace78b57de35540cefe0cdb10c400"
     },
     "upstream_synchronization": {
       "status": "supported",
