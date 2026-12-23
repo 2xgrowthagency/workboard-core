@@ -123,10 +123,11 @@
         ],
         "tests": [
           "tests/agent-setup.test.mjs",
-          "tests/new-workboard-initialization.test.mjs"
+          "tests/new-workboard-initialization.test.mjs",
+          "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "7f4deeffc547f384686d5ebc28c461e05eaace78b57de35540cefe0cdb10c400"
+      "evidence_sha256": "e26dd1c8d6500799f7e87140bd6136c6b1fe06b11b010fbd0eb70ca10b688f45"
     },
     "upstream_synchronization": {
       "status": "supported",

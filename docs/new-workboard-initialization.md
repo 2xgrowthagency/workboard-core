@@ -69,6 +69,8 @@ credentials and tokens out of Git in both.
 3. Fill out a private copy of
    [`templates/local-operator-setup.md`](../templates/local-operator-setup.md)
    with verified target repositories, standing holds, and dispatch transport.
+   After setup, you can use **Tools and Subscriptions** and **Left Out on Purpose**
+   to distinguish available tools from intentional gaps.
 4. Keep recurring dispatch or automated polling **disabled** until the no-write
    smoke brief passes.
 5. If your operator board copies Core validators and manifests, validate the
