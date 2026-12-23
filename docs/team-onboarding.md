@@ -71,6 +71,8 @@ Key rules to internalize:
 2. Record your operator roles, standing holds, and verified target repositories
    in a private copy of
    [`templates/local-operator-setup.md`](../templates/local-operator-setup.md).
+   After setup, the optional **Tools and Subscriptions** and **Left Out on Purpose**
+   sections tell agents which tools you use and what to leave disconnected.
 3. Run the no-write smoke brief from
    [initialize an operator workboard](new-workboard-initialization.md#phase-3-required-no-write-smoke-brief)
    and verify `SMOKE_TEST_OK` is posted without duplicate dispatch.

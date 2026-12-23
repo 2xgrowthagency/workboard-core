@@ -10,6 +10,13 @@ explain compatibility and migration. Through December 22, 2026, the repository
 had no [GitHub releases](https://github.com/2xgrowthagency/workboard-core/releases)
 or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard-core/blob/5608699476c06cb7392a03042d5af8fe19434ae5/channels/stable-v2.json) listed no updates.
 
+## Unreleased
+
+- **Distinguish available tools from deliberate exclusions.** The
+  [private setup form](../templates/local-operator-setup.md) adds two optional
+  sections so agents can see what you use and what not to reconnect. Copy them
+  into your private board if useful. Board creation still asks only for a name.
+
 ## December 2026 — GitHub issue boards
 
 - **December 22 · Set up a private board by name.** An agent can now follow the

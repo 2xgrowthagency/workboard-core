@@ -38,3 +38,19 @@ repository, if it has one (for example, `2x-agent-os/useful-repos/`).
 | Project ID | Canonical repository URL | Default / target branch | Merger | External-resource locks |
 | --- | --- | --- | --- | --- |
 | `<project-id>` | `https://github.com/<org>/<repo>` | `<branch>` | `<merger>` | `<none or named external surface>` |
+
+## Tools and Subscriptions
+
+Board setup requires neither this section nor **Left Out on Purpose**.
+Fill them in later if useful, or delete any unused table.
+Leave out account names, emails, prices, usage and keys.
+
+| Service or tool | Purpose | Signed in on (private inventory labels only) | Last checked |
+| --- | --- | --- | --- |
+| `<SERVICE_OR_TOOL>` | `<PURPOSE>` | `<COMPUTER_LABELS>` | `<DATE>` |
+
+## Left Out on Purpose
+
+| Missing or disconnected | Why | What an agent must not do |
+| --- | --- | --- |
+| `<ITEM>` | `<REASON>` | `<PROHIBITED_ACTION>` |
