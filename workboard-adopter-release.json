@@ -304,7 +304,7 @@
     },
     {
       "path": "templates/local-operator-setup.md",
-      "sha256": "3538a09167acb169d403bfbb5a277f74905fa59814833bd242bb5b9e7753d206",
+      "sha256": "ad900864b898661f853feb5688c5e342dfcd980751e44c7b78d83fcabc24d74b",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -424,7 +424,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "f8bf100a160db8991105b0870c49108eabca72697585206e427ffa9c5d17703e",
+      "sha256": "5b61b53aa607aa35c05eea24ccb7015516e6707463f3f81660704b71d6ee5303",
       "mode": "100644",
       "delivery": "patch"
     }
