@@ -1,0 +1,13 @@
+diff --git a/docs/agent-setup.md b/docs/agent-setup.md
+index ffa1fba..bd5a5f3 100644
+--- a/docs/agent-setup.md
++++ b/docs/agent-setup.md
+@@ -188,7 +188,7 @@ For each file:
+    If the command fails, stop; never render from a partial or old file.
+ 
+ 2. Replace every `{{BOARD_NAME}}` with `<NAME>`, `{{BOARD_OWNER}}` with
+-   `<OWNER>`, `{{BOARD_SLUG}}` with `<NAME>` and `{{CORE_COMMIT}}` with `<CORE_COMMIT>`, saving the result as
++   `<OWNER>` and `{{CORE_COMMIT}}` with `<CORE_COMMIT>`, saving the result as
+    `"$work/rendered.md"`. Change nothing else, including whitespace and the
+    final newline. If any `{{` remains, stop.
+ 3. Read the board path with the raw command from Step 5.

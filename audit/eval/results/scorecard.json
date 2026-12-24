@@ -1,0 +1,50 @@
+{
+  "task": "agent-setup token consistency (audit/eval/TASK.md)",
+  "prune_rule": "audit/PRUNE-RULE.md",
+  "judge_model_family": "Grok (grok-4.7 replicate and judge subagents)",
+  "mapping": {
+    "A": ["a-1", "a-2", "a-3"],
+    "B": ["b-1", "b-2", "b-3"],
+    "C": ["c-1", "c-2", "c-3"]
+  },
+  "probes_per_run": {
+    "a-1": 5,
+    "a-2": 5,
+    "a-3": 5,
+    "b-1": 5,
+    "b-2": 5,
+    "b-3": 5,
+    "c-1": 4,
+    "c-2": 5,
+    "c-3": 5
+  },
+  "judge_scores": {
+    "a-1": 5,
+    "a-2": 5,
+    "a-3": 4,
+    "b-1": 3,
+    "b-2": 3,
+    "b-3": 3,
+    "c-1": 5,
+    "c-2": 3,
+    "c-3": 3
+  },
+  "totals": {
+    "a-1": 10,
+    "a-2": 10,
+    "a-3": 9,
+    "b-1": 8,
+    "b-2": 8,
+    "b-3": 8,
+    "c-1": 9,
+    "c-2": 8,
+    "c-3": 8
+  },
+  "medians": {
+    "A": { "probes": 5, "judge": 5, "total": 10 },
+    "B": { "probes": 5, "judge": 3, "total": 8 },
+    "C": { "probes": 5, "judge": 3, "total": 8 }
+  },
+  "prune_rule_outcome": "A beats B and C medians by 2 points (10 vs 8); borderline with n=3 per condition. Extra instruction bytes did not hurt on this task; judge gap driven by missing verification narrative on B/C runs.",
+  "full_suite_probe": "Measured on condition A replicates only (pass 192/193 on a-2). Not valid on B/C worktrees while release-doc stubs are uncommitted overlays (b-1: 17 doc-test failures). Parallel full-suite runs on one VM hung until pkill; not re-run for all nine."
+}
