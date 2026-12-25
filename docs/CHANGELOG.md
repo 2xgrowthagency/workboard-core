@@ -12,6 +12,11 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Keep a repeated option from hiding a lock.** The target checker now stops
+  on duplicate options or missing values instead of letting a busy target look
+  available. Pass each option once with its own value. The capability and
+  release checks also reject lists where a single text value is required.
+  Valid commands and manifests need no changes.
 - **Run the Git check on any computer name.** A name with a space, apostrophe
   or accent made the Git check stop on its own lock and leave the lock behind.
   The lock now records a plain version of the name. If an earlier run left one
