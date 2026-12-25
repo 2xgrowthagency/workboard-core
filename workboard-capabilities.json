@@ -127,7 +127,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "cce2dc934e14ab905b3748d1092ad453d5a0f0c48d16e16fa59d9c03f2593178"
+      "evidence_sha256": "d5ee113a4c496e48e16e8198549f71c6273156fa04a27e799172dd5eeb2d6f1d"
     },
     "upstream_synchronization": {
       "status": "supported",

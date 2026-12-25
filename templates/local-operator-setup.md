@@ -44,6 +44,7 @@ repository, if it has one (for example, `2x-agent-os/useful-repos/`).
 Board setup requires neither this section nor **Left Out on Purpose**.
 Fill them in later if useful, or delete any unused table.
 Leave out account names, emails, prices, usage and keys.
+Use the optional [fleet inventory template](fleet-inventory.md) for computer labels.
 
 | Service or tool | Purpose | Signed in on (private inventory labels only) | Last checked |
 | --- | --- | --- | --- |
