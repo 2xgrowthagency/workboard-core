@@ -12,6 +12,10 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Load each release with fewer Git commands.** Update checks and proposals
+  now read all of a release’s files at once instead of starting Git for each
+  file. They finish sooner and use less computing power. The same hash, file
+  mode and missing-file checks still apply. Boards need no changes.
 - **Distinguish available tools from deliberate exclusions.** The
   [private setup form](../templates/local-operator-setup.md) adds two optional
   sections so agents can see what you use and what not to reconnect. Copy them

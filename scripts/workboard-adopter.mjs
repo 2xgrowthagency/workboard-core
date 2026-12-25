@@ -33,8 +33,8 @@ function managedPath(path) {
     && path.split('/').every(part => part && part !== '.' && part !== '..')
     && /\.(mjs|json|md|yaml)$/.test(path));
 }
-function git(repo, args) {
-  const result = spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+function git(repo, args, { input, encoding = 'utf8' } = {}) {
+  const result = spawnSync('git', ['-C', repo, ...args], { input, encoding, maxBuffer: 32 * 1024 * 1024,
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0' } });
   requireThat(result.status === 0, 'git input could not be verified');
   return result.stdout;
@@ -96,6 +96,24 @@ export function generateManifest(repo) {
     protocol_version: capability.protocol_version, source_reference: capability.starter_sync.source_reference,
     compatibility: capability.compatibility.classification, migrations: [capability.starter_sync.adoption_record], adopter_owned: OWNED, files });
 }
+function readBlobs(core, oids) {
+  const wanted = [...new Set(oids)];
+  const output = git(core, ['cat-file', '--batch'], { input: wanted.map(oid => `${oid}\n`).join(''), encoding: null });
+  const blobs = new Map();
+  let offset = 0;
+  for (const oid of wanted) {
+    const headerEnd = output.indexOf(10, offset);
+    const header = headerEnd < 0 ? [] : output.toString('latin1', offset, headerEnd).split(' ');
+    const start = headerEnd + 1;
+    const end = start + Number(header[2]);
+    requireThat(header.length === 3 && header[0] === oid && header[1] === 'blob' && output[end] === 10, 'git input could not be verified');
+    // Patches are built as text, so bytes that are not valid UTF-8 must change here and fail their hash check.
+    blobs.set(oid, Buffer.from(output.toString('utf8', start, end)));
+    offset = end + 1;
+  }
+  requireThat(offset === output.length, 'git input could not be verified');
+  return blobs;
+}
 export function loadRelease(core, ref, { baseline = false } = {}) {
   core = root(core);
   requireThat(SHA.test(ref), 'core-ref must be an immutable lowercase 40-character commit');
@@ -104,10 +122,12 @@ export function loadRelease(core, ref, { baseline = false } = {}) {
     const [meta, path] = line.split('\t');
     return [path, meta.split(' ')];
   }));
+  const regularFile = meta => meta && ['100644', '100755'].includes(meta[0]) && meta[1] === 'blob';
+  const blobs = readBlobs(core, [...entries].filter(([path, meta]) => (path === MANIFEST || managedPath(path)) && regularFile(meta)).map(([, meta]) => meta[2]));
   function blob(path) {
     const meta = entries.get(path);
-    requireThat(meta && ['100644', '100755'].includes(meta[0]) && meta[1] === 'blob', `missing or unsafe release surface: ${path}`);
-    return Buffer.from(git(core, ['show', `${ref}:${path}`]));
+    requireThat(regularFile(meta), `missing or unsafe release surface: ${path}`);
+    return blobs.get(meta[2]);
   }
   const modes = new Map([...entries].map(([path, meta]) => [path, meta[0]]));
   // Pinned historical trees supply baseline bytes even before release manifests.
