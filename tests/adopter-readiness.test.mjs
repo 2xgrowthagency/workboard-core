@@ -162,6 +162,54 @@ test('pinned release rejects drift, omitted files and duplicate keys', t => {
     f.ref = commit(f.core); assert.equal(run(f, 'check').status, 2);
   }
 });
+// Intent: a release loads through one batched read, so its cost does not grow with its file count.
+test('loading a release starts the same number of git processes however many files it has', t => {
+  const f = setup(t);
+  const gitProcesses = ref => {
+    const trace = join(f.home, `trace-${ref}`);
+    const previous = process.env.GIT_TRACE2_EVENT;
+    process.env.GIT_TRACE2_EVENT = trace;
+    try { loadRelease(f.core, ref); } finally {
+      if (previous === undefined) delete process.env.GIT_TRACE2_EVENT; else process.env.GIT_TRACE2_EVENT = previous;
+    }
+    return readFileSync(trace, 'utf8').trim().split('\n').filter(line => JSON.parse(line).event === 'start').length;
+  };
+  const small = gitProcesses(f.ref);
+  assert.ok(small > 0);
+  for (let i = 0; i < 10; i++) put(f.core, `docs/added-${i}.md`, `added guide ${i}\n`);
+  put(f.core, MANIFEST, JSON.stringify(generateManifest(f.core), null, 2) + '\n');
+  assert.equal(gitProcesses(commit(f.core)), small);
+});
+// Intent: the batched read returns each file's exact bytes and keeps the hash and mode checks.
+test('a loaded release keeps exact file contents and refuses a changed mode, a changed hash or non-text bytes', t => {
+  const f = setup(t);
+  const contents = {
+    'docs/empty.md': '',
+    'docs/multibyte.md': 'Board’s café — 日本語\n',
+    'docs/no-final-newline.md': 'last line',
+    'docs/looks-like-a-batch-header.md': `\n${'a'.repeat(40)} blob 5\nhello\n`,
+    'docs/same-content-1.md': 'shared\n',
+    'docs/same-content-2.md': 'shared\n',
+  };
+  for (const [path, text] of Object.entries(contents)) put(f.core, path, text);
+  put(f.core, MANIFEST, JSON.stringify(generateManifest(f.core), null, 2) + '\n');
+  const release = loadRelease(f.core, commit(f.core));
+  for (const [path, text] of Object.entries(contents)) assert.equal(release.files.get(path).toString('hex'), Buffer.from(text).toString('hex'), path);
+
+  chmodSync(join(f.core, 'docs/empty.md'), 0o755);
+  const changedMode = commit(f.core);
+  assert.throws(() => loadRelease(f.core, changedMode), /release mode mismatch: docs\/empty\.md/);
+  chmodSync(join(f.core, 'docs/empty.md'), 0o644);
+
+  put(f.core, 'docs/multibyte.md', 'changed\n');
+  const changedHash = commit(f.core);
+  assert.throws(() => loadRelease(f.core, changedHash), /release hash mismatch: docs\/multibyte\.md/);
+
+  put(f.core, 'docs/multibyte.md', Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x0a]));
+  put(f.core, MANIFEST, JSON.stringify(generateManifest(f.core), null, 2) + '\n');
+  const latin1 = commit(f.core);
+  assert.throws(() => loadRelease(f.core, latin1), /release hash mismatch: docs\/multibyte\.md/);
+});
 test('CLI rejects mutable refs, stale readiness, unknown fields/options and duplicates', t => {
   const f = setup(t);
   for (const extra of [['--typo', 'yes'], ['--repo', f.adopter], ['--readiness', ready(f, { core_commit: '0'.repeat(40) })], ['--readiness', ready(f, { private_identity: 'forbidden' })]]) assert.equal(run(f, 'check', extra).status, 2);
