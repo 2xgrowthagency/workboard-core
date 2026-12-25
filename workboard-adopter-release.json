@@ -28,7 +28,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "03b80c19378cb6e318673b428a9e539dcf756a8133e56fc08196622189f6b683",
+      "sha256": "f7519c73890375aa4d413b86dbf368324653b83799ca1d2f42de7eb2d16d4641",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -196,7 +196,7 @@
     },
     {
       "path": "docs/team-onboarding.md",
-      "sha256": "3358e37f68a5ed886b004b5199b6571135a4401fae439c5506f57373bf3ed58b",
+      "sha256": "cd5b85d51ee2c40f23733c83f7d92f2e2221e0ce55166d20886c833315ec0692",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -424,7 +424,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "9e95882c5d5f083595d3876f670438c48784b6ad34fefd6284e71a3278a3791e",
+      "sha256": "27f6712ddee6e0a4b80d495be2909a9fa1d11219ad0ff98197265df1710f1bcc",
       "mode": "100644",
       "delivery": "patch"
     }

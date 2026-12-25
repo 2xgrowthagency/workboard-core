@@ -37,8 +37,8 @@ machine paths. For direction and permitted future changes, see
 - **Smoke test:** Git, Node.js 22 (tested in CI), a shell, and GitHub access. No
   packages to install and no agent or account setup.
 - **Operator board:** A private GitHub repository for issue briefs, plus whatever
-  human review or local agent supervisor matches the operator's setup. An agent
-  can create one for you with [docs/agent-setup.md](docs/agent-setup.md).
+  human review or local agent supervisor matches the operator's setup. For a
+  manual board only, an agent can use [quick setup](docs/agent-setup.md).
 
 ## Quick start
 
