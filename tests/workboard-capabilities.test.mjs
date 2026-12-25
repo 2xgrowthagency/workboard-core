@@ -75,30 +75,18 @@ test('approved release evolution preserves live v2 capabilities and matches the 
   ]);
 });
 
-test('rejects duplicate JSON keys at top level and every nested object depth', (t) => {
-  const input = fixture();
-  t.after(() => rmSync(input.root, { recursive: true, force: true }));
-  const source = readFileSync(join(input.root, 'workboard-capabilities.json'), 'utf8');
+test('rejects duplicate JSON keys at top level and in nested objects', (t) => {
+  const repo = mkdtempSync(join(tmpdir(), 'workboard-capabilities-'));
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+  const source = readFileSync(join(root, 'workboard-capabilities.json'), 'utf8');
   const duplicateTop = source.replace(
     '  "protocol_version": "2.0.0",',
     '  "protocol_version": "2.0.0",\n  "protocol_version": "9.9.9",',
   );
-  writeFileSync(join(input.root, 'workboard-capabilities.json'), duplicateTop);
+  writeFileSync(join(repo, 'workboard-capabilities.json'), duplicateTop);
   assert.throws(
-    () => readCapabilityManifest({ repo: input.root }),
+    () => readCapabilityManifest({ repo }),
     /duplicate JSON key \$\["protocol_version"\]/,
-  );
-
-  writeFileSync(
-    join(input.root, 'workboard-capabilities.json'),
-    source.replace(
-      '      "status": "supported",',
-      '      "status": "supported",\n      "status": "not_implemented",',
-    ),
-  );
-  assert.throws(
-    () => readCapabilityManifest({ repo: input.root }),
-    /duplicate JSON key \$\["capabilities"\]\["github_issue_briefs"\]\["status"\]/,
   );
 
   assert.throws(

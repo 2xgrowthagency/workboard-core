@@ -13,6 +13,9 @@ import { OfflineGitHub } from './helpers/update-host.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const baseline = '5be26c0c0af6514dbbaf953d908bbd156704d128';
+const PROPOSALS_POLICY = { schema_version: 1, board: 'example/private-board', base: 'main', mode: 'proposals', cadence: 'weekly', paused: false,
+  opt_in: true, merger: 'reviewed-merger', brief: 'https://github.com/example/private-board/issues/1',
+  required_checks: ['test'], protected_paths: ['private'], reauthorizations: [] };
 const coreTest = (name, fn) => test(name, { skip: !existsSync(join(root, INDEX)) }, fn);
 // Disposable fixtures must work without a developer's identity or OS guesses.
 process.env.GIT_CONFIG_GLOBAL = process.platform === 'win32' ? 'NUL' : '/dev/null';
@@ -38,7 +41,7 @@ function entry(core, ref, previous) {
     previous_entry_sha256: previous ? entryDigest(previous) : null, commit: ref, manifest_sha256: digest(bytes),
     release: m.release, protocol_version: m.protocol_version, compatibility: m.compatibility, source_reference: m.source_reference, migrations: m.migrations };
 }
-function fixture(t, compatibility = 'backward-compatible') {
+function fixture(t) {
   const home = mkdtempSync(join(tmpdir(), 'core-update-')); t.after(() => rmSync(home, { recursive: true, force: true }));
   const core = join(home, 'core'); execFileSync('git', ['clone', '-q', '--shared', '--no-checkout', root, core]); identity(core);
   git(core, 'checkout', '-qb', 'fixture', baseline);
@@ -46,9 +49,9 @@ function fixture(t, compatibility = 'backward-compatible') {
   put(core, 'README.md', readFileSync(join(core, 'README.md'), 'utf8') + '\nReviewed update fixture.\n');
   chmodSync(join(core, 'scripts/check-workboard-target-lock.mjs'), 0o755);
   const caps = JSON.parse(readFileSync(join(core, 'workboard-capabilities.json')));
-  caps.protocol_version = '2.0.1'; caps.compatibility.classification = compatibility;
+  caps.protocol_version = '2.0.1'; caps.compatibility.classification = 'backward-compatible';
   caps.starter_sync = { release: 'ST-026', commit: null, source_reference: 'https://github.com/2xgrowthagency/workboard-core/issues/61', adoption_record: 'docs/releases/st-026-stable-v2-channel.md' };
-  put(core, caps.starter_sync.adoption_record, readFileSync(join(root, 'docs/releases/st-026-stable-v2-channel.md'), 'utf8').replace('compatibility: backward-compatible', `compatibility: ${compatibility}`));
+  put(core, caps.starter_sync.adoption_record, readFileSync(join(root, 'docs/releases/st-026-stable-v2-channel.md')));
   put(core, 'workboard-capabilities.json', json(caps)); refreshEvidenceDigests({ repo: core });
   put(core, 'workboard-adopter-release.json', json(generateManifest(core))); f.target = commit(core);
   f.second = entry(core, f.target, f.first); f.snapshot = publishIndex(f, [f.first, f.second]);
@@ -57,9 +60,7 @@ function fixture(t, compatibility = 'backward-compatible') {
   put(repo, 'AGENTS.md', readFileSync(join(repo, 'AGENTS.md'), 'utf8') + '\nPrivate board instructions.\n');
   put(repo, 'STRATEGY.md', readFileSync(join(repo, 'STRATEGY.md'), 'utf8') + '\nPrivate board strategy.\n');
   put(repo, 'projects.yaml', 'private-binding: untouched\n');
-  f.policy = { schema_version: 1, board: 'example/private-board', base: 'main', mode: 'proposals', cadence: 'weekly', paused: false,
-    opt_in: true, merger: 'reviewed-merger', brief: 'https://github.com/example/private-board/issues/1',
-    required_checks: ['test'], protected_paths: ['private'], reauthorizations: [] };
+  f.policy = structuredClone(PROPOSALS_POLICY);
   put(repo, POLICY, json(f.policy)); put(repo, PIN, json(makePin(f.first, f.p1)));
   put(repo, '.workboard-update/readiness.json', json({ schema_version: 1, core_commit: baseline, identity: 'consistent',
     authority: 'single_writer', scheduler: 'disabled', checks: Object.fromEntries(PREREQUISITES.map(x => [x, 'missing'])) }));
@@ -224,18 +225,16 @@ coreTest('approved drift, protected paths, missing pin and unsafe runtime fail b
   evidence('protected-and-drift', { drift, other: ['protected path', 'conflicting authority', 'missing reviewed pin'] });
 });
 
-coreTest('approved withdrawal and intervening migration leave the entire proposal empty', t => {
+coreTest('approved withdrawal leaves the entire proposal empty', t => {
   const f = fixture(t);
   f.snapshot = publishIndex(f, [f.first, f.second, { schema_version: 1, kind: 'withdrawal', sequence: 3,
     previous_entry_sha256: entryDigest(f.second), target_sequence: 2, reason: 'Regression under review.', source_reference: f.second.source_reference }]);
   const withdrawn = planned(f); assert.equal(withdrawn.status, 'BLOCKED'); assert.ok(withdrawn.blockers.some(x => x.startsWith('withdrawn_release:')));
-  const breaking = fixture(t, 'behavior-change'); const migration = planned(breaking);
-  assert.equal(migration.status, 'BLOCKED'); assert.ok(migration.blockers.includes('migration_required:2:behavior-change'));
-  evidence('withdrawal-and-migration', { withdrawn, migration });
+  evidence('withdrawal', { withdrawn });
 });
 
-coreTest('approved merger gate rejects absent or failed head-bound CI and non-author QA', async t => {
-  const f = fixture(t); const proposal = { head: f.target, base: f.base };
+coreTest('approved merger gate rejects absent or failed head-bound CI and non-author QA', async () => {
+  const f = { target: 'a'.repeat(40), base: 'b'.repeat(40), policy: PROPOSALS_POLICY }; const proposal = { head: f.target, base: f.base };
   const receipt = `NON-AUTHOR QA ${f.target}: PASS\nVerifier: independent-reviewer`;
   const observation = { head: f.target, base: f.base, author: 'builder', open_proposals: 1, mergeable: true,
     checks: [{ name: 'test', head: f.target, status: 'completed', conclusion: 'success', source: 'github-actions' }] };

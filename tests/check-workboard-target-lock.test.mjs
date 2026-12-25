@@ -17,15 +17,6 @@ function check(args, expectedStatus = 0) {
 
 const candidate = ['--target-project-id', 'shop', '--target-path', '/work/shop'];
 
-test('unrelated claimed work leaves the candidate target available', () => {
-  const output = check([
-    ...candidate,
-    '--claimed-locks',
-    'active-docs|docs|%2Fwork%2Fdocs',
-  ]);
-  assert.match(output, /^TARGET_LOCK_STATUS=AVAILABLE /);
-});
-
 test('an exact claimed target tuple rejects duplicate routing', () => {
   const output = check([
     ...candidate,

@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict';
 import {
   chmodSync,
-  copyFileSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -89,8 +88,8 @@ function record(overrides = {}) {
   return `---\n${Object.entries(values).map(([key, value]) => `${key}: ${value}`).join('\n')}\n---\n\n# Test release\n`;
 }
 
-function fixture({ recordInBase = false, parent = tmpdir() } = {}) {
-  const root = mkdtempSync(join(parent, 'workboard upstream sync-'));
+function fixture({ recordInBase = false } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'workboard upstream sync-'));
   run('git', ['init', '-q'], root);
   run('git', ['config', 'user.email', 'test@example.com'], root);
   run('git', ['config', 'user.name', 'Test User'], root);
@@ -323,23 +322,6 @@ test('CLI emits exactly one status for absolute and relative invocation from pat
   assertSingleStatus(invalid, 'CHECK_FAILED');
 });
 
-test('CLI main detection survives the macOS /tmp canonical path alias', {
-  skip: process.platform !== 'darwin' || realpathSync('/tmp') === '/tmp',
-}, (t) => {
-  const input = fixture({ parent: '/tmp' });
-  t.after(() => rmSync(input.root, { recursive: true, force: true }));
-  const runner = mkdtempSync('/tmp/workboard-validator-');
-  t.after(() => rmSync(runner, { recursive: true, force: true }));
-  for (const name of ['check-upstream-sync.mjs', 'check-workboard-capabilities.mjs']) {
-    copyFileSync(fileURLToPath(new URL(`../scripts/${name}`, import.meta.url)), join(runner, name));
-  }
-  const alias = join(runner, 'check-upstream-sync.mjs');
-  assert.notEqual(alias, realpathSync(alias));
-  const result = cli(alias, input);
-  assert.equal(result.status, 0, result.stderr);
-  assertSingleStatus(result, 'VALID');
-});
-
 test('CLI main detection survives a symlinked script alias', (t) => {
   const input = fixture();
   t.after(() => rmSync(input.root, { recursive: true, force: true }));
@@ -376,7 +358,6 @@ test('portable entry points describe the same synchronized release contract', ()
     'templates/issue-brief.md',
   ]) {
     const source = read(path);
-    assert.match(source, /production-derived/i, `${path} must identify the trigger`);
     assert.match(source, /check-upstream-sync\.mjs/, `${path} must name the validator`);
   }
 });

@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "5d2749a2291a9d605526a861f2c6e4d9d78ab6b4f8057076a099dac1458ca5a8"
+      "evidence_sha256": "3b051f64b16e03156625f95640ef04408d32748244dbbe706563ea26e8d76531"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "a7930bb3d5dbffd1e8ae6a50ad2f67853e8c6deaf342b90207b1547a38be1778"
+      "evidence_sha256": "0a10fac8a63589cda1d416b492fade4d977d6f4d6247ced513c3d90f2294dbe5"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -59,7 +59,7 @@
           "tests/github-codex-review-gate.test.mjs"
         ]
       },
-      "evidence_sha256": "d5490d5db4b7ca8d024b5b0db6e2b4981d1355016c7e7cf9eee37308c7b5473f"
+      "evidence_sha256": "511106ceab5540b30438033336d0e6b3af0fbcbc4616771295da4b6fc39baad0"
     },
     "target_locks": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "c10d26c23884c1f196f7b8427341b8a75503c6935d33c384869a1ac1ccd919af"
+      "evidence_sha256": "8f451138970e816f918a20f726d28dd4865b4d960ed400858ba7a3750684a1b9"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "28a31b5834f7f54fda092067345d770611bfe27f6955bceaed5cd20fdf6a6346"
+      "evidence_sha256": "92425ba5a0ab45e529c47251a208936af4d2042291cc0c8fa98c8e9aaa89d7d2"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -104,7 +104,7 @@
           "tests/known-issues-recovery-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "9842877e628c360187545d36e5cf2b248ecf211447575d249de7b8411938aa3a"
+      "evidence_sha256": "5d72b9af436c986e2d2e43acc1db9fb77537fc5b8781c85e8ffac94f4da2a217"
     },
     "adopter_tailoring": {
       "status": "supported",
@@ -127,7 +127,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "5fdd893703c928ff6b0f5684f3c509473cd71296e3da16cf93f49972e90c1a52"
+      "evidence_sha256": "c6a56f81ed53ea79148fe2fefd57e443fd2a84a7351fad9c134951a7eafb83bd"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -142,7 +142,7 @@
           "tests/upstream-sync.test.mjs"
         ]
       },
-      "evidence_sha256": "29de1ee514b4da4a29e42aedd131291c09a02ed719d2242d7aac3ef9851fb48a"
+      "evidence_sha256": "437673ed21fe294d80c3b8d873add4e6107c824f90757b100ec10b6d34081e30"
     },
     "adopter_readiness": {
       "status": "supported",
@@ -167,7 +167,7 @@
           "tests/workboard-update.test.mjs"
         ]
       },
-      "evidence_sha256": "d5abf3ceaeb0ed89322abef680ff08286c60704311d9aaf38d735cb8b7527d80"
+      "evidence_sha256": "113a7b5a549fc67908f27defbc8d8627fdd75a333115253a92a00c2eab196d14"
     }
   }
 }
