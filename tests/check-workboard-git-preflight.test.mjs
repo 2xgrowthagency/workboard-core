@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 const preflight = fileURLToPath(
   new URL('../scripts/check-workboard-git-preflight.mjs', import.meta.url),
 );
+// Only bounds a hang: a busy computer needs several seconds to reach the blocked Git step.
+const SIGNAL_TEST_LIMIT_MS = 60_000;
 
 function run(command, args, cwd, expectedStatus = 0) {
   const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
@@ -137,7 +139,7 @@ process.exit(result.status ?? 1);
   );
   chmodSync(shim, 0o755);
   return {
-    PATH: `${bin}:${process.env.PATH}`,
+    PATH: [bin, dirname(process.execPath), process.env.PATH].join(delimiter),
     PREFLIGHT_REAL_GIT: lookup.stdout.trim(),
   };
 }
@@ -173,7 +175,7 @@ if (args[0] === process.env.PREFLIGHT_BLOCK_COMMAND) {
   chmodSync(shim, 0o755);
   return {
     environment: {
-      PATH: `${bin}:${process.env.PATH}`,
+      PATH: [bin, dirname(process.execPath), process.env.PATH].join(delimiter),
       PREFLIGHT_BLOCK_COMMAND: command,
       PREFLIGHT_BLOCK_MARKER: marker,
       PREFLIGHT_REAL_GIT: lookup.stdout.trim(),
@@ -182,13 +184,18 @@ if (args[0] === process.env.PREFLIGHT_BLOCK_COMMAND) {
   };
 }
 
-function waitForFile(file, timeoutMs = 5000) {
+function waitForBlockedGit(marker, { child, completion }) {
   return new Promise((resolveWait, reject) => {
     const started = Date.now();
     const poll = () => {
-      if (existsSync(file)) return resolveWait();
-      if (Date.now() - started >= timeoutMs) {
-        return reject(new Error(`Timed out waiting for ${file}`));
+      if (existsSync(marker)) return resolveWait();
+      if (child.exitCode !== null) {
+        return completion.then(({ stdout, stderr }) =>
+          reject(new Error(`Preflight exited before the blocked Git step: ${stdout}${stderr}`)),
+        );
+      }
+      if (Date.now() - started >= SIGNAL_TEST_LIMIT_MS) {
+        return reject(new Error(`Timed out waiting for ${marker}`));
       }
       setTimeout(poll, 20);
     };
@@ -300,6 +307,22 @@ test('repository root with spaces is accepted', () => {
   }, 'workboard root with spaces');
 });
 
+test('a host name with spaces, an apostrophe and an accent does not lock out the preflight', () => {
+  const stub = `
+    import os from 'node:os';
+    import { syncBuiltinESMExports } from 'node:module';
+    os.hostname = () => "Zoë's Mac Studio";
+    syncBuiltinESMExports();
+  `;
+  withFixture(({ root }) => {
+    const output = check(root, 0, {
+      NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(stub)}`,
+    });
+    assert.match(output, /^GIT_PREFLIGHT_STATUS=READY /);
+    assert.equal(existsSync(preflightLock(root)), false);
+  });
+});
+
 test('strictly behind clean main is fast-forwarded to fetched main', () => {
   withFixture((fixture) => {
     const before = git(fixture.root, 'rev-parse', 'HEAD');
@@ -360,7 +383,7 @@ for (const [command, signal] of [
         if (command === 'merge') advanceRemote(fixture);
         const { environment, marker } = installBlockingGitShim(fixture, command);
         const running = runPreflight(fixture.root, environment);
-        await waitForFile(marker);
+        await waitForBlockedGit(marker, running);
         running.child.kill(signal);
         let timeout;
         const result = await Promise.race([
@@ -368,7 +391,7 @@ for (const [command, signal] of [
           new Promise((_, reject) => {
             timeout = setTimeout(
               () => reject(new Error('Interrupted preflight did not exit')),
-              5000,
+              SIGNAL_TEST_LIMIT_MS,
             );
           }),
         ]).finally(() => clearTimeout(timeout));

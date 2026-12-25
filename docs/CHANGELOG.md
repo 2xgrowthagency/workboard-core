@@ -12,6 +12,16 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Run the Git check on any computer name.** A name with a space, apostrophe
+  or accent made the Git check stop on its own lock and leave the lock behind.
+  The lock now records a plain version of the name. If an earlier run left one
+  behind, confirm that nobody is using it, then delete
+  `workboard-root-preflight.lock` from the board's Git folder once.
+- **Do not build on the retired Linear engine.** The leftover v1 file
+  `scripts/linear-single-writer.mjs` can let two controllers write at once. The
+  [workflow guide](workboard-workflow.md#legacy-compatibility-shims-not-part-of-protocol-200)
+  names the fix and why Core still holds the file unchanged. Boards that do not
+  run it need no changes.
 - **Choose the right board before setup.** Quick setup creates a manual board
   with no in-place upgrade. For supervision or managed updates, use the
   [full setup guide](new-workboard-initialization.md). It checks Git before

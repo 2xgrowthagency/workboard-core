@@ -393,7 +393,7 @@ async function acquirePreflightLock(repo) {
   const owner = {
     version: LOCK_VERSION,
     lock_id: randomUUID(),
-    host: hostname() || 'unknown-host',
+    host: hostname().replace(/[^A-Za-z0-9._-]/g, '_') || 'unknown-host',
     pid: process.pid,
     started_at: new Date().toISOString(),
   };

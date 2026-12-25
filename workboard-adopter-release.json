@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "2450974bab67c46fff106695cd7fac800ebaa23da17d28ca153e411a74c42bda",
+      "sha256": "07841ab162d8a48dca226b9e882a16fb7c9db69b7474faa002f15a1fc1a591c8",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -214,7 +214,7 @@
     },
     {
       "path": "docs/workboard-workflow.md",
-      "sha256": "3de0df7c48df1e3592b75cba938391dee0032e5819bd03614497760e651084de",
+      "sha256": "7cfeafdc3564b3b436be0e7c86bc0b9804ee28e1a160f4662943e1afc424dc17",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -244,7 +244,7 @@
     },
     {
       "path": "scripts/check-workboard-git-preflight.mjs",
-      "sha256": "44e0c7d7d92d3a28cc45a0003dad16aa028b04eca621ac24eac2707908efe73d",
+      "sha256": "ae43baefc90006d6de96fc2c8db21e088a04a56390a687a9d4a715383b39e892",
       "mode": "100755",
       "delivery": "patch"
     },
@@ -352,7 +352,7 @@
     },
     {
       "path": "tests/check-workboard-git-preflight.test.mjs",
-      "sha256": "0a8b203cbefcd4ee7c059d0899a8f8845c31093f64b755c02807b137e2ea9015",
+      "sha256": "926cdc3af3122f58871d608c971e9c1a831dea6a8fbb8c03eedb1f6eee93c7c5",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -424,7 +424,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "27f6712ddee6e0a4b80d495be2909a9fa1d11219ad0ff98197265df1710f1bcc",
+      "sha256": "533957830536c4c6963895788d7bb44f5b1588b51aea44bda73a8f814b546967",
       "mode": "100644",
       "delivery": "patch"
     }

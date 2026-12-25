@@ -197,7 +197,9 @@ Do not replace this gate with generic pull commands.
   automatic expiry. Preserve `owner.json` evidence before any manual stale-lock
   recovery. The lock cannot stop an uncooperative external writer after the
   final observation, and it does not provide compare-and-swap for the checkout,
-  so single-writer discipline remains required.
+  so single-writer discipline remains required. The lock records the
+  computer's name with each character other than ASCII letters, digits, `.`,
+  `_` and `-` written as `_`.
 - **Signal handling:** The first `SIGHUP`, `SIGINT`, or `SIGTERM` is latched,
   terminates its process group, drains pending signal delivery after child
   exit, emits `STOP REASON=INTERRUPTED SIGNAL=<signal>`, must never emit
@@ -232,6 +234,13 @@ These files are **not** part of protocol `2.0.0`. They are excluded from
 `workboard-capabilities.json` and `workboard-adopter-release.json`
 (`LEGACY_COMPAT_PATHS` in `scripts/workboard-adopter.mjs`) and are scheduled
 for removal once legacy downstream sync workflows migrate or retire.
+
+**Known defect:** do not run the shim or build an adapter on it.
+`runLinearSingleWriterCycle` releases its root lease before callback handling
+or failed-claim recovery finishes, so two roots can write at once. The fix is
+to await `handleCallback` and `recoverBlocked` before returning. Core cannot
+apply it while a downstream check compares these files with `main`; a check
+that fetches its recorded source commit instead lifts that limit.
 
 ## Production-derived upgrades
 
