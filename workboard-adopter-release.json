@@ -28,7 +28,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f7519c73890375aa4d413b86dbf368324653b83799ca1d2f42de7eb2d16d4641",
+      "sha256": "118d653cd7e021177a677b0eb5e2512a16d7dadfeec2f7feefdcb643ef2a1a60",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "0d94ffca3e827dfd4cfc4a389730a11c5034a24e2aa9716c1c1ba6772262dc72",
+      "sha256": "2ec168e1032642064e48f221751f973eec9cec9b18eb420464549a595320cec7",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -65,6 +65,12 @@
     {
       "path": "docs/capability-manifest.md",
       "sha256": "c795c0721e4afb3fbfa69a91e176a6f2cacbddd42d16e7a23bb370e30afe5051",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/fleet-inventory.md",
+      "sha256": "6c46d4ccbfac37f34252240ea4cd7068e9e03d6037d8fa338b4703403aabad54",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -297,6 +303,12 @@
       "delivery": "patch"
     },
     {
+      "path": "templates/fleet-inventory.md",
+      "sha256": "d48e4d65c763f8d5e9c121af5eca1f302c70217f07bd4b11fef0de0fd856201c",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "templates/issue-brief.md",
       "sha256": "df8f4c6bb7ef172330d6ea8a138487858065e4f8cf784730b5a7764b80a18c02",
       "mode": "100644",
@@ -304,7 +316,7 @@
     },
     {
       "path": "templates/local-operator-setup.md",
-      "sha256": "ad900864b898661f853feb5688c5e342dfcd980751e44c7b78d83fcabc24d74b",
+      "sha256": "812590c80f74e8332e592424898210c2d1e312e5906105e3677c4a92f4dce6a3",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -424,7 +436,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "b503c028b23328ef4c3bd1b83183453ab6ec9e3b8e9cd6cc9e932eaf12d31f89",
+      "sha256": "3d66a740555bc28b5f8a9e96d3f968e9b7594a07705c53b1a70a6859c2ca86a0",
       "mode": "100644",
       "delivery": "patch"
     }

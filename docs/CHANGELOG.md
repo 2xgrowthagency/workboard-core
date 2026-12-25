@@ -24,6 +24,11 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
   [workflow guide](workboard-workflow.md#legacy-compatibility-shims-not-part-of-protocol-200)
   names the fix and why Core still holds the file unchanged. Boards that do not
   run it need no changes.
+- **Check a computer before installing software.** The optional
+  [fleet inventory](fleet-inventory.md) helps you compare current hardware,
+  free space and tools with software requirements. Use a private copy at
+  `adopter/fleet-inventory.md` and leave the managed template unchanged.
+  No setup change is required.
 - **Choose the right board before setup.** Quick setup creates a manual board
   with no in-place upgrade. For supervision or managed updates, use the
   [full setup guide](new-workboard-initialization.md). It checks Git before
