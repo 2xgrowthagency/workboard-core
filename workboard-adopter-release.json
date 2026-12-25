@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "07841ab162d8a48dca226b9e882a16fb7c9db69b7474faa002f15a1fc1a591c8",
+      "sha256": "0d94ffca3e827dfd4cfc4a389730a11c5034a24e2aa9716c1c1ba6772262dc72",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -352,7 +352,7 @@
     },
     {
       "path": "tests/check-workboard-git-preflight.test.mjs",
-      "sha256": "14784b823c758f9884a5615d88dc305edbd3caf41bab676b258addd922cfc233",
+      "sha256": "19f168fb5261dc70cc741e1b57163dddd5c8255aaa1fd9f7834eb2083f5165a8",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -424,7 +424,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "42a85cb827ebb512d153b063c913eac8c0d4e7e724aaf75aad1376dceb13f026",
+      "sha256": "b503c028b23328ef4c3bd1b83183453ab6ec9e3b8e9cd6cc9e932eaf12d31f89",
       "mode": "100644",
       "delivery": "patch"
     }

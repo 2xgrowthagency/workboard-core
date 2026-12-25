@@ -189,9 +189,13 @@ function waitForBlockedGit(marker, { child, completion }) {
     const started = Date.now();
     const poll = () => {
       if (existsSync(marker)) return resolveWait();
-      if (child.exitCode !== null) {
-        return completion.then(({ stdout, stderr }) =>
-          reject(new Error(`Preflight exited before the blocked Git step: ${stdout}${stderr}`)),
+      if (child.exitCode !== null || child.signalCode !== null) {
+        return completion.then(({ status, signal, stdout, stderr }) =>
+          reject(
+            new Error(
+              `Preflight ended with ${signal ?? `status ${status}`} before the blocked Git step: ${stdout}${stderr}`,
+            ),
+          ),
         );
       }
       if (Date.now() - started >= SIGNAL_TEST_LIMIT_MS) {
