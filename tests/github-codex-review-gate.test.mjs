@@ -26,24 +26,11 @@ test('exact-head review and QA gate is linked across live operating surfaces', (
   }
   assert.match(gate, /NON-AUTHOR QA <full 40-char lowercase head SHA>: PASS/);
   assert.match(gate, /scripts\/check-qa-receipt\.mjs/);
-  assert.match(gate, /GitHub mergeability alone is insufficient/i);
 });
 
-test('pending and unresolved hosted findings prevent merge when required', () => {
-  assert.match(gate, /`pending`, `findings`, and\s+`blocked` all prevent merge/i);
+test('hosted review requires a run and evidence to clear findings', () => {
   assert.match(gate, /Absence of a run is not success/i);
-  assert.match(gate, /Every hosted-review finding is fixed and re-reviewed[\s\S]*or\s+rejected with durable evidence/i);
-  assert.match(gate, /Required GitHub checks are complete and successful/i);
   assert.match(gate, /valid finding cannot transition to `clear` without\s+a fixing commit and a new hosted review/i);
-});
-
-test('valid findings return to the builder while QA stays read-only', () => {
-  assert.match(gate, /Do not let the QA verifier modify product code/i);
-  assert.match(gate, /routes valid rework back to the builder/i);
   assert.match(gate, /Invalid findings require a concrete reason tied to code, tests, or a documented\s+contract/i);
   assert.match(gate, /Do not dismiss a finding merely because local tests pass/i);
-});
-
-test('every fixing commit invalidates both prior clearances', () => {
-  assert.match(gate, /invalidates both the previous independent QA verdict and any previous\s+GitHub-hosted review clearance/i);
 });

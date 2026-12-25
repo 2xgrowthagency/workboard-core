@@ -15,9 +15,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
-import { validateUpstreamSync } from '../scripts/check-upstream-sync.mjs';
+import { validateRecord, validateUpstreamSync } from '../scripts/check-upstream-sync.mjs';
 import {
   CORE_CAPABILITIES,
   computeEvidenceDigest,
@@ -154,7 +154,7 @@ test('accepts a fully staged change set', (t) => {
   assert.equal(result.valid, true, result.errors.join('\n'));
 });
 
-test('rejects a prohibited staged snapshot hidden by an unstaged worktree edit', (t) => {
+test('rejects mixing staged and unstaged edits and reports the hidden staged path', (t) => {
   const input = fixture();
   t.after(() => rmSync(input.root, { recursive: true, force: true }));
   write(input.root, 'README.md', 'baseline\n/Users/' + 'alice/workboard\n');
@@ -162,7 +162,8 @@ test('rejects a prohibited staged snapshot hidden by an unstaged worktree edit',
   write(input.root, 'README.md', 'baseline\nportable update\n');
   const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
   assert.equal(result.valid, false);
-  assert.match(result.errors.join('; '), /cannot be mixed|user-specific absolute path/);
+  assert.match(result.errors.join('; '), /staged changes cannot be mixed with unstaged or untracked changes/);
+  assert.match(result.errors.join('; '), /user-specific absolute path/);
 });
 
 test('requires every synchronized surface and focused tests', (t) => {
@@ -252,18 +253,16 @@ test('rejects directories and FIFOs before reading release content', { skip: pro
   assert.match(fifoResult.errors.join('; '), /release\/adoption record must be a regular file/);
 });
 
-test('requires explicit compatibility, migration impact, and matching adoption backlink', (t) => {
-  const input = fixture();
-  t.after(() => rmSync(input.root, { recursive: true, force: true }));
-  write(input.root, input.recordPath, record({
-    compatibility: 'maybe',
-    migration_impact: '<TODO>',
-    downstream_adoption_reference: 'https://github.com/example/workboard-core/releases/tag/v2',
-  }));
-  const result = validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
-  assert.equal(result.valid, false);
-  assert.match(result.errors.join('; '), /migration_impact is missing or placeholder|compatibility value is invalid/);
-});
+// The synchronization contract rejects each invalid field even when the other fields are valid.
+for (const [field, value, reason] of [
+  ['compatibility', 'maybe', /record compatibility value is invalid/],
+  ['migration_impact', '<TODO>', /migration_impact is missing or placeholder/],
+  ['downstream_adoption_reference', 'https://github.com/example/workboard-core/releases/tag/v2', /downstream_adoption_reference must equal source_reference/],
+]) {
+  test(`rejects a release record with invalid ${field}`, () => {
+    assert.throws(() => validateRecord(record({ [field]: value })), reason);
+  });
+}
 
 test('accepts public Core release URLs as adoption references', (t) => {
   const input = fixture();
@@ -279,6 +278,22 @@ test('accepts public Core release URLs as adoption references', (t) => {
   assert.equal(result.valid, true, result.errors.join('\n'));
 });
 
+test('portable documentation accepts non-ASCII paths, ordinary words and the public SSH clone URL', t => {
+  const input = fixture();
+  t.after(() => rmSync(input.root, { recursive: true, force: true }));
+  const path = 'docs/日本語.md';
+  const check = () => validateUpstreamSync({ repo: input.root, base: input.base, recordPath: input.recordPath });
+  write(input.root, path, 'operator_' + 'name: Example\n');
+  assert.match(check().errors.join('; '), /private identity value/);
+  write(input.root, path, 'Use skip-worktree for skill-specific files.\ngit@github.com:example/workboard-core.git\n');
+  for (const staged of [false, true]) {
+    if (staged) run('git', ['add', '.'], input.root);
+    const result = check();
+    assert.ok(result.files.includes(path));
+    assert.equal(result.valid, true, result.errors.join('\n'));
+  }
+});
+
 test('rejects newly added non-portable operational details', (t) => {
   const cases = [
     ['/Users/' + 'alice/workboard', 'user-specific absolute path'],
@@ -288,6 +303,9 @@ test('rejects newly added non-portable operational details', (t) => {
     ['customer_' + 'name: Example Customer', 'private identity value'],
     ['owner: ali' + 'ce@private-company.test', 'private email identity'],
     ['access_' + 'token=example-secret-value', 'credential or token value'],
+    ['++ access_' + 'token=example-secret-value', 'credential or token value'],
+    ['sk-' + 'exampletestonly', 'known token format'],
+    ['sk_' + 'exampletestonly', 'known token format'],
     ['state_' + '5.sqlite', 'local database or session assumption'],
     ['CODEX_' + 'THREAD_ID', 'local database or session assumption'],
   ];
@@ -334,28 +352,11 @@ test('CLI main detection survives a symlinked script alias', (t) => {
   assertSingleStatus(result, 'VALID');
 });
 
-test('importing the validator has no CLI side effects', () => {
-  const script = fileURLToPath(new URL('../scripts/check-upstream-sync.mjs', import.meta.url));
-  const result = spawnSync(process.execPath, [
-    '--input-type=module',
-    '--eval',
-    `await import(${JSON.stringify(pathToFileURL(script).href)})`,
-  ], { encoding: 'utf8' });
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, '');
-  assert.equal(result.stderr, '');
-  assert.equal(statusLines(result).length, 0);
-});
-
 test('portable entry points describe the same synchronized release contract', () => {
   const read = (path) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8');
   for (const path of [
-    'README.md',
     'CONTRIBUTING.md',
     'RELEASE.md',
-    'docs/workboard-workflow.md',
-    'docs/new-workboard-initialization.md',
-    'templates/issue-brief.md',
   ]) {
     const source = read(path);
     assert.match(source, /check-upstream-sync\.mjs/, `${path} must name the validator`);

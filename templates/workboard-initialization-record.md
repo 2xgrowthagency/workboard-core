@@ -14,11 +14,7 @@ of Git.
 
 ## Roles and Tailoring
 
-- Accountable operator: `<NAME>`
-- Outer loop / intake: `<ROLE_OR_MANUAL>`
-- Local execution supervisor (firstmate): `<ROLE_OR_NONE>`
-- Non-author verifier: `<ROLE_OR_HUMAN>`
-- Merge authority: `<RULE_OR_OWNER>`
+- Roles: [completed operator setup](local-operator-setup.md#ownership-and-roles)
 - Recurring dispatch / automation status: `disabled` (until smoke proof passes)
 
 ## Initial No-Write Smoke Brief

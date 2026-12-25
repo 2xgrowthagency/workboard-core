@@ -15,7 +15,9 @@ agent asks what to name your workboard, creates it as a private GitHub
 repository under your own account or organization, and returns its link.
 Agents: follow [docs/agent-setup.md](docs/agent-setup.md). You need no clone,
 fork or copy of Core, only a GitHub sign-in allowed to create private
-repositories.
+repositories. Quick setup is for manual tracking only, with no in-place
+upgrade. For supervision or managed Core updates, start with the
+[full setup guide](docs/new-workboard-initialization.md) instead.
 
 ## How the three layers fit together
 
@@ -35,8 +37,8 @@ machine paths. For direction and permitted future changes, see
 - **Smoke test:** Git, Node.js 22 (tested in CI), a shell, and GitHub access. No
   packages to install and no agent or account setup.
 - **Operator board:** A private GitHub repository for issue briefs, plus whatever
-  human review or local agent supervisor matches the operator's setup. An agent
-  can create one for you with [docs/agent-setup.md](docs/agent-setup.md).
+  human review or local agent supervisor matches the operator's setup. For a
+  manual board only, an agent can use [quick setup](docs/agent-setup.md).
 
 ## Quick start
 

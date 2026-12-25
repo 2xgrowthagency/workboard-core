@@ -79,10 +79,10 @@ nor the adopter's valid manifest declares them. A missing previously adopted
 path blocks the complete patch even without `--previous-core-ref`; genuinely
 new release surfaces remain eligible. Existing files must match the bytes and
 Git modes of either the desired release or the pinned previous Core commit.
-Removed surfaces from a breaking release (such as upgrading from v1.x `/tasks/`
-releases to v2.0.0) report `removed_surface_requires_migration:<path>` blockers
-so the operator explicitly reviews every retired file rather than silently
-deleting local history.
+For supported baselines, `removed_surface_requires_migration:<path>` identifies
+retired files for review. ST-024 boards stop earlier with `adopter ownership
+boundary mismatch`. Use the [historical migration report](stable-v2-channel.md#historical-v1-migration-not-an-adoption-bypass)
+instead of `plan`; preserve local history.
 
 Review blockers, paths, and patch. In the approved feature worktree run
 `git apply --check <UPGRADE_PATCH>`, then apply with `git apply`, inspect
@@ -131,11 +131,9 @@ its digest and commit SHA.
 
 ## Optional stable-v2 discovery and v1 migration
 
-Use the [stable-v2 reader](stable-v2-channel.md) only from already trusted code.
-It requires canonical origin and complete history, verifies all intervening
-entries and returns a non-writing patch only for a clean, reviewed baseline.
-Missing pin, local drift, migration and withdrawals cannot authorize adoption.
-Readiness remains independent and every output denies activation authorization.
+Full boards can optionally use [stable v2 discovery](stable-v2-channel.md) and
+[board update proposals](board-update-proposals.md).
+
 The dedicated historical migration command explains actual ST-024 ownership
 changes and retired surfaces without relaxing the strict v2 parser or deleting
 private history. The generic v2 `plan` command cannot parse that v1 ownership

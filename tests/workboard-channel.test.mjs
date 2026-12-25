@@ -60,9 +60,6 @@ function withdrawal(f, target = 2) {
   return { schema_version: 1, kind: 'withdrawal', sequence: 3, previous_entry_sha256: entryDigest(f.second), target_sequence: target,
     reason: 'A regression requires maintainer review.', source_reference: 'https://github.com/2xgrowthagency/workboard-core/issues/61' };
 }
-function evidence(label, value) {
-  if (process.env.WOC_CHANNEL_TRANSCRIPT) process.stdout.write(`ACCEPTANCE ${label}\n${JSON.stringify(value, null, 2)}\n`);
-}
 
 coreTest('approved publication gate validates the real repository channel history at the candidate head', () => {
   const candidate = git(root, 'rev-parse', 'HEAD');
@@ -106,7 +103,6 @@ coreTest('approved publication contract: actual merged trees, full chain, append
   git(f.core, 'checkout', '-B', 'duplicate-json', f.p2);
   put(f.core, INDEX, JSON.stringify(index([f.first, f.second])).replace('\"schema_version\":1', '\"schema_version\":1,\"schema_version\":1'));
   const duplicate = commit(f.core); assert.throws(() => verifyPublicationHistory(f.core, duplicate), /duplicate/i);
-  evidence('publication', { bootstrap: f.empty, valid: f.p2, rejected: 'unmerged payload, rewrite, gap, unknown fields and coordinate drift' });
 });
 
 coreTest('approved adoption contract: compatible plan, repeat, byte/mode rollback, private preservation and independent readiness', t => {
@@ -124,7 +120,6 @@ coreTest('approved adoption contract: compatible plan, repeat, byte/mode rollbac
   git(f.repo, 'revert', '--no-edit', 'HEAD');
   assert.equal(git(f.repo, 'diff', before, 'HEAD', '--'), '');
   assert.equal(read(f).channel_status, 'UPDATE_AVAILABLE');
-  evidence('compatible-and-rollback', { plan: { ...plan, patch: '<reviewed patch applied only to disposable repository>' }, adopted, rollback: 'git diff empty, bytes and modes restored, private files unchanged' });
 });
 
 coreTest('approved unsafe adoption stops: local edits, missing pin, missing files, unsafe readiness and pin rewrite', t => {
@@ -140,7 +135,6 @@ coreTest('approved unsafe adoption stops: local edits, missing pin, missing file
   const prerequisites = JSON.parse(readFileSync(join(root, 'templates/adopter-readiness.json')));
   const unsafe = read(f, { attestation: { ...prerequisites, core_commit: f.r2, identity: 'conflicting', authority: 'conflicting', scheduler: 'enabled' } });
   assert.equal(unsafe.channel_status, 'BLOCKED'); assert.equal(unsafe.patch, '');
-  evidence('blocked-adoption', { blocked, unsafe });
 });
 
 coreTest('approved intervening semantics: breaking release cannot be skipped; withdrawal blocks both pending and accepted pins', t => {
@@ -151,7 +145,7 @@ coreTest('approved intervening semantics: breaking release cannot be skipped; wi
   const patch = join(f.home, 'adopt.patch'); writeFileSync(patch, read(f).patch); git(f.repo, 'apply', patch); commit(f.repo);
   assert.equal(read(f, { snapshot: withdrawn, pin: makePin(f.second, f.p2) }).channel_status, 'BLOCKED');
   const breaking = release(f, 'behavior-change', '2.1.0'); const e4 = { ...entry(f.core, breaking, w), sequence: 4 };
-  const p4 = publish(f, [f.first, f.second, w, e4]);
+  publish(f, [f.first, f.second, w, e4]);
   const compatible = release(f, 'backward-compatible', '2.1.1'); const e5 = entry(f.core, compatible, e4);
   const p5 = publish(f, [f.first, f.second, w, e4, e5]);
   const report = read(f, { snapshot: p5 }); assert.equal(report.patch, '');
@@ -164,7 +158,6 @@ coreTest('approved intervening semantics: breaking release cannot be skipped; wi
   const removedPub = publish(f, [f.first, f.second, removedEntry]);
   const removal = read(f, { snapshot: removedPub });
   assert.equal(removal.patch, ''); assert.ok(removal.blockers.some(b => b.startsWith('removed_surface_requires_migration:3:')));
-  evidence('withdrawal-and-intervening', { pending: withdrawn, accepted: 'blocked', intervening: report, downgrade: 'rejected', p4 });
 });
 
 coreTest('approved payload validation: capability evidence drift and Git mode tampering cannot be promoted', t => {
@@ -208,7 +201,6 @@ coreTest('approved historical migration: actual ST-024 ownership and retired sur
   const m = JSON.parse(readFileSync(join(f.core, MANIFEST))); m.files[0].sha256 = '0'.repeat(64);
   put(f.core, MANIFEST, JSON.stringify(m, null, 2) + '\n'); const corrupted = commit(f.core);
   assert.throws(() => migrationReport(f.core, corrupted, corrupted), /historical inventory drift/);
-  evidence('actual-st-024', report);
 });
 
 coreTest('chosen from-pin policy keeps historical assurance without imposing future capability rules before the pin', t => {
@@ -237,6 +229,4 @@ coreTest('chosen from-pin policy keeps historical assurance without imposing fut
   badHistory.entries[2].previous_entry_sha256 = entryDigest(badHistory.entries[1]);
   assert.throws(() => verifyPayloads(f.core, badHistory, r3, { fullFromSequence: 3 }), /manifest digest mismatch/);
   assert.equal(accepted.patch, '');
-  evidence('chosen-from-pin-policy', { accepted, strictOlderPayload: 'rejected under newer mandatory-capability rule',
-    publication: 'fully checked newly appended release only', historicalTampering: 'rejected despite pre-pin payload boundary' });
 });

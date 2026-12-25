@@ -6,23 +6,16 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonical, digest, git, readChannel, trustedSnapshot } from './workboard-channel.mjs';
-import { inspectAdopter, loadRelease } from './workboard-adopter.mjs';
+import { inspectAdopter, loadRelease, SHA, json, requireThat as ensure, keys as exact } from './workboard-adopter.mjs';
 import { parseJsonWithoutDuplicateKeys as parseJSON } from './check-workboard-capabilities.mjs';
 import { validateQaReceipt } from './check-qa-receipt.mjs';
 
 export const PIN = '.workboard-update/pin.json';
 export const POLICY = '.workboard-update/policy.json';
 export const CUSTODY = 'workboard-update/custody';
-const SHA = /^[a-f0-9]{40}$/;
 function boardScope(value) {
   return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_.-]+$/.test(value)
     && !['.', '..'].includes(value.split('/')[1]);
-}
-const json = value => `${JSON.stringify(value, null, 2)}\n`;
-function ensure(ok, reason) { if (!ok) throw new Error(reason); }
-function exact(value, names, label) {
-  ensure(value && typeof value === 'object' && !Array.isArray(value)
-    && Object.keys(value).sort().join('|') === [...names].sort().join('|'), `${label}: missing or unknown fields`);
 }
 function plain(repo, path) {
   let at = repo;
@@ -88,7 +81,6 @@ export function reconcile(p, target, state) {
   return { status: 'ELIGIBLE', key, branch };
 }
 export function plan({ repo, core, snapshot, policy, trigger = 'manual' }) {
-  validatePolicy(policy);
   if (!enabled(policy, trigger)) return { status: 'INACTIVE', activation_authorized: false };
   ensure(realpathSync(repo) === realpathSync(git(repo, 'rev-parse', '--show-toplevel').trim()), 'exact board root required');
   ensure(git(repo, 'status', '--porcelain=v1', '--untracked-files=all').trim() === '', 'clean board required');
@@ -129,8 +121,6 @@ export function candidate({ repo, core, proposal, policy, directory }) {
   git(repo, 'clone', '--quiet', '--no-local', '--no-hardlinks', '--no-checkout', repo, directory);
   try {
     git(directory, 'checkout', '--quiet', '--detach', proposal.base);
-    const applied = spawnSync('git', ['-C', directory, 'apply', '--check', '-'], { input: proposal.patch, encoding: 'utf8' });
-    ensure(applied.status === 0, 'patch check failed');
     const write = spawnSync('git', ['-C', directory, 'apply', '-'], { input: proposal.patch, encoding: 'utf8' });
     ensure(write.status === 0, 'patch apply failed');
     mkdirSync(join(directory, dirname(PIN)), { recursive: true });

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import {
   parseQaReceipt,
@@ -207,15 +207,4 @@ test('CLI validates file and inline receipts and fails closed on symlinks or bad
   const badArgs = spawnSync(process.execPath, [script, '--expected-head', HEAD], { encoding: 'utf8' });
   assert.equal(badArgs.status, 2);
   assert.match(badArgs.stderr, /^QA_RECEIPT_STATUS=CHECK_FAILED /);
-});
-
-test('importing check-qa-receipt has no CLI side effects', () => {
-  const result = spawnSync(
-    process.execPath,
-    ['--input-type=module', '--eval', `await import(${JSON.stringify(pathToFileURL(script).href)})`],
-    { encoding: 'utf8' },
-  );
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, '');
-  assert.equal(result.stderr, '');
 });

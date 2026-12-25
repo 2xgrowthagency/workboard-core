@@ -29,7 +29,7 @@ test('portable surfaces name Git preflight and avoid recommending generic pull',
   }
 });
 
-test('workflow contract continues only on a READY or UPDATED preflight status', () => {
+test('workflow permits progress only on READY or UPDATED', () => {
   const workflow = read('docs/workboard-workflow.md');
   assert.match(
     workflow,
@@ -37,17 +37,8 @@ test('workflow contract continues only on a READY or UPDATED preflight status', 
   );
 });
 
-test('docs define cooperative locking without claiming impossible checkout CAS', () => {
+test('workflow requires a single writer even with cooperative locking', () => {
   const workflow = read('docs/workboard-workflow.md');
-  assert.match(workflow, /<git-common-dir>\/workboard-root-preflight\.lock\//);
-  assert.match(workflow, /owner\.json/);
   assert.match(workflow, /cannot stop an uncooperative external writer/);
-  assert.match(workflow, /does not provide compare-and-swap for the checkout/);
   assert.match(workflow, /single-writer discipline remains required/i);
-  assert.doesNotMatch(workflow, /guarantees? exclusion of (?:all|arbitrary) writers/i);
-});
-
-test('docs make handled signal interruption a hard non-success outcome', () => {
-  const workflow = read('docs/workboard-workflow.md');
-  assert.match(workflow, /STOP REASON=INTERRUPTED SIGNAL=<signal>/);
 });

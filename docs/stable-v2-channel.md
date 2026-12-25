@@ -105,8 +105,6 @@ public Core pull requests.
 
 ## Reviewed promotion and withdrawal (maintainers only)
 
-This change initializes the channel only; it promotes nothing.
-
 1. Separately select a tested commit already merged into canonical `main`.
    Complete `RELEASE.md`, exact-head independent QA, synchronized surfaces,
    capability validation and inventory comparisons for that payload. A commit

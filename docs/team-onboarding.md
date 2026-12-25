@@ -1,6 +1,6 @@
 # Team Onboarding
 
-> Quick start: point your agent at this repository and say "I want to set this up". It asks for your workboard's name, creates your private board and returns its link by following [docs/agent-setup.md](agent-setup.md).
+> Quick start for manual boards only: point your agent at this repository and say "I want to set this up". It asks for your workboard's name, creates your private board and returns its link by following [docs/agent-setup.md](agent-setup.md).
 
 **Who this is for:** new team members and their agents who want to get from zero to working on the live Workboard, step by step.
 
@@ -13,7 +13,7 @@ execution loop.
 
 | Lane | Who it fits | What you need |
 | --- | --- | --- |
-| **Manual issue board** | Non-engineering operators, project managers, or new adopters before dispatch is wired. | A private `<operator>-workboard` GitHub repo created by [agent setup](agent-setup.md), GitHub access, and `templates/issue-brief.md` (no local Node.js, shell, or supervisor setup required). |
+| **Manual issue board** | Non-engineering operators, project managers, or anyone tracking issues manually. | A private `<operator>-workboard` GitHub repo created by [agent setup](agent-setup.md), GitHub access, and `templates/issue-brief.md` (no local Node.js, shell, or supervisor setup required). |
 | **Supervised board** | Operators delegating repo work to a local supervisor (firstmate) and builder/verifier workers. | Private `<operator>-workboard` repo, Git, Node.js 22, GitHub CLI auth, verified local checkouts, and an explicit initialization record. |
 
 Keep automated dispatch disabled during onboarding. Never copy another
@@ -58,6 +58,10 @@ Key rules to internalize:
    requested proof is posted.
 
 ### Track B: Supervised Local Board
+
+A board created with quick setup lacks the scripts and tests below and cannot
+be upgraded in place. Follow the [full setup guide](new-workboard-initialization.md)
+to create a separate board in an empty private repository.
 
 1. Validate the local checkout from the repository root:
 

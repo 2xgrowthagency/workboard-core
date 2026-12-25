@@ -37,7 +37,10 @@ function frontMatter(text) {
 }
 
 test('every entry point an agent reads first links to the agent setup guide', () => {
-  for (const entry of ['README.md', 'AGENTS.md', 'docs/team-onboarding.md', 'docs/team-setup-prompt.md']) {
+  const entries = ['README.md', 'docs/team-onboarding.md', 'docs/team-setup-prompt.md'];
+  // A full clone retains Core's channel index even after the operator replaces AGENTS.md.
+  if (read('AGENTS.md').startsWith('# Workboard Core project instructions')) entries.push('AGENTS.md');
+  for (const entry of entries) {
     assert.ok(linkTargets(entry).includes(guidePath), `${entry} must link to ${guidePath}`);
   }
   assert.ok(existsSync(join(root, guidePath)));
