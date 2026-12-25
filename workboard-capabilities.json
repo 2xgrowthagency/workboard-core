@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "c305bf63cb8216ead9c91217d04883093407ce0fa750e331cc64abe14b12249d"
+      "evidence_sha256": "e4912d0a6ccb7377d4db77949fa95fe1d24553c2ae8da394d13773c49655f1cb"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "39a3789f5876d74454ad48060868cd2367cf35dde5fb9a2ba558c98910f6061d"
+      "evidence_sha256": "ea73f99f2b57667cc4e93c87b713b7a5d5b8aa7971e5020c5047be8bb24d6394"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "27322a4d0128a4b4b6e70e777f9ed5b8b16a1ab5a0046a85bd22e53cc3660b2b"
+      "evidence_sha256": "06537c9fc1b639ea7aa600d80587cbf5e9aeb0435ad8f05fc0c31da809b06dfb"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "3a9091ed30440b86fb1ba2b2f66ae7419b06fe99a42ace5290da54fcc7ace289"
+      "evidence_sha256": "eb06025c968c59dcd3aac2a6fa48575805493d5459304c32dda3c140f6d3530d"
     },
     "fail_closed_recovery": {
       "status": "supported",
