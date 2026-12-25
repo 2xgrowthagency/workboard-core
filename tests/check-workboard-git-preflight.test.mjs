@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -139,7 +139,7 @@ process.exit(result.status ?? 1);
   );
   chmodSync(shim, 0o755);
   return {
-    PATH: [bin, dirname(process.execPath), process.env.PATH].join(delimiter),
+    PATH: `${bin}:${dirname(process.execPath)}:${process.env.PATH}`,
     PREFLIGHT_REAL_GIT: lookup.stdout.trim(),
   };
 }
@@ -175,7 +175,7 @@ if (args[0] === process.env.PREFLIGHT_BLOCK_COMMAND) {
   chmodSync(shim, 0o755);
   return {
     environment: {
-      PATH: [bin, dirname(process.execPath), process.env.PATH].join(delimiter),
+      PATH: `${bin}:${dirname(process.execPath)}:${process.env.PATH}`,
       PREFLIGHT_BLOCK_COMMAND: command,
       PREFLIGHT_BLOCK_MARKER: marker,
       PREFLIGHT_REAL_GIT: lookup.stdout.trim(),

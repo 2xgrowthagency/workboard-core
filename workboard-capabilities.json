@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "4d47062a78756aaa618b68d1d81dde02426d442e70802cc8f8ccd39db1257548"
+      "evidence_sha256": "d33dcd9b1186093ea9d66fc5c9603b38a9315c69a861eb2e538d56d2a80da9a8"
     },
     "fail_closed_recovery": {
       "status": "supported",

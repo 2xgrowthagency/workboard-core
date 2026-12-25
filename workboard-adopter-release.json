@@ -352,7 +352,7 @@
     },
     {
       "path": "tests/check-workboard-git-preflight.test.mjs",
-      "sha256": "926cdc3af3122f58871d608c971e9c1a831dea6a8fbb8c03eedb1f6eee93c7c5",
+      "sha256": "14784b823c758f9884a5615d88dc305edbd3caf41bab676b258addd922cfc233",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -424,7 +424,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "533957830536c4c6963895788d7bb44f5b1588b51aea44bda73a8f814b546967",
+      "sha256": "42a85cb827ebb512d153b063c913eac8c0d4e7e724aaf75aad1376dceb13f026",
       "mode": "100644",
       "delivery": "patch"
     }
