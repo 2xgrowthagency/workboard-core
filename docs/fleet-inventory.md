@@ -5,8 +5,11 @@ workers. This is an optional operating practice, not another task queue or a
 source of deployment authority. GitHub-issue briefs remain the system of record
 for task scope, target locks, approvals, and verification.
 
-Use the [fleet inventory template](../templates/fleet-inventory.md) in the private
-operator workboard. Keep actual machine identities, connection details, hardware
+Copy the [fleet inventory template](../templates/fleet-inventory.md) to
+`adopter/fleet-inventory.md` in the private operator workboard. Fill in only
+that copy and leave the managed template unchanged.
+
+Keep actual machine identities, connection details, hardware
 identifiers, local paths, credentials, commercial terms, and live fleet facts out
 of public Core documents and pull requests. Record credential references only in
 an approved private secret-management system, never secret values in an inventory.
@@ -35,6 +38,9 @@ concurrent workloads. An inventory entry is evidence of capabilities, not
 permission to connect to or modify that environment.
 
 ## Preflight an installation or deployment
+
+Post the completed comparison, decision and verification on the brief issue;
+keep only refreshed environment facts in the inventory.
 
 1. Confirm the issue brief names the exact authorized target and action. Resolve
    ambiguous target selection before inspecting or changing an environment.

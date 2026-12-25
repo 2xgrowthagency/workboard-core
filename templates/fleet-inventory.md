@@ -1,7 +1,8 @@
 # Private fleet inventory
 
-Copy this template into a private operator workboard. Replace placeholders there,
-not in public Core. Follow the [fleet inventory practice](../docs/fleet-inventory.md).
+In the private operator workboard, copy this template to `adopter/fleet-inventory.md`.
+Fill in only that copy and leave the managed template unchanged.
+Follow the [fleet inventory practice](../docs/fleet-inventory.md).
 This inventory does not grant installation or deployment authority.
 
 ## Environment record
@@ -25,6 +26,9 @@ Do not include secret values. Keep connection details and hardware identifiers i
 their approved private systems. Mark unobserved values as unknown.
 
 ## Installation or deployment preflight
+
+Post the completed comparison, decision and verification on the brief issue;
+keep only refreshed environment facts in the inventory.
 
 - Issue brief and exact authorized target: pending
 - Intended software, version, and action: pending

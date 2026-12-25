@@ -26,8 +26,9 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
   run it need no changes.
 - **Check a computer before installing software.** The optional
   [fleet inventory](fleet-inventory.md) helps you compare current hardware,
-  free space and tools with software requirements. Keep completed records in
-  your private board. No setup change is required.
+  free space and tools with software requirements. Use a private copy at
+  `adopter/fleet-inventory.md` and leave the managed template unchanged.
+  No setup change is required.
 - **Choose the right board before setup.** Quick setup creates a manual board
   with no in-place upgrade. For supervision or managed updates, use the
   [full setup guide](new-workboard-initialization.md). It checks Git before

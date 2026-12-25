@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "290d756828492ff59436f00940bf19cd556da25278c60408e18ee70e2c110715",
+      "sha256": "2ec168e1032642064e48f221751f973eec9cec9b18eb420464549a595320cec7",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -70,7 +70,7 @@
     },
     {
       "path": "docs/fleet-inventory.md",
-      "sha256": "b69ffe621d0cef89ade9f0f8fbb6c8e9429cd451cbb03cadc389baca47c5a61e",
+      "sha256": "6c46d4ccbfac37f34252240ea4cd7068e9e03d6037d8fa338b4703403aabad54",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -304,7 +304,7 @@
     },
     {
       "path": "templates/fleet-inventory.md",
-      "sha256": "20dc9b4bca323a8440cb6aa05a07a2a11ecd84ea6681dad5771369b0ad876428",
+      "sha256": "d48e4d65c763f8d5e9c121af5eca1f302c70217f07bd4b11fef0de0fd856201c",
       "mode": "100644",
       "delivery": "patch"
     },
