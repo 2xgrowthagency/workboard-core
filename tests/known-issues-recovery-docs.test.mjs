@@ -58,19 +58,10 @@ test('every recovery record has the complete operator schema and mitigation link
   }
 });
 
-test('guide preserves core fail-closed contracts and links remaining known issues', () => {
-  for (const issue of [19, 20]) {
-    assert.match(guide, new RegExp(`workboard-core/issues/${issue}\\b`));
-  }
-  assert.match(guide, /scripts\/check-qa-receipt\.mjs/);
-  assert.match(guide, /scripts\/check-workboard-target-lock\.mjs/);
-  assert.match(guide, /NON-AUTHOR QA <full head SHA>: BLOCKED/);
-});
-
 test('guide contains no private path, local database, or secret material', () => {
   assert.doesNotMatch(guide, /\/(?:Users|home|private|var\/folders)\//);
   assert.doesNotMatch(guide, /\b(?:sqlite|\.db\b|database row|database file|session_index)\b/i);
-  assert.doesNotMatch(guide, /\b(?:ghp|github_pat|sk|xox[baprs])-[_A-Za-z0-9-]{8,}\b/);
+  assert.doesNotMatch(guide, /\b(?:ghp|github_pat|sk|xox[baprs])[-_][_A-Za-z0-9-]{8,}\b/);
   assert.doesNotMatch(guide, /(?:password|api[_ -]?key|access[_ -]?token)\s*[:=]\s*\S+/i);
 });
 

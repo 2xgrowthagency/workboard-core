@@ -26,8 +26,11 @@ change:
 
 Do not make no-op or whitespace-only edits to satisfy the gate. Regenerate
 `workboard-adopter-release.json` with
-`node scripts/workboard-adopter.mjs manifest --repo "$PWD"` after updating the
-synchronized surfaces.
+the following command after updating the synchronized surfaces:
+
+```bash
+node scripts/workboard-adopter.mjs manifest --repo "$PWD" > workboard-adopter-release.json
+```
 
 ## Portability Boundary
 

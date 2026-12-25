@@ -4,8 +4,6 @@ Open one issue per bounded job on the operator workboard repository.
 Use absolute URLs for target repositories, issues, and pull requests so
 references never resolve against the wrong repository.
 Keep credentials, tokens, secrets, and raw private/client dumps out of issues.
-Production-derived upgrades to this template follow docs/upstream-synchronization.md
-and scripts/check-upstream-sync.mjs.
 -->
 
 BRIEF ID: `<PREFIX>-<SLUG>-<MMDD>`
@@ -59,18 +57,3 @@ Post back on this issue:
 - the exact-head non-author QA line (`NON-AUTHOR QA <full head SHA>: PASS|FAIL|BLOCKED`
   plus verifier identity on the next line) when independent QA is required;
 - any caveats, open questions, or blockers.
-
-For an optional stable-v2 adoption brief, include the accepted and proposed
-sequence, exact Core commit, manifest and entry digests, trusted publication
-snapshot, intervening compatibility/migration records and withdrawal readback.
-Require a clean baseline, isolated patch checks, no private-file changes,
-independent exact-head QA, named merger and reviewed files-plus-pin rollback.
-A channel result is not readiness, merge or activation authority.
-
-For optional board-local proposal automation, name the protected trusted adapter,
-board policy mode/cadence and opt-in, target/external-resource custody, proposal
-key, exact board base/tree/head, actual required CI names and authenticated
-non-author QA receipt. Record open/declined/unknown-result reconciliation and
-explicit reauthorization separately. Candidate validation has no credentials or
-host write access; the scoped writer never executes candidate code. Adoption
-success requires merged-pin readback. No automatic merge, enrollment or activation.

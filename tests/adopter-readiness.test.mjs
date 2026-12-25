@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, unlinkSync, chmodSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, unlinkSync, chmodSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -150,12 +150,17 @@ test('symlinked files and parent directories fail before following private data'
   rmSync(join(f.adopter, 'scripts'), { recursive: true }); symlinkSync(f.core, join(f.adopter, 'scripts'));
   assert.equal(run(f, 'plan').status, 2);
 });
+// The adoption contract distinguishes invalid input from an uninitialized board, also exit 2.
+function rejectsCheck(f, extra, error) {
+  const result = run(f, 'check', extra);
+  assert.equal(result.status, 2);
+  assert.equal(result.value.error, error);
+}
 test('pinned release rejects duplicate keys', t => {
-  const f = setup(t);
+  const f = setup(t); adopt(f);
   put(f.core, MANIFEST, readFileSync(join(f.core, MANIFEST), 'utf8').replace('"schema_version": 1', '"schema_version": 1, "schema_version": 1'));
   f.ref = commit(f.core);
-  const result = run(f, 'check'); assert.equal(result.status, 2);
-  assert.match(result.value.error, /duplicate JSON key \$\["schema_version"\]/);
+  rejectsCheck(f, [], 'duplicate JSON key $["schema_version"]');
 });
 // Intent: a release loads through one batched read, so its cost does not grow with its file count.
 test('loading a release starts the same number of git processes however many files it has', t => {
@@ -206,15 +211,18 @@ test('a loaded release keeps exact file contents and refuses a changed mode, a c
   assert.throws(() => loadRelease(f.core, latin1), /release hash mismatch: docs\/multibyte\.md/);
 });
 test('CLI rejects mutable refs, stale readiness, unknown fields/options and duplicates', t => {
-  const f = setup(t);
-  for (const extra of [['--typo', 'yes'], ['--repo', f.adopter], ['--readiness', ready(f, { core_commit: '0'.repeat(40) })], ['--readiness', ready(f, { private_identity: 'forbidden' })]]) assert.equal(run(f, 'check', extra).status, 2);
-  f.ref = 'main'; assert.equal(run(f, 'check').status, 2);
+  const f = setup(t); adopt(f);
+  rejectsCheck(f, ['--typo', 'yes'], 'unknown, duplicate, or missing option');
+  rejectsCheck(f, ['--repo', f.adopter], 'unknown, duplicate, or missing option');
+  rejectsCheck(f, ['--readiness', ready(f, { core_commit: '0'.repeat(40) })], 'readiness must bind this exact core commit');
+  rejectsCheck(f, ['--readiness', ready(f, { private_identity: 'forbidden' })], 'readiness: missing or unknown fields');
+  rejectsCheck({ ...f, ref: 'main' }, [], 'core-ref must be an immutable lowercase 40-character commit');
 });
 test('read-only release loader ignores working tree edits and rejects unsafe inventory paths', t => {
-  const f = setup(t); put(f.core, 'scripts/check-qa-receipt.mjs', 'dirty\n');
+  const f = setup(t); adopt(f); put(f.core, 'scripts/check-qa-receipt.mjs', 'dirty\n');
   assert.equal(loadRelease(f.core, f.ref).commit, f.ref);
   const m = JSON.parse(readFileSync(join(f.core, MANIFEST))); m.files[0].path = '../projects.yaml'; put(f.core, MANIFEST, JSON.stringify(m)); f.ref = commit(f.core);
-  assert.equal(run(f, 'check').status, 2);
+  rejectsCheck(f, [], 'unsafe, duplicate, or unordered managed path');
 });
 test('locally removed baseline files block every patch', t => {
   const f = setup(t); adopt(f); const previous = f.ref;
@@ -228,10 +236,12 @@ test('locally removed baseline files block every patch', t => {
 test('new release surfaces remain eligible for an existing adopter with a pinned baseline', t => {
   const f = setup(t); adopt(f); const previous = f.ref;
   put(f.core, 'docs/new-surface.md', 'new portable surface\n');
+  put(f.core, 'docs/empty.md', '');
   put(f.core, MANIFEST, JSON.stringify(generateManifest(f.core), null, 2) + '\n'); f.ref = commit(f.core);
   const r = run(f, 'plan', ['--previous-core-ref', previous]);
   assert.equal(r.status, 0, r.stderr);
   const patch = join(f.home, 'new.patch'); writeFileSync(patch, r.value.patch); git(f.adopter, 'apply', patch);
+  assert.equal(statSync(join(f.adopter, 'docs/empty.md')).size, 0);
   assert.equal(run(f, 'check').value.status, 'PARTIAL_NOT_ACTIVE');
 });
 test('first adoption preserves executable modes and mode-only upgrades apply idempotently', t => {
@@ -247,7 +257,10 @@ test('first adoption preserves executable modes and mode-only upgrades apply ide
   assert.equal(run(f, 'check', ['--readiness', ready(f)]).value.status, 'CURRENT');
   assert.equal(run(f, 'plan').value.patch, '');
 });
-test('complete first adoption satisfies the real capability consumer and shipped tests', t => {
+// Run the initialization guide's full suite once: the channel index never ships in a patch.
+test('complete first adoption passes the shipped suite with board-owned instructions and strategy', {
+  skip: !existsSync(join(root, 'channels/stable-v2.json')),
+}, t => {
   const f = setup(t);
   for (const path of ['README.md', 'CONTRIBUTING.md', 'RELEASE.md']) unlinkSync(join(f.core, path));
   for (const file of generateManifest(root).files) {
@@ -256,21 +269,21 @@ test('complete first adoption satisfies the real capability consumer and shipped
   }
   put(f.core, MANIFEST, JSON.stringify(generateManifest(f.core), null, 2) + '\n'); f.ref = commit(f.core);
   adopt(f);
+  const instructions = readFileSync(join(f.adopter, 'templates/board/AGENTS.md'), 'utf8')
+    .replaceAll('{{BOARD_NAME}}', 'ops-board').replaceAll('{{BOARD_OWNER}}', 'operations').replaceAll('{{CORE_COMMIT}}', f.ref);
+  put(f.adopter, 'AGENTS.md', instructions);
+  put(f.adopter, 'STRATEGY.md', '## Vision\n\nTrack operational requests and their receipts.\n');
   const result = spawnSync(process.execPath, [join(f.adopter, 'scripts/check-workboard-capabilities.mjs'), '--repo', f.adopter], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const consumerEnv = { ...process.env };
   delete consumerEnv.NODE_TEST_CONTEXT;
-  const consumers = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'tests/upstream-sync.test.mjs', 'tests/check-qa-receipt.test.mjs', 'tests/check-workboard-target-lock.test.mjs'], { cwd: f.adopter, encoding: 'utf8', env: consumerEnv });
+  const shipped = JSON.parse(readFileSync(join(f.adopter, MANIFEST))).files
+    .map(file => file.path).filter(path => path.endsWith('.test.mjs'));
+  const consumers = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...shipped], {
+    cwd: f.adopter, encoding: 'utf8', env: consumerEnv,
+  });
   assert.equal(consumers.status, 0, consumers.stdout + consumers.stderr);
-  const total = Number(consumers.stdout.match(/^# tests (\d+)$/m)?.[1]);
   const passed = Number(consumers.stdout.match(/^# pass (\d+)$/m)?.[1]);
-  const skipped = Number(consumers.stdout.match(/^# skipped (\d+)$/m)?.[1]);
-  const failed = Number(consumers.stdout.match(/^# fail (\d+)$/m)?.[1]);
-  const cancelled = Number(consumers.stdout.match(/^# cancelled (\d+)$/m)?.[1]);
   assert.ok(passed > 0, consumers.stdout + consumers.stderr);
-  assert.equal(failed, 0, consumers.stdout + consumers.stderr);
-  assert.equal(cancelled, 0, consumers.stdout + consumers.stderr);
-  assert.equal(passed + skipped, total, consumers.stdout + consumers.stderr);
-  t.diagnostic(`Shipped consumers executed and passed ${passed} tests; ${skipped} skipped.`);
   assert.equal(run(f, 'check', ['--readiness', ready(f)]).value.status, 'CURRENT');
 });

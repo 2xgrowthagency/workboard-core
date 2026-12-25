@@ -3,14 +3,12 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadRelease, planUpgrade, LEGACY_COMPAT_PATHS } from './workboard-adopter.mjs';
+import { loadRelease, planUpgrade, LEGACY_COMPAT_PATHS, SHA, HASH, requireThat as ensure, keys } from './workboard-adopter.mjs';
 import { validateRecord } from './check-upstream-sync.mjs';
 import { parseJsonWithoutDuplicateKeys as parseJSON, validateCapabilityManifest } from './check-workboard-capabilities.mjs';
 
 export const ORIGIN = 'https://github.com/2xgrowthagency/workboard-core';
 export const INDEX = 'channels/stable-v2.json';
-const SHA = /^[a-f0-9]{40}$/;
-const HASH = /^[a-f0-9]{64}$/;
 const COMMON = ['schema_version', 'kind', 'sequence', 'previous_entry_sha256'];
 const RELEASE = ['commit', 'manifest_sha256', 'release', 'protocol_version', 'compatibility', 'source_reference', 'migrations'];
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -20,11 +18,6 @@ export function canonical(value) {
   return JSON.stringify(value);
 }
 export const entryDigest = entry => digest(canonical(entry));
-function ensure(ok, reason) { if (!ok) throw new Error(reason); }
-function keys(value, names, label) {
-  ensure(value && typeof value === 'object' && !Array.isArray(value)
-    && Object.keys(value).sort().join('|') === [...names].sort().join('|'), `${label}: missing or unknown fields`);
-}
 export function git(core, ...args) {
   const r = spawnSync('git', ['--no-replace-objects', '-C', core, ...args], {
     encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,

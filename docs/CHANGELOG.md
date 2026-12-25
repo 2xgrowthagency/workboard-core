@@ -12,6 +12,11 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Choose the right board before setup.** Quick setup creates a manual board
+  with no in-place upgrade. For supervision or managed updates, use the
+  [full setup guide](new-workboard-initialization.md). It checks Git before
+  edits and after pushing. The shipped tests now accept board-specific
+  instructions and strategy. Existing boards need no configuration changes.
 - **Load each release with fewer Git commands.** Update checks and proposals
   now read all of a release’s files at once instead of starting Git for each
   file. They finish sooner and use less computing power. The same hash, file

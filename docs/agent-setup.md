@@ -121,13 +121,12 @@ gh api -X POST user/repos \
   -F has_issues=true \
   -F auto_init=false \
   -f description='Private Workboard board set up from Workboard Core' \
-  --jq '[.full_name, .private, .html_url] | @tsv'
+  --jq '[.id, .full_name, .private, .html_url] | @tsv'
 ```
 
 The description marks the repository as this setup's own, so a retry can
 resume it. Expect `private` to be `true` and the full name to be
-`<OWNER>/<NAME>`; otherwise stop. Record the response's `id` as `<REPO_ID>`
-(add `.id` to the `--jq` list).
+`<OWNER>/<NAME>`; otherwise stop. Record the response's `id` as `<REPO_ID>`.
 
 - **HTTP 422 (name already exists):** stop. The name may belong to a repository
   the operator cannot see.
@@ -258,6 +257,7 @@ Tell the operator, briefly:
   `AGENTS.md` and the Core pin;
 - that nothing else was installed: no CI, webhooks, scheduled jobs or
   automatic dispatch;
+- that it is a manual board with no in-place upgrade to managed Core updates;
 - the next step: open a first issue with the **Workboard brief** template, for
   example a harmless read-only `scout` brief with `Merger: NONE`.
 
@@ -276,19 +276,20 @@ repository and every later step skips what is already correct.
 
 ## Optional integrations
 
-Set these up only when the operator asks for one by name after the board
-exists, each as its own reviewed change on the board with the operator's
-explicit approval. None is needed to use the board.
+This three-file board supports manual issue tracking only. It has no in-place
+upgrade to a full Core installation or Core update proposals. Its README pin
+identifies the template source, not a managed release. Do not apply a Core
+patch over it. For supervised execution or managed upgrades, start a separate
+[full board](new-workboard-initialization.md) in an empty private repository.
+Leave the existing board and its issues intact.
 
-- **Supervised local execution:** follow
-  [initialize an operator workboard](new-workboard-initialization.md), including
-  the no-write smoke brief, before any automatic dispatch.
+Set up an integration only when the operator asks for it by name after the
+board exists. Each needs its own reviewed change on the board with explicit
+operator approval. None is needed to use the board.
+
 - **Webhook relay:** register a GitHub webhook only after the operator confirms
   the recipient URL and the events and data it receives; never invent a
   recipient.
 - **Shared company guidance:** an organization that keeps policies in a
   governance repository, such as 2x Growth Agency's `2x-agent-os`, enrolls a
   board through that repository's own opt-in procedure.
-- **Core release discovery and update proposals:** see the
-  [stable v2 channel](stable-v2-channel.md) and
-  [board update proposals](board-update-proposals.md).

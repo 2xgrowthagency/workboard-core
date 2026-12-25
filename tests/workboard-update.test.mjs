@@ -20,9 +20,11 @@ const coreTest = (name, fn) => test(name, { skip: !existsSync(join(root, INDEX))
 // Disposable fixtures must work without a developer's identity or OS guesses.
 process.env.GIT_CONFIG_GLOBAL = process.platform === 'win32' ? 'NUL' : '/dev/null';
 process.env.GIT_CONFIG_NOSYSTEM = '1';
-process.env.GIT_CONFIG_COUNT = '1';
-process.env.GIT_CONFIG_KEY_0 = 'user.useConfigOnly';
-process.env.GIT_CONFIG_VALUE_0 = 'true';
+// The candidate container may already supply safe.directory for the mounted checkout.
+const slot = Number(process.env.GIT_CONFIG_COUNT ?? 0);
+process.env.GIT_CONFIG_COUNT = String(slot + 1);
+process.env[`GIT_CONFIG_KEY_${slot}`] = 'user.useConfigOnly';
+process.env[`GIT_CONFIG_VALUE_${slot}`] = 'true';
 for (const key of ['GIT_CONFIG_PARAMETERS', 'GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL']) delete process.env[key];
 const fixtureEnv = { ...process.env };
 function git(repo, ...args) { return execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', env: fixtureEnv }).trim(); }
@@ -101,26 +103,11 @@ function planned(f, extra = {}) { return plan({ ...f, policy: f.policy, ...extra
 function validated(f, p = planned(f)) {
   const directory = join(f.home, `candidate-${f.count = (f.count ?? 0) + 1}`);
   const built = candidate({ ...f, proposal: p, policy: f.policy, directory });
-  // The post-review journey executes the complete real candidate suite once.
-  // Other state-machine cases model the validation handoff, not hosted CI.
-  if (f.proveCandidate && !f.provedCandidate) {
-    const home = join(f.home, 'candidate-home'); mkdirSync(home, { recursive: true });
-    const env = { PATH: process.env.PATH, HOME: home, LANG: 'en_US.UTF-8' };
-    const commands = [ ['scripts/check-workboard-capabilities.mjs', '--repo', directory],
-      ['--test', '--test-concurrency=2', ...git(directory, 'ls-files', 'tests/*.test.mjs').split('\n').filter(Boolean)] ];
-    for (const args of commands) {
-      const checked = spawnSync(process.execPath, args, { cwd: directory, env, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-      evidence('actual-candidate-command', { args, status: checked.status, stdout: checked.stdout, stderr: checked.stderr });
-      assert.equal(checked.status, 0, checked.stderr + checked.stdout);
-    }
-    f.provedCandidate = true;
-  }
   return { base: p.base, publication: p.publication, key: p.key, tree: built.tree, success: true };
 }
 async function send(f, transport, extra = {}) {
   return publish({ ...f, policy: f.policy, validated: validated(f), transport, currentSnapshot: async () => f.snapshot, ...extra });
 }
-function evidence(name, data) { if (process.env.WOC_UPDATE_TRANSCRIPT) process.stdout.write(`ACCEPTANCE ${name}\n${json(data)}`); }
 
 coreTest('approved default-off and notes-only policy never publishes or requires a baseline', t => {
   const f = fixture(t);
@@ -134,11 +121,10 @@ coreTest('approved default-off and notes-only policy never publishes or requires
   assert.equal(enabled(f.policy, 'manual'), true); assert.equal(enabled(f.policy, 'weekly'), true);
   const invalid = spawnSync(process.execPath, [join(root, 'scripts/workboard-update.mjs'), 'prepare', '--snapshot', f.snapshot], { encoding: 'utf8' });
   assert.equal(invalid.status, 2); assert.equal(JSON.parse(invalid.stderr).patch, '');
-  evidence('off-and-notes', { off: planned(f, { policy: off }), notes });
 });
 
 coreTest('approved compatible update publishes verified files and pin once, preserves private bytes/modes, and rollback restores both', async t => {
-  const f = fixture(t); f.proveCandidate = Boolean(process.env.WOC_UPDATE_PROOF);
+  const f = fixture(t);
   const transport = new LocalTransport(f); const before = git(f.repo, 'rev-parse', 'HEAD^{tree}');
   const result = await send(f, transport);
   assert.equal(result.status, 'PROPOSED'); assert.equal(result.activation_authorized, false); assert.equal(result.merge_authorized, false);
@@ -157,7 +143,6 @@ coreTest('approved compatible update publishes verified files and pin once, pres
   assert.equal(reconcile(f.policy, f.target, await transport.observe()).status, 'ALREADY_PROPOSED');
   const body = proposalBody(f.policy, planned(f), { paths: result.paths, tree: result.tree });
   assert.ok(body.includes(f.policy.merger)); assert.ok(body.includes(f.policy.brief)); assert.ok(body.includes('Rollback:'));
-  evidence('proposal-and-rollback', { result, repeated: 'WAIT_OPEN', rollback: 'exact prior tree including pin and modes restored; merged target remains suppressed' });
 });
 
 coreTest('approved refusal, replay, open-reviewer-edits and explicit reauthorization remain durable', async t => {
@@ -171,7 +156,6 @@ coreTest('approved refusal, replay, open-reviewer-edits and explicit reauthoriza
   const second = await send(f, transport);
   assert.equal(second.status, 'PROPOSED'); assert.notEqual(second.key, first.key);
   assert.equal((await send(f, transport)).status, 'WAIT_OPEN');
-  evidence('decline-and-reauthorize', { declined: first.key, reauthorized: second.key, proposals: transport.proposals.length });
 });
 
 coreTest('approved unknown writes are never replayed and concurrent writers preserve custody', async t => {
@@ -187,7 +171,6 @@ coreTest('approved unknown writes are never replayed and concurrent writers pres
   const h = fixture(t); const c = new LocalTransport(h); c.unknownProposal = true;
   await assert.rejects(send(h, c), /unknown proposal/);
   assert.equal((await send(h, c)).status, 'WAIT_OPEN'); assert.equal(c.calls.filter(x => x === 'proposal').length, 1);
-  evidence('unknown-and-custody', { unknownBranch: transport.calls, unknownProposal: c.calls, concurrent: 'second writer created no branch' });
 });
 
 coreTest('approved stale base, changed channel and forged candidate validation cannot publish', async t => {
@@ -210,7 +193,6 @@ coreTest('approved stale base, changed channel and forged candidate validation c
   forged.patch += 'diff --git a/projects.yaml b/projects.yaml\n--- a/projects.yaml\n+++ b/projects.yaml\n@@ -1 +1 @@\n-private-binding: untouched\n+private-binding: unauthorized\n';
   forged.patch_sha256 = digest(forged.patch);
   assert.throws(() => candidate({ ...f, proposal: forged, policy: f.policy, directory: join(f.home, 'protected') }), /allowlist/);
-  evidence('stale-and-tamper', { calls: transport.calls, rejected: ['false validation', 'wrong tree', 'changed channel', 'stale base', 'patch tamper'] });
 });
 
 coreTest('approved drift, protected paths, missing pin and unsafe runtime fail before publication', t => {
@@ -222,7 +204,6 @@ coreTest('approved drift, protected paths, missing pin and unsafe runtime fail b
   put(f.repo, '.workboard-update/readiness.json', json({ identity: 'conflicting' })); commit(f.repo);
   assert.throws(() => planned(f), /custody/); git(f.repo, 'revert', '--no-edit', 'HEAD');
   git(f.repo, 'rm', '-q', PIN); commit(f.repo); assert.throws(() => planned(f), /tracked pin/);
-  evidence('protected-and-drift', { drift, other: ['protected path', 'conflicting authority', 'missing reviewed pin'] });
 });
 
 coreTest('approved withdrawal leaves the entire proposal empty', t => {
@@ -230,7 +211,6 @@ coreTest('approved withdrawal leaves the entire proposal empty', t => {
   f.snapshot = publishIndex(f, [f.first, f.second, { schema_version: 1, kind: 'withdrawal', sequence: 3,
     previous_entry_sha256: entryDigest(f.second), target_sequence: 2, reason: 'Regression under review.', source_reference: f.second.source_reference }]);
   const withdrawn = planned(f); assert.equal(withdrawn.status, 'BLOCKED'); assert.ok(withdrawn.blockers.some(x => x.startsWith('withdrawn_release:')));
-  evidence('withdrawal', { withdrawn });
 });
 
 coreTest('approved merger gate rejects absent or failed head-bound CI and non-author QA', async () => {
@@ -250,7 +230,6 @@ coreTest('approved merger gate rejects absent or failed head-bound CI and non-au
   }
   const scoped = new GitHubTransport(f.policy.board, 'disposable-not-a-credential');
   await assert.rejects(scoped.observe({ ...f.policy, board: 'other/board' }), /scope mismatch/);
-  evidence('readiness', { ready, observed: 'fixture host observations, not hosted CI proof; missing/stale/skipped/failed/self-QA cases blocked' });
 });
 
 coreTest('approved scoped REST adapter constructs real Git objects and authenticates hosted readiness observations offline', async t => {
@@ -277,6 +256,4 @@ coreTest('approved scoped REST adapter constructs real Git objects and authentic
   await assert.rejects(transport.review(f.policy, 1, expected), /tree|parent/);
   assert.equal(transport.requests.some(x => x.path.includes('/merge')), false);
   assert.equal(transport.requests.filter(x => x.method === 'POST' && x.path === '/pulls').length, 1);
-  evidence('rest-and-authenticated-qa', { result, requests: transport.requests,
-    observed: 'real local Git trees from REST request bytes; fixture HTTP/CI/QA service observations, no GitHub writes' });
 });

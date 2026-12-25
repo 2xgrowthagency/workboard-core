@@ -6,7 +6,10 @@ To have an agent create a lightweight private board from its name alone, use
 [agent setup](agent-setup.md). Use this guide when creating a new private
 `<operator>-workboard` repository grounded in Workboard Core by hand, or when
 preparing supervised execution. It separates repository preparation from live
-dispatch activation so new boards stay safe and auditable.
+dispatch activation so new boards stay safe and auditable. Quick setup creates a
+manual issue board, not a checkout of Core. There is no supported in-place
+conversion to a full board. For supervised setup, start with a separate empty
+private repository, Git and Node.js 22.
 
 ## Recommended Repository Shape
 
@@ -19,20 +22,23 @@ artifacts. An independent private repository keeps that state isolated under
 its own access policy. Fork ancestry is not required by the protocol,
 capability manifest, or synchronization validator.
 
-Retain a read-only reference to the adopted Workboard Core commit or release so
-future upgrades stay auditable:
-
-Before pushing, confirm `<PRIVATE_OPERATOR_WORKBOARD_REPO_URL>` is an empty
-private repository you own. A full copy includes Core's
-`.github/workflows/tests.yml`, which uses a hosted runner label; replace or
-remove it unless your organization approves that runner.
+For a full board, confirm `<PRIVATE_OPERATOR_WORKBOARD_REPO_URL>` is an empty
+private repository you own. Run Git preflight against Core **before** changing
+remotes or files. Stop unless it returns `READY` or `UPDATED`.
 
 ```bash
 git clone https://github.com/2xgrowthagency/workboard-core.git <OPERATOR_WORKBOARD_DIR>
 cd <OPERATOR_WORKBOARD_DIR>
+node scripts/check-workboard-git-preflight.mjs --repo "$PWD"
+```
+
+Save the printed `HEAD` as the adopted Core commit. Keep `core` for read-only
+reference and verify the new `origin` before the first push in Phase 1:
+
+```bash
 git remote rename origin core
 git remote add origin <PRIVATE_OPERATOR_WORKBOARD_REPO_URL>
-git push -u origin main
+git remote -v
 ```
 
 For lightweight manual boards that only track GitHub issues and links without
@@ -56,41 +62,46 @@ Before opening real work, record who fills each role in a private copy of
 - **Merger:** named merge authority per target repository (for example, repo
   mate, outer-loop merger under standing rules, or human operator).
 
-Keep real operator identities, local paths, and standing overrides in the
-private `<operator>-workboard` repo—never in public Workboard Core. Keep
-credentials and tokens out of Git in both.
+Keep operator identities and standing overrides in the private board only.
+Keep machine-local paths, credentials and tokens out of Git in both repositories.
 
 ## Phase 1: Prepare the Private Repository
 
-1. Record the adopted Workboard Core release or full 40-character commit SHA.
+1. Record the Core release or full 40-character commit SHA in a private copy of
+   the [initialization record](../templates/workboard-initialization-record.md)
+   under `adopter/`. Keep the managed templates and `README.md` unchanged.
 2. Write the operator board's own `AGENTS.md` (150–500 words) and `STRATEGY.md`
    (`## Vision`), tailored to that operator's scope. Do not copy another
    operator's private rules or project paths.
 3. Fill out a private copy of
    [`templates/local-operator-setup.md`](../templates/local-operator-setup.md)
-   with verified target repositories, standing holds, and dispatch transport.
+   under `adopter/` with verified targets, standing holds and dispatch transport.
    After setup, you can use **Tools and Subscriptions** and **Left Out on Purpose**
    to distinguish available tools from intentional gaps.
 4. Keep recurring dispatch or automated polling **disabled** until the no-write
-   smoke brief passes.
+   smoke brief passes. Before the first push of a full copy, remove or replace
+   `.github/workflows/tests.yml` unless your organization approves its hosted runner.
 5. If your operator board copies Core validators and manifests, validate the
-   checkout before enabling anything:
+   customized checkout before enabling anything. Stop on any failure:
 
    ```bash
-   node scripts/check-workboard-git-preflight.mjs --repo "$PWD"
    node scripts/check-workboard-capabilities.mjs --repo "$PWD"
    node --test tests/*.test.mjs
    git diff --check
    ```
 
-6. Commit and push the initialized repository.
+6. Review and stage only the intended files, run `git diff --cached --check`,
+   then commit and push the initialized board (`git push -u origin main` for a
+   new full copy). On a full board, rerun Git preflight now, on clean `main`
+   against the private `origin`. Stop unless it returns `READY` or `UPDATED`.
 
 ## Phase 2: Configure Intake and Tailoring Seams
 
 - Enable GitHub Issues on `<operator>-workboard` as the system of record for
   briefs.
-- Use [`templates/issue-brief.md`](../templates/issue-brief.md) (optionally
-  installed as a GitHub issue template in `.github/ISSUE_TEMPLATE/`).
+- Use [`templates/issue-brief.md`](../templates/issue-brief.md) for manual briefs.
+  For GitHub’s issue chooser, copy [the version with front matter](../templates/board/workboard-brief.md)
+  to `.github/ISSUE_TEMPLATE/workboard-brief.md` on the default branch.
 - Do not create a `/tasks/` file queue or mirror briefs into a second task
   tracker.
 - If your organization keeps company policies, shared skills, repository
@@ -141,22 +152,11 @@ and validate with `scripts/check-upstream-sync.mjs`.
 
 ## Optional release discovery
 
-Initialization does not enroll a board in updates. The
-[stable v2 channel](stable-v2-channel.md) starts empty and requires a separately
-reviewed baseline pin matching adopted bytes and modes. Keep update policy and
-readiness private and separate from the updateable pin. V1 boards use the
-non-writing migration report before establishing a clean v2 baseline. Neither a
-channel result nor matching files authorizes activation or dispatch.
+Full boards can opt into [stable v2 discovery](stable-v2-channel.md) and
+[board update proposals](board-update-proposals.md) separately. Setup alone
+neither enrolls a board nor authorizes dispatch.
 
 To receive the shared Agent OS guidance block, follow Agent OS's repository
 opt-in procedure and have the board added to its opted-in repository list. This
 is separate from Core release enrollment and does not authorize update
 proposals, scheduled work, or activation.
-
-The [inactive proposal template](board-update-proposals.md) does not change the
-initialization phases. Enrollment is a separate board-owned review of a promoted
-baseline, protected trusted tooling, default-off policy, runtime custody evidence
-and repository-scoped authority. Notes-only remains valid indefinitely. A weekly
-schedule requires explicit opt-in; installing a guide or instruction pointer does
-not authorize it. Rehearse proposal, refusal, unknown-result reconciliation and
-files-plus-pin rollback on a disposable board before any live pilot.

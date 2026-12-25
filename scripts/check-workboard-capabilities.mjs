@@ -9,7 +9,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const CORE_CAPABILITIES = [
@@ -71,11 +71,6 @@ function rejectUnknownKeys(value, allowed, label, errors) {
   }
 }
 
-function isInside(root, candidate) {
-  const relation = relative(root, candidate);
-  return relation === '' || (!isAbsolute(relation) && relation !== '..' && !relation.startsWith(`..${sep}`));
-}
-
 function repositoryFile(repo, path, label) {
   if (typeof path !== 'string' || !path || isAbsolute(path) || path.includes('\\')) {
     throw new Error(`${label} must be a nonempty repository-relative POSIX path`);
@@ -88,7 +83,6 @@ function repositoryFile(repo, path, label) {
   let current = repo;
   for (let index = 0; index < components.length; index += 1) {
     current = join(current, components[index]);
-    if (!isInside(repo, current)) throw new Error(`${label} must stay inside the repository: ${path}`);
     const metadata = lstatSync(current);
     const componentPath = components.slice(0, index + 1).join('/');
     if (metadata.isSymbolicLink()) {
@@ -100,7 +94,6 @@ function repositoryFile(repo, path, label) {
     }
     if (final && !metadata.isFile()) throw new Error(`${label} must be a regular file: ${path}`);
     const canonical = realpathSync(current);
-    if (!isInside(repo, canonical)) throw new Error(`${label} resolves outside the repository: ${path}`);
     if (canonical !== current) {
       throw new Error(`${label} path component is a noncanonical alias: ${componentPath}`);
     }
@@ -313,9 +306,9 @@ export function validateCapabilityManifest({ repo, manifest, checkDigests = true
   rejectUnknownKeys(manifest.starter_sync, SYNC_KEYS, 'starter_sync', errors);
   const release = manifest.starter_sync?.release;
   const commit = manifest.starter_sync?.commit;
-  const releaseSet = typeof release === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(release);
-  const commitSet = typeof commit === 'string' && COMMIT.test(commit);
-  if (releaseSet === commitSet) errors.push('starter_sync must set exactly one valid release or commit');
+  const releaseSet = commit === null && typeof release === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(release);
+  const commitSet = release === null && typeof commit === 'string' && COMMIT.test(commit);
+  if (releaseSet === commitSet) errors.push('starter_sync must set exactly one valid release or commit and set the other to null');
   validatePublicReference(manifest.starter_sync?.source_reference, 'starter_sync.source_reference', errors);
   try {
     if (files) inventoryFile(files, manifest.starter_sync?.adoption_record);

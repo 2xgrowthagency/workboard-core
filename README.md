@@ -15,7 +15,9 @@ agent asks what to name your workboard, creates it as a private GitHub
 repository under your own account or organization, and returns its link.
 Agents: follow [docs/agent-setup.md](docs/agent-setup.md). You need no clone,
 fork or copy of Core, only a GitHub sign-in allowed to create private
-repositories.
+repositories. Quick setup is for manual tracking only, with no in-place
+upgrade. For supervision or managed Core updates, start with the
+[full setup guide](docs/new-workboard-initialization.md) instead.
 
 ## How the three layers fit together
 

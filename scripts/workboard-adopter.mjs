@@ -16,13 +16,13 @@ export const LEGACY_COMPAT_PATHS = new Set([
   'skills/workboard-control-cycle/SKILL.md',
 ]);
 const COMPATIBILITY = new Set(['backward-compatible', 'behavior-change', 'breaking']);
-const SHA = /^[a-f0-9]{40}$/;
-const HASH = /^[a-f0-9]{64}$/;
+export const SHA = /^[a-f0-9]{40}$/;
+export const HASH = /^[a-f0-9]{64}$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const json = value => `${JSON.stringify(value, null, 2)}\n`;
-function requireThat(ok, message) { if (!ok) throw new Error(message); }
-function keys(value, expected, label) {
+export const json = value => `${JSON.stringify(value, null, 2)}\n`;
+export function requireThat(ok, message) { if (!ok) throw new Error(message); }
+export function keys(value, expected, label) {
   requireThat(value && typeof value === 'object' && !Array.isArray(value), `${label}: expected object`);
   requireThat(Object.keys(value).sort().join('|') === [...expected].sort().join('|'), `${label}: missing or unknown fields`);
 }
@@ -66,7 +66,7 @@ export function validateManifest(m) {
   requireThat(/^ST-\d{3}$/.test(m.release) && SEMVER.test(m.protocol_version), 'invalid release or protocol');
   requireThat(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(issues\/\d+|releases\/tag\/[\w.-]+)$/.test(m.source_reference), 'invalid public source reference');
   requireThat(COMPATIBILITY.has(m.compatibility), 'unsupported compatibility; explicit migration required');
-  requireThat(JSON.stringify(m.adopter_owned) === JSON.stringify(OWNED), 'adopter ownership boundary mismatch');
+  requireThat(JSON.stringify(m.adopter_owned) === JSON.stringify(OWNED), 'adopter ownership boundary mismatch; for ST-024 use workboard-channel.mjs migration');
   requireThat(Array.isArray(m.migrations) && m.migrations.length > 0 && m.migrations.every(p => /^docs\/releases\/[a-z0-9-]+\.md$/.test(p)), 'invalid migration records');
   requireThat(Array.isArray(m.files) && m.files.length > 0, 'missing file inventory');
   let previous = '';
@@ -194,7 +194,7 @@ export function inspectAdopter({ repo, release, attestation }) {
 }
 function patchFile(path, before, after, oldMode, newMode) {
   const header = `diff --git a/${path} b/${path}\n${before === null ? `new file mode ${newMode}\n` : oldMode !== newMode ? `old mode ${oldMode}\nnew mode ${newMode}\n` : ''}`;
-  if (before !== null && before.equals(after)) return header;
+  if (before === null ? after.length === 0 : before.equals(after)) return header;
   const oldLines = before === null ? [] : before.toString().split('\n');
   const newLines = after.toString().split('\n');
   requireThat((before === null || oldLines.at(-1) === '') && newLines.at(-1) === '', `patch requires newline-terminated text: ${path}`);
@@ -209,7 +209,6 @@ export function planUpgrade({ repo, release, previous, attestation }) {
   const adopterManifest = bytesAt(repo, MANIFEST);
   const adoptedPaths = adopterManifest && !blockers.includes('invalid_adopter_manifest')
     ? new Set(parseJSON(adopterManifest.toString()).files.map(file => file.path)) : new Set();
-  const workshop = [];
   const patches = [];
   if (previous) for (const path of previous.files.keys()) if (!release.files.has(path)) blockers.push(`removed_surface_requires_migration:${path}`);
   for (const difference of report.differences) {
@@ -224,10 +223,9 @@ export function planUpgrade({ repo, release, previous, attestation }) {
       || (before.equals(after) && oldMode === newMode)
       || (baseline && before.equals(baseline) && oldMode === previous.modes.get(path));
     if (!recognized) { blockers.push(`unrecognized_local_content:${path}`); continue; }
-    if (path.startsWith('skills/')) { workshop.push({ path, expected_sha256: sha(after), expected_mode: newMode, reason: 'Workshop proposal/apply receipt required' }); continue; }
     patches.push(patchFile(path, before, after, oldMode, newMode));
   }
-  return { ...report, status: blockers.length ? 'BLOCKED' : report.differences.length ? 'UPGRADE_REQUIRED' : report.status, blockers, workshop, previous_core_commit: previous?.commit ?? null, changes: report.differences.map(d => d.path), patch: blockers.length ? '' : patches.join(''), activation_authorized: false };
+  return { ...report, status: blockers.length ? 'BLOCKED' : report.differences.length ? 'UPGRADE_REQUIRED' : report.status, blockers, workshop: [], previous_core_commit: previous?.commit ?? null, changes: report.differences.map(d => d.path), patch: blockers.length ? '' : patches.join(''), activation_authorized: false };
 }
 function args(argv) {
   const [command, ...rest] = argv;

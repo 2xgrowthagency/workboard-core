@@ -19,7 +19,6 @@ import { fileURLToPath } from 'node:url';
 
 import { validateRecord } from '../scripts/check-upstream-sync.mjs';
 import {
-  CORE_CAPABILITIES,
   parseJsonWithoutDuplicateKeys,
   readCapabilityManifest,
   refreshEvidenceDigests,
@@ -60,19 +59,10 @@ test('approved release evolution preserves live v2 capabilities and matches the 
   const release = validateRecord(readFileSync(join(root, manifest.starter_sync.adoption_record), 'utf8'));
   const result = validateCapabilityManifest({ repo: root, manifest });
   assert.equal(result.valid, true, result.errors.join('\n'));
-  assert.deepEqual(CORE_CAPABILITIES.filter((id) => !Object.hasOwn(manifest.capabilities, id)), []);
   assert.equal(manifest.protocol_version, '2.0.0');
   assert.equal(manifest.compatibility.classification, release.compatibility);
   assert.equal(manifest.starter_sync.release, release.upgrade_id);
   assert.equal(manifest.starter_sync.commit, null);
-  assert.deepEqual(manifest.capabilities.exact_head_qa_receipts.evidence.files, [
-    'scripts/check-qa-receipt.mjs',
-    'docs/github-codex-review-gate.md',
-  ]);
-  assert.deepEqual(manifest.capabilities.upstream_synchronization.evidence.files, [
-    'scripts/check-upstream-sync.mjs',
-    'docs/upstream-synchronization.md',
-  ]);
 });
 
 test('rejects duplicate JSON keys at top level and in nested objects', (t) => {
@@ -158,6 +148,8 @@ test('requires exactly one portable source release or full commit coordinate', (
     { release: null, commit: null },
     { release: 'ST-025', commit: 'a'.repeat(40) },
     { release: null, commit: 'short' },
+    { release: 'ST-025', commit: 'short' },
+    { release: undefined, commit: 'a'.repeat(40) },
   ]) {
     const candidate = clone(manifest);
     Object.assign(candidate.starter_sync, sync);

@@ -25,12 +25,6 @@ const COMPATIBILITY_VALUES = new Set([
 ]);
 
 const PORTABLE_TEXT = /^(?:README\.md|CONTRIBUTING\.md|RELEASE\.md|STRATEGY\.md|docs\/.*\.md|templates\/.*\.md)$/;
-const CHECKER_FILES = new Set([
-  'docs/upstream-synchronization.md',
-  'scripts/check-upstream-sync.mjs',
-  'tests/upstream-sync.test.mjs',
-]);
-
 const PROHIBITED = [
   ['user-specific absolute path', /(?:^|[\s"'=(])\/(?:Users|home)\/(?!YOU(?:\/|\b)|<[^>]+>(?:\/|\b))[^\s`"')]+/i],
   ['Windows user profile path', /\b[A-Z]:\\Users\\[^\s`"']+/i],
@@ -39,9 +33,9 @@ const PROHIBITED = [
   ['saved automation identifier', /\b(?:automation|schedule)[_-]?id\s*[:=]\s*[A-Za-z0-9][A-Za-z0-9_-]{5,}\b/i],
   ['host-local UUID identifier', /\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/i],
   ['private identity value', /\b(?:private|customer|operator|person|company|project)[_-]?name\s*[:=]\s*(?!<)[^\s#][^\r\n]*/i],
-  ['private email identity', /\b[A-Z0-9._%+-]+@(?!example\.(?:com|org|net)\b)[A-Z0-9.-]+\.[A-Z]{2,}\b/i],
+  ['private email identity', /\b(?!git@github\.com:[\w.-]+\/)[A-Z0-9._%+-]+@(?!example\.(?:com|org|net)\b)[A-Z0-9.-]+\.[A-Z]{2,}\b/i],
   ['credential or token value', /\b(?:password|api[_ -]?key|access[_ -]?token|secret)\s*[:=]\s*(?!<|redacted\b|none\b)\S+/i],
-  ['known token format', /\b(?:ghp|github_pat|xox[baprs]|sk)-?[_A-Za-z0-9-]{8,}\b/],
+  ['known token format', /\b(?:(?:ghp|github_pat|xox[baprs])-?|sk[-_])[_A-Za-z0-9-]{8,}\b/],
   ['private key material', /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],
   ['local database or session assumption', /(?:\.codex\/|CODEX_THREAD_ID|session[_-]?(?:index|store|database)|\b[\w.-]+\.(?:db|sqlite|sqlite3)\b|\b(?:local[_ -]?database|database[_ -]?(?:row|file))\b)/i],
 ];
@@ -85,18 +79,13 @@ function canonicalRepo(requestedPath) {
   return requested;
 }
 
-function normalizeRecordPath(repo, recordPath) {
+function normalizeRecordPath(recordPath) {
   if (isAbsolute(recordPath)) throw new Error('record must be repository-relative');
   const normalized = recordPath.replaceAll('\\', '/');
   if (!/^docs\/releases\/[^/]+\.md$/.test(normalized)) {
     throw new Error('record must be a Markdown file directly under docs/releases');
   }
-  const absolute = resolve(repo, normalized);
-  const relation = relative(repo, absolute);
-  if (!relation || relation.startsWith(`..${sep}`) || relation === '..') {
-    throw new Error('record must stay inside the repository');
-  }
-  return { normalized, absolute };
+  return normalized;
 }
 
 function isInside(root, candidate) {
@@ -175,19 +164,19 @@ export function validateRecord(source) {
   return record;
 }
 
-function listLines(source) {
-  return source.split(/\r?\n/).filter(Boolean);
+function listPaths(source) {
+  return source.split('\0').filter(Boolean);
 }
 
 function snapshot(repo, base) {
   git(repo, ['rev-parse', '--verify', `${base}^{commit}`]);
-  const staged = listLines(git(repo, ['diff', '--cached', '--no-ext-diff', '--name-only', '--diff-filter=ACMRT', base, '--']));
-  const unstaged = listLines(git(repo, ['diff', '--no-ext-diff', '--name-only', '--diff-filter=ACMRT', '--']));
-  const untracked = listLines(git(repo, ['ls-files', '--others', '--exclude-standard']));
+  const staged = listPaths(git(repo, ['diff', '--cached', '--no-ext-diff', '--name-only', '-z', '--diff-filter=ACMRT', base, '--']));
+  const unstaged = listPaths(git(repo, ['diff', '--no-ext-diff', '--name-only', '-z', '--diff-filter=ACMRT', '--']));
+  const untracked = listPaths(git(repo, ['ls-files', '-z', '--others', '--exclude-standard']));
   const useIndex = staged.length > 0;
   const compared = useIndex
     ? staged
-    : listLines(git(repo, ['diff', '--no-ext-diff', '--name-only', '--diff-filter=ACMRT', base, '--']));
+    : listPaths(git(repo, ['diff', '--no-ext-diff', '--name-only', '-z', '--diff-filter=ACMRT', base, '--']));
   return {
     useIndex,
     mixed: useIndex && (unstaged.length > 0 || untracked.length > 0),
@@ -196,21 +185,23 @@ function snapshot(repo, base) {
 }
 
 function addedLines(repo, base, path, useIndex) {
-  const untracked = useIndex ? '' : git(repo, ['ls-files', '--others', '--exclude-standard', '--', path]).trim();
-  if (untracked === path) return readFileSync(resolve(repo, path), 'utf8').split(/\r?\n/);
+  const untracked = !useIndex && git(repo, ['ls-files', '-z', '--others', '--exclude-standard', '--', path]);
+  if (untracked === `${path}\0`) return readFileSync(resolve(repo, path), 'utf8').split(/\r?\n/);
   const args = ['diff'];
   if (useIndex) args.push('--cached');
   args.push('--no-ext-diff', '--no-color', '--unified=0', base, '--', path);
-  const diff = git(repo, args);
-  return diff
-    .split(/\r?\n/)
-    .filter((line) => line.startsWith('+') && !line.startsWith('+++'))
+  // An added line can itself start with ++. Only the pre-hunk +++ line is metadata.
+  const lines = git(repo, args).split(/\r?\n/);
+  const firstHunk = lines.findIndex(line => line.startsWith('@@ '));
+  if (firstHunk < 0) return [];
+  return lines.slice(firstHunk + 1)
+    .filter(line => line.startsWith('+'))
     .map((line) => line.slice(1));
 }
 
 export function validateUpstreamSync({ repo, base, recordPath }) {
   const canonicalRoot = realpathSync(resolve(repo));
-  const normalizedRecord = normalizeRecordPath(canonicalRoot, recordPath).normalized;
+  const normalizedRecord = normalizeRecordPath(recordPath);
   const current = snapshot(canonicalRoot, base);
   const { files, useIndex } = current;
   const errors = [];
@@ -270,7 +261,7 @@ export function validateUpstreamSync({ repo, base, recordPath }) {
     }
   }
 
-  for (const path of files.filter((candidate) => validFiles.has(candidate) && PORTABLE_TEXT.test(candidate) && !CHECKER_FILES.has(candidate))) {
+  for (const path of files.filter((candidate) => validFiles.has(candidate) && PORTABLE_TEXT.test(candidate) && candidate !== 'docs/upstream-synchronization.md')) {
     const lines = addedLines(canonicalRoot, base, path, useIndex);
     for (let index = 0; index < lines.length; index += 1) {
       for (const [label, pattern] of PROHIBITED) {

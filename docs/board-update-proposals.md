@@ -121,7 +121,7 @@ checked before candidate construction. No-change results build nothing. A pin,
 local drift, withdrawal, breaking/intervening migration, tampered payload,
 unsafe runtime or unknown format blocks without a candidate patch.
 
-`prepare` applies the reader's patch with `git apply --check` in a new disposable
+`prepare` applies the reader's patch with `git apply` in a new disposable
 clone, adds the new pin, verifies every released file's bytes and modes and
 rejects changes outside the exact allowlist. The resulting tree includes the
 managed files, release manifest and pin atomically. Private files are unchanged.
@@ -232,13 +232,3 @@ success. Leave incomplete readback unresolved; never record success or dispatch.
    recovery. Keep dispatch disabled while migration or rollback is unresolved;
    only the operator can resume runtime. Resuming proposals needs reviewed
    policy and current runtime evidence; rollback itself never enables anything.
-
-## Offline proof scope
-
-Core's disposable tests use actual Core payloads/history, Git trees, byte/mode
-comparisons, create-only refs and lock compare-and-swap. A local host transport
-models PR storage and deliberately lost responses; it is not a GitHub service,
-real CI or an independent verifier. Readiness fixture observations test decisions,
-not hosted execution. The inactive workflow's networkless Linux container and
-repository token settings require a separately authorized board pilot before
-rollout. Core tests make no external writes, enroll no board and activate nothing.

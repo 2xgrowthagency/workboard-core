@@ -138,7 +138,10 @@ node scripts/check-workboard-target-lock.mjs \
   --qa-active-locks <QA_ACTIVE_LOCKS>
 ```
 
-  Malformed lock input fails closed (`TARGET_LOCK_STATUS=CHECK_FAILED`).
+  Pass `none` or a quoted, semicolon-separated list of `brief|project|path`
+  records to each lock option. Percent-encode each field separately, for example
+  `--claimed-locks 'B-1|site|%2Frepo' --qa-active-locks none` for project `site`
+  at `/repo`. Malformed lock input fails closed (`TARGET_LOCK_STATUS=CHECK_FAILED`).
 - **External-resource custody:** Git worktrees isolate files, not external
   systems. Ad accounts, billing dashboards, live storefronts, DNS, cloud
   deployments, credentials, and shared browser sessions require explicit
@@ -210,49 +213,10 @@ its own private layer across explicit seams:
 | --- | --- | --- |
 | Live work records | GitHub issues (briefs, labels, comments, receipts). | Concise brief schema (`templates/issue-brief.md`) and intake rules. |
 | Operator identity & approvals | Accountable operator, standing merge rules, held-exception overrides. | Six-role responsibility boundaries and fail-closed default holds. |
-| Project & host bindings | Private `projects.yaml` / local checkout paths / host setup (`templates/local-operator-setup.md`). | Target-lock validator (`scripts/check-workboard-target-lock.mjs`). |
+| Project & host bindings | Private project bindings and host setup; checkout paths stay outside Git (`templates/local-operator-setup.md`). | Target-lock validator (`scripts/check-workboard-target-lock.mjs`). |
 | Dispatch transport | Manual GitHub issues, T3 inbox thread, `fm-inbox`, hosted board, or local supervisor loop. | Transport-neutral brief and receipt handoff contract. |
 | Repo strategy & instructions | Private `AGENTS.md` and `STRATEGY.md`. | Core's own `AGENTS.md` and `STRATEGY.md` (not overwritten on adopters). |
 | Company skills & policies | Consumed from the organization's governance repository, if any, such as `2x-agent-os` (not copied into Core). | Referenced only; never duplicated in Core. |
-
-## Repository layout
-
-```text
-README.md                                 # overview, three-layer map, smoke commands
-STRATEGY.md                               # product intent, vision, permitted future changes
-AGENTS.md                                 # project instructions for this repo
-CONTRIBUTING.md                           # contribution and upstream-sync rules
-RELEASE.md                                # release checklist
-workboard-capabilities.json               # machine-readable capability manifest (v2.0.0)
-workboard-adopter-release.json            # pinned adopter release file inventory and hashes
-schemas/
-  workboard-capabilities.schema.json      # JSON Schema for capability manifest
-docs/
-  workboard-workflow.md                   # live operating model and protocol (this file)
-  intake-guide.md                         # writing bounded GitHub-issue briefs
-  github-codex-review-gate.md             # exact-head non-author QA and review gate
-  new-workboard-initialization.md         # setting up a private operator workboard
-  team-onboarding.md                      # onboarding manual and supervised operators
-  known-issues-and-recovery.md            # fail-closed failure and recovery playbooks
-  adopter-readiness.md                    # pinned Core release checks and patch plans
-  capability-manifest.md                  # capability manifest versioning and digests
-  upstream-synchronization.md             # production-derived upgrade validation gate
-  releases/                               # ST-025 (live) and historical ST-011..ST-024
-scripts/
-  check-qa-receipt.mjs                    # exact-head non-author QA receipt validator
-  check-workboard-git-preflight.mjs       # fail-closed root Git sync and lock gate
-  check-workboard-target-lock.mjs         # exact target custody tuple lock check
-  check-workboard-capabilities.mjs        # capability manifest and digest validator
-  check-upstream-sync.mjs                 # production-derived upgrade validator
-  workboard-adopter.mjs                   # read-only adopter conformance and patch planner
-templates/
-  issue-brief.md                          # GitHub-issue brief template
-  adopter-readiness.json                  # operator readiness declaration template
-  local-operator-setup.md                 # private operator tailoring record
-  workboard-initialization-record.md      # private initialization and smoke proof record
-  upstream-sync-record.md                 # release compatibility and migration record
-tests/                                    # Node.js built-in test suite
-```
 
 ## Legacy compatibility shims (not part of protocol 2.0.0)
 
@@ -277,19 +241,5 @@ and validate the change set with `scripts/check-upstream-sync.mjs`.
 
 ## Stable v2 discovery
 
-The optional [stable v2 channel](stable-v2-channel.md) is a reviewed, append-only
-public index outside the portable inventory. Its read-only reader verifies
-canonical origin, immutable payloads, full intervening history and an explicitly
-accepted baseline pin before offering a patch. A withdrawal or migration blocks
-adoption. Channel decisions never replace independent QA, named merger
-authority, board readiness or activation approval.
-
-The optional [board-local proposal template](board-update-proposals.md) remains
-inactive in Core. A separately enrolled board may choose notes only or explicitly
-opt into manual/weekly compatible proposals. A protected trusted adapter verifies
-its baseline, serializes one writer, reconstructs only verified released files
-and the pin together, and suppresses open, declined, replayed or unknown results.
-Candidate tests run without credentials or host write access; the separate writer
-never executes candidate code. Actual successful CI, fresh authenticated
-non-author exact-head QA and the named merger remain required. Rollback restores
-files and pin together without changing runtime activation.
+The [stable v2 channel](stable-v2-channel.md) and [board update proposals](board-update-proposals.md)
+are optional. Neither grants authority to merge or activate a board.
