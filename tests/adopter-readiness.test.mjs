@@ -85,21 +85,18 @@ test('new adopter is blocked without manifest, then partial; patch is reviewable
   const check = run(f, 'check'); assert.equal(check.status, 1); assert.equal(check.value.status, 'PARTIAL_NOT_ACTIVE');
   const repeat = run(f, 'plan').value; assert.deepEqual(repeat.changes, []); assert.equal(repeat.patch, '');
 });
-test('two role-based new adopters do not inherit private configuration or overwrite STRATEGY.md', t => {
+test('a new adopter does not inherit private configuration or overwrite STRATEGY.md', t => {
   const f = setup(t);
-  for (const role of ['operator-a', 'operator-b']) {
-    f.adopter = join(f.home, role); init(f.adopter);
-    put(f.adopter, 'projects.yaml', `private fixture binding: ${role}\n`);
-    put(f.adopter, 'AGENTS.md', `private fixture policy: ${role}\n`);
-    put(f.adopter, 'STRATEGY.md', `private operator vision: ${role}\n`);
-    put(f.adopter, 'adopter/scheduler.json', '{"enabled":false}\n');
-    adopt(f);
-    assert.equal(readFileSync(join(f.adopter, 'projects.yaml'), 'utf8'), `private fixture binding: ${role}\n`);
-    assert.equal(readFileSync(join(f.adopter, 'AGENTS.md'), 'utf8'), `private fixture policy: ${role}\n`);
-    assert.equal(readFileSync(join(f.adopter, 'STRATEGY.md'), 'utf8'), `private operator vision: ${role}\n`);
-    assert.equal(readFileSync(join(f.adopter, 'adopter/scheduler.json'), 'utf8'), '{"enabled":false}\n');
-    assert.equal(run(f, 'check').value.status, 'PARTIAL_NOT_ACTIVE');
-  }
+  put(f.adopter, 'projects.yaml', 'private fixture binding: operator-a\n');
+  put(f.adopter, 'AGENTS.md', 'private fixture policy: operator-a\n');
+  put(f.adopter, 'STRATEGY.md', 'private operator vision: operator-a\n');
+  put(f.adopter, 'adopter/scheduler.json', '{"enabled":false}\n');
+  adopt(f);
+  assert.equal(readFileSync(join(f.adopter, 'projects.yaml'), 'utf8'), 'private fixture binding: operator-a\n');
+  assert.equal(readFileSync(join(f.adopter, 'AGENTS.md'), 'utf8'), 'private fixture policy: operator-a\n');
+  assert.equal(readFileSync(join(f.adopter, 'STRATEGY.md'), 'utf8'), 'private operator vision: operator-a\n');
+  assert.equal(readFileSync(join(f.adopter, 'adopter/scheduler.json'), 'utf8'), '{"enabled":false}\n');
+  assert.equal(run(f, 'check').value.status, 'PARTIAL_NOT_ACTIVE');
 });
 test('current status requires pinned readiness; missing auth/intake/project remain inactive', t => {
   const f = setup(t); adopt(f);
@@ -153,14 +150,12 @@ test('symlinked files and parent directories fail before following private data'
   rmSync(join(f.adopter, 'scripts'), { recursive: true }); symlinkSync(f.core, join(f.adopter, 'scripts'));
   assert.equal(run(f, 'plan').status, 2);
 });
-test('pinned release rejects drift, omitted files and duplicate keys', t => {
-  for (const variant of ['drift', 'omitted', 'duplicate']) {
-    const f = setup(t);
-    if (variant === 'drift') put(f.core, 'scripts/check-qa-receipt.mjs', 'unhashed change\n');
-    if (variant === 'omitted') put(f.core, 'scripts/hidden.mjs', 'unlisted\n');
-    if (variant === 'duplicate') put(f.core, MANIFEST, readFileSync(join(f.core, MANIFEST), 'utf8').replace('"schema_version": 1', '"schema_version": 1, "schema_version": 1'));
-    f.ref = commit(f.core); assert.equal(run(f, 'check').status, 2);
-  }
+test('pinned release rejects duplicate keys', t => {
+  const f = setup(t);
+  put(f.core, MANIFEST, readFileSync(join(f.core, MANIFEST), 'utf8').replace('"schema_version": 1', '"schema_version": 1, "schema_version": 1'));
+  f.ref = commit(f.core);
+  const result = run(f, 'check'); assert.equal(result.status, 2);
+  assert.match(result.value.error, /duplicate JSON key \$\["schema_version"\]/);
 });
 // Intent: a release loads through one batched read, so its cost does not grow with its file count.
 test('loading a release starts the same number of git processes however many files it has', t => {

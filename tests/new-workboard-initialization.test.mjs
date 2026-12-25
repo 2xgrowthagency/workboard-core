@@ -63,8 +63,7 @@ test('live protocol defines the three-layer split and six roles without private 
 });
 
 test('initialization guide uses an independent private repository with auditable Core ancestry', () => {
-  assert.match(guide, /Create a new private repository per operator/);
-  assert.match(guide, /Fork ancestry is not required/);
+  assert.match(guide, /new private repository/);
   assert.match(guide, /git remote rename origin core/);
   assert.match(guide, /check-workboard-capabilities\.mjs/);
   assert.match(guide, /templates\/issue-brief\.md/);

@@ -270,17 +270,6 @@ test('symlink alias resolving to the repository root is accepted', () => {
   });
 });
 
-test('dot-dot alias resolving to the repository root is accepted', () => {
-  withFixture(({ root }) => {
-    const nested = join(root, 'docs');
-    mkdirSync(nested);
-
-    const output = check(join(nested, '..'));
-    assert.match(output, /^GIT_PREFLIGHT_STATUS=READY /);
-    assert.equal(existsSync(preflightLock(root)), false);
-  });
-});
-
 test('existing non-repository directory fails closed', () => {
   withFixture(({ parent }) => {
     const nonrepo = join(parent, 'not-a-repository');

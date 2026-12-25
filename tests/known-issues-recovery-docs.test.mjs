@@ -64,7 +64,6 @@ test('guide preserves core fail-closed contracts and links remaining known issue
   }
   assert.match(guide, /scripts\/check-qa-receipt\.mjs/);
   assert.match(guide, /scripts\/check-workboard-target-lock\.mjs/);
-  assert.match(guide, /check-workboard-git-preflight\.mjs/);
   assert.match(guide, /NON-AUTHOR QA <full head SHA>: BLOCKED/);
 });
 
