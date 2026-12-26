@@ -22,12 +22,15 @@ function parseArgs(argv) {
     '--qa-active-locks': 'qaActiveLocks',
   };
 
-  for (let index = 0; index < argv.length; index += 1) {
-    const key = names[argv[index]];
-    if (!key) throw new Error(`Unknown argument: ${argv[index]}`);
-    if (index + 1 >= argv.length) throw new Error(`Missing value for ${argv[index]}`);
-    options[key] = argv[index + 1];
-    index += 1;
+  const seen = new Set();
+  for (let index = 0; index < argv.length; index += 2) {
+    const flag = argv[index];
+    const value = argv[index + 1];
+    if (!Object.hasOwn(names, flag)) throw new Error(`Unknown argument: ${flag}`);
+    if (seen.has(flag)) throw new Error(`Duplicate argument: ${flag}`);
+    if (value === undefined || Object.hasOwn(names, value)) throw new Error(`Missing value for ${flag}`);
+    seen.add(flag);
+    options[names[flag]] = value;
   }
 
   if (options.targetProjectId === null) throw new Error('Missing --target-project-id');

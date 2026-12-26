@@ -142,20 +142,46 @@ test('not-implemented claims require a repository file and cannot claim tests', 
   }
 });
 
+// The source coordinate contract in the capability schema requires an explicit null on the unused side.
 test('requires exactly one portable source release or full commit coordinate', () => {
   const manifest = current();
+  const commit = '2a8bc2dbc6d275306dc869dc7c2d36708dd9537a';
+  const pinned = clone(manifest);
+  Object.assign(pinned.starter_sync, { release: null, commit });
+  assert.equal(validateCapabilityManifest({ repo: root, manifest: pinned, checkDigests: false }).valid, true);
   for (const sync of [
     { release: null, commit: null },
-    { release: 'ST-025', commit: 'a'.repeat(40) },
+    { release: 'ST-025', commit },
     { release: null, commit: 'short' },
     { release: 'ST-025', commit: 'short' },
-    { release: undefined, commit: 'a'.repeat(40) },
+    { release: undefined, commit },
+    { release: '?', commit },
+    { release: 'ST-025' },
+    { commit },
   ]) {
     const candidate = clone(manifest);
-    Object.assign(candidate.starter_sync, sync);
+    const { source_reference, adoption_record } = manifest.starter_sync;
+    candidate.starter_sync = { source_reference, adoption_record, ...sync };
     const result = validateCapabilityManifest({ repo: root, manifest: candidate, checkDigests: false });
     assert.equal(result.valid, false);
     assert.match(result.errors.join('; '), /exactly one valid release or commit/);
+  }
+});
+
+// PR #76: pattern and URL checks must not coerce a list to its only element.
+test('capability metadata rejects arrays that stringify to valid strings', () => {
+  const manifest = current();
+  for (const [object, key] of [
+    [manifest, 'protocol_version'],
+    [manifest.starter_sync, 'source_reference'],
+    [manifest.capabilities.target_locks, 'version'],
+    [manifest.capabilities.target_locks, 'evidence_sha256'],
+  ]) {
+    const original = object[key];
+    object[key] = [original];
+    const result = validateCapabilityManifest({ repo: root, manifest, checkDigests: false });
+    assert.equal(result.valid, false, key);
+    object[key] = original;
   }
 });
 
