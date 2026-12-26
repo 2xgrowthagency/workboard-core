@@ -12,6 +12,10 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Use the adopter from standard input.** Node scripts read from standard
+  input can now import the adopter without treating `-` as a filename. No
+  board changes are needed. Core also checks committed whitespace in pull
+  requests and pushes to the main branch, not just uncommitted edits.
 - **Keep a repeated option from hiding a lock.** The target checker now stops
   on duplicate options or missing values instead of letting a busy target look
   available. Pass each option once with its own value. The capability and
