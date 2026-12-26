@@ -19,7 +19,9 @@ Workboard Core upgrade.
 6. Remove non-portable details: host-specific absolute or home paths, saved
    automation identifiers, private operator/client identities, credentials, and
    host-private persistence assumptions.
-7. Reconcile `workboard-capabilities.json`: update `protocol_version`,
+7. [Turn recurring defects into checks](#turn-recurring-defects-into-checks)
+   before refreshing either manifest.
+8. Reconcile `workboard-capabilities.json`: update `protocol_version`,
    compatibility classification, `starter_sync` coordinate (kept under its
    schema-1 field name for reader compatibility), capability versions, and
    evidence lists, then refresh digests with:
@@ -28,16 +30,16 @@ Workboard Core upgrade.
    node scripts/check-workboard-capabilities.mjs --repo "$PWD" --refresh-evidence
    ```
 
-8. Regenerate `workboard-adopter-release.json` with:
+9. Regenerate `workboard-adopter-release.json` with:
 
    ```bash
    node scripts/workboard-adopter.mjs manifest --repo "$PWD" > workboard-adopter-release.json
    ```
 
-9. Run `scripts/check-upstream-sync.mjs` against the intended base ref, run
-   `scripts/check-workboard-capabilities.mjs`, run `node --test tests/*.test.mjs`,
-   and inspect `git diff --check`.
-10. Publish release notes summarizing compatibility, migration impact, and the
+10. Run `scripts/check-upstream-sync.mjs` against the intended base ref, run
+    `scripts/check-workboard-capabilities.mjs`, run `node --test tests/*.test.mjs`,
+    and inspect `git diff --check`.
+11. Publish release notes summarizing compatibility, migration impact, and the
     originating public reference without exposing private operator evidence.
 
 The detailed rules and command contract are in
@@ -48,3 +50,11 @@ The detailed rules and command contract are in
 Follow the [reviewed channel procedure](docs/stable-v2-channel.md#reviewed-promotion-and-withdrawal-maintainers-only)
 in a separate change. Test the reader and historical migration report on
 disposable repositories before publication.
+
+## Turn recurring defects into checks
+
+Before refreshing the manifests, group recurring QA and other defects by the
+feature and behavior that failed. For each pattern, add or strengthen a test,
+lint rule or verification step that catches the failure. Confirm that the
+check fails on the known defect and passes on the corrected behavior. Record
+both results on the brief issue.

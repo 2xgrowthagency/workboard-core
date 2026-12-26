@@ -34,13 +34,13 @@
     },
     {
       "path": "RELEASE.md",
-      "sha256": "cb57124d9973388f4edf66bd4955992d75218be5f6f4bc0e8239ce47275606a2",
+      "sha256": "8deb5c039af92cdba35c7b7f0b7ab4d5981704902239ad5459c557cc665d95a9",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "5cd32fe071360d0a23f62f9e2d29b651d45c49d24b36000a4af1cc3f7f23abfa",
+      "sha256": "e8e6655aa790c3a9c1af2703f4c0a8db300659fbb7634c2744bbdf2c6365c2fa",
       "mode": "100644",
       "delivery": "patch"
     },
