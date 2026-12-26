@@ -48,3 +48,11 @@ The detailed rules and command contract are in
 Follow the [reviewed channel procedure](docs/stable-v2-channel.md#reviewed-promotion-and-withdrawal-maintainers-only)
 in a separate change. Test the reader and historical migration report on
 disposable repositories before publication.
+
+## Turn recurring defects into checks
+
+During release review, group recurring defects by the feature and behavior
+that failed. For each pattern, add or strengthen a test, lint rule or
+verification step that catches the failure. Confirm that the check fails on
+the known defect and passes on the corrected behavior. Record both results
+on the brief issue.
