@@ -12,6 +12,13 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Run the board update check from standard input.** The update workflow can
+  now read the board policy without mistaking `-` for a filename when it loads
+  the updater, channel reader and adopter. Boards with an older trusted copy
+  need a [separately reviewed refresh](board-update-proposals.md) of all six
+  scripts from the same verified release. Update proposals never replace them.
+  Core also checks committed whitespace in pull requests and pushes to the
+  main branch, not just uncommitted edits.
 - **Keep a repeated option from hiding a lock.** The target checker now stops
   on duplicate options or missing values instead of letting a busy target look
   available. Pass each option once with its own value. The capability and
