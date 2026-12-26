@@ -34,7 +34,7 @@
     },
     {
       "path": "RELEASE.md",
-      "sha256": "f86dc3d8c6feb28ad251732419e19f12db768d4260935dab53675c4f0efcd063",
+      "sha256": "8deb5c039af92cdba35c7b7f0b7ab4d5981704902239ad5459c557cc665d95a9",
       "mode": "100644",
       "delivery": "patch"
     },
