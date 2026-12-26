@@ -63,15 +63,20 @@ function ready(f, changes = {}) {
   const path = join(f.home, 'readiness.json'); writeFileSync(path, JSON.stringify(value)); return path;
 }
 // PR #77: Node sets argv[1] to a dash for a module read from standard input.
-test('the adopter can be imported from stdin without running the CLI', () => {
+test('the update workflow can import its dependency chain from stdin without running a CLI', () => {
   const result = spawnSync(process.execPath, ['--input-type=module', '-'], {
     cwd: root,
     encoding: 'utf8',
-    input: "import { MANIFEST } from './scripts/workboard-adopter.mjs'; process.stdout.write(MANIFEST);",
+    input: `
+      import { readFileSync } from 'node:fs';
+      import { enabled } from './scripts/workboard-update.mjs';
+      const policy = JSON.parse(readFileSync('templates/workboard-update-policy.json', 'utf8'));
+      console.log(enabled(policy, 'manual'));
+    `,
   });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, '');
-  assert.equal(result.stdout, MANIFEST);
+  assert.equal(result.stdout, 'false\n');
 });
 test('checked-in release manifest exactly describes the current portable tree and excludes legacy shims', () => {
   const generated = generateManifest(root);

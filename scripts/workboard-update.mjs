@@ -4,10 +4,9 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { canonical, digest, git, readChannel, trustedSnapshot } from './workboard-channel.mjs';
 import { inspectAdopter, loadRelease, SHA, json, requireThat as ensure, keys as exact } from './workboard-adopter.mjs';
-import { parseJsonWithoutDuplicateKeys as parseJSON } from './check-workboard-capabilities.mjs';
+import { isMainModule, parseJsonWithoutDuplicateKeys as parseJSON } from './check-workboard-capabilities.mjs';
 import { validateQaReceipt } from './check-qa-receipt.mjs';
 
 export const PIN = '.workboard-update/pin.json';
@@ -364,4 +363,4 @@ export async function main(argv) {
     process.stderr.write(json({ status: 'BLOCKED', reason: error.message, patch: '', activation_authorized: false })); return 2;
   }
 }
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));
+if (isMainModule(process.argv[1], import.meta.url)) process.exitCode = await main(process.argv.slice(2));

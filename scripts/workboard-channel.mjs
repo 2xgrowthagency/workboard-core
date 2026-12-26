@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { loadRelease, planUpgrade, LEGACY_COMPAT_PATHS, SHA, HASH, requireThat as ensure, keys } from './workboard-adopter.mjs';
 import { validateRecord } from './check-upstream-sync.mjs';
-import { parseJsonWithoutDuplicateKeys as parseJSON, validateCapabilityManifest } from './check-workboard-capabilities.mjs';
+import { isMainModule, parseJsonWithoutDuplicateKeys as parseJSON, validateCapabilityManifest } from './check-workboard-capabilities.mjs';
 
 export const ORIGIN = 'https://github.com/2xgrowthagency/workboard-core';
 export const INDEX = 'channels/stable-v2.json';
@@ -288,4 +287,4 @@ export function migrationReport(core, previous, target) {
       'Run conformance, board tests, a no-write smoke brief and reviewed rollback; enroll only against a separately promoted, reviewed v2 pin. Readiness and activation remain independent.',
     ], patch: '', activation_authorized: false };
 }
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));
+if (isMainModule(process.argv[1], import.meta.url)) process.exitCode = await main(process.argv.slice(2));
