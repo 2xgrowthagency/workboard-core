@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "0164e18f9cf791727c9590d13976b2ed96e93ea9f0f52144ec21f56f366b6ed4"
+      "evidence_sha256": "cc49566b4e0048d3b48664d72cdf16b2e9660186b97aa5c286b0b26e895c4b78"
     },
     "role_boundaries": {
       "status": "supported",
@@ -127,7 +127,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "21e0c91d51be9e055477312d31b6990a9f7f32ffaa5e008ff882dbb883a8c2a4"
+      "evidence_sha256": "068f478dba1bb29e55f290976c108cc73b255334a05be77275a08f6175d931e6"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -186,7 +186,7 @@
           "tests/check-qa-receipt.test.mjs"
         ]
       },
-      "evidence_sha256": "b81dcd9066f2ec5e797f19ac199bce6baaac5e9d816aa90e8a78b85999e8c4d2"
+      "evidence_sha256": "d92c2e1dfc7e1b250b8ffb6e143886f520848c451cc9efd8a2635a7ab3264ac6"
     }
   }
 }

@@ -304,7 +304,7 @@
     },
     {
       "path": "templates/board/workboard-brief.md",
-      "sha256": "90f248604f056a84b4d7fcfb79fe38f2df9194e783378d6c7114dc45f0fa1dc9",
+      "sha256": "d3669101c55cc575f750059fb833bb45325187cefe99446a3d4282d9ac34db0c",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -316,7 +316,7 @@
     },
     {
       "path": "templates/issue-brief.md",
-      "sha256": "3f8b778c63e1bddae741d77eb9fedb5670651590ee2f39a7e72bf8231f3c09e3",
+      "sha256": "b3dfa9cc81422fcf07b83cab377afba88bc0d200609db9f23cfccaeb32a3f24a",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -448,7 +448,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "b291d1c1400d63c0a3fc45666ad69df5fbd8e2a166486acb8b2c2ca69feb80d5",
+      "sha256": "c94ff8900f2e222e968dd82d934e90dda554043985814f7b7cc1be31a4ad6ea7",
       "mode": "100644",
       "delivery": "patch"
     }

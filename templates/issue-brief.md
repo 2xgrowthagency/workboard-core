@@ -30,8 +30,9 @@ not merge)`).
 
 1. Concrete, bounded deliverable(s) with absolute links to any source issue or PR.
 2. Required tests, checks, or verification steps. When the
-   [independent post-self-check rule](../docs/independent-post-self-check-qa.md)
-   applies, state that the builder runs normal validation and self-check
+   independent post-self-check pilot applies, link to
+   `docs/independent-post-self-check-qa.md` at the board’s pinned Core commit.
+   State that the builder runs normal validation and self-check
    first, then exactly one fresh non-author verifier run inspects the exact
    full head and these acceptance criteria; a new head expires the verdict.
 3. For `ship` jobs requiring non-author QA (or QA-only `scout` jobs), state the
