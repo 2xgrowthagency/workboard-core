@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "e4912d0a6ccb7377d4db77949fa95fe1d24553c2ae8da394d13773c49655f1cb"
+      "evidence_sha256": "0164e18f9cf791727c9590d13976b2ed96e93ea9f0f52144ec21f56f366b6ed4"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "ea73f99f2b57667cc4e93c87b713b7a5d5b8aa7971e5020c5047be8bb24d6394"
+      "evidence_sha256": "de1d3647566a3fda49782529c4b5562eb7490d7dd03cd35e7fb32bc7e609c8d1"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -59,7 +59,7 @@
           "tests/github-codex-review-gate.test.mjs"
         ]
       },
-      "evidence_sha256": "698dc8c01b0dc23c6572bd29bb79826828dc82be624d26651c792f6e31dc785d"
+      "evidence_sha256": "c60dfb373e01b17a44586a28922f5f6582d8d5d23f97eaddddce38bcd77444b4"
     },
     "target_locks": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "9e8e9f44634785d7d1c461eb85f54bb463218a8a8b7c946c40fa495f950733b3"
+      "evidence_sha256": "821894d92420336a1ecb7525b1c1e4eeb301770ad1c98de9d2cdde92886b95cb"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "eb06025c968c59dcd3aac2a6fa48575805493d5459304c32dda3c140f6d3530d"
+      "evidence_sha256": "1c0495d9670c2854b6e8371736b06a89e4e8da61c461fbd45d5df63cf1d6b943"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -127,7 +127,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "d5ee113a4c496e48e16e8198549f71c6273156fa04a27e799172dd5eeb2d6f1d"
+      "evidence_sha256": "21e0c91d51be9e055477312d31b6990a9f7f32ffaa5e008ff882dbb883a8c2a4"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -168,6 +168,25 @@
         ]
       },
       "evidence_sha256": "1ccf92ea12d94611b4672559ec256c604af8c3f91d9b4ac000bf5a7c651c24dc"
+    },
+    "independent_post_self_check_qa": {
+      "status": "supported",
+      "version": "1.0.0",
+      "summary": "Optional pilot instructions for one independent read-only check after builder validation. No automated enforcement or completed pilot is claimed.",
+      "evidence": {
+        "files": [
+          "docs/independent-post-self-check-qa.md",
+          "docs/workboard-workflow.md",
+          "docs/github-codex-review-gate.md",
+          "docs/new-workboard-initialization.md",
+          "templates/issue-brief.md"
+        ],
+        "tests": [
+          "tests/independent-post-self-check-qa.test.mjs",
+          "tests/check-qa-receipt.test.mjs"
+        ]
+      },
+      "evidence_sha256": "b81dcd9066f2ec5e797f19ac199bce6baaac5e9d816aa90e8a78b85999e8c4d2"
     }
   }
 }

@@ -108,6 +108,11 @@ Keep machine-local paths, credentials and tokens out of Git in both repositories
   directory entries, and model routing in a governance repository (2x Growth
   Agency uses `2x-agent-os`), consult it; keep those out of the operator board
   except for narrow local references.
+- Optional: adopt the [independent post-self-check
+  QA](independent-post-self-check-qa.md) rule when the board wants one
+  independent verifier pass after a builder self-check. It is a pilot rule, not
+  required for every adopter, and requires no specific service, account, or
+  installation.
 
 ## Phase 3: Required No-Write Smoke Brief
 

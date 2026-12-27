@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "e8e6655aa790c3a9c1af2703f4c0a8db300659fbb7634c2744bbdf2c6365c2fa",
+      "sha256": "122df0df81a1215bca4e49b8665aaf5c7babe7319a7c927bfd1dc2e6a8d6fb16",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -76,7 +76,13 @@
     },
     {
       "path": "docs/github-codex-review-gate.md",
-      "sha256": "e47a7cc234fd5a31a7c692dede44c51fd3e8a327f032d42a61a313c53bf1b44e",
+      "sha256": "61d4d61f2b98ad872455c10f1f53e3d8653c7ae36d4f45a65d145d54b101253a",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/independent-post-self-check-qa.md",
+      "sha256": "88320ada72c7b1928a999296854ec0673db2186e2312e30ffa125b27644cd177",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -94,7 +100,7 @@
     },
     {
       "path": "docs/new-workboard-initialization.md",
-      "sha256": "8c3325b3032f5578e51e48b944d38c91bff61db02d0bc69ee9fda66f84c44f5a",
+      "sha256": "e705adfbe9e7e17e3058a5afd2c7929c5555ee2057623c48bd10f805242c4a5f",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -220,7 +226,7 @@
     },
     {
       "path": "docs/workboard-workflow.md",
-      "sha256": "7cfeafdc3564b3b436be0e7c86bc0b9804ee28e1a160f4662943e1afc424dc17",
+      "sha256": "c85bb41fbdf9d1be0ac88f093ef3e687a04aeec921e77a21926a1aec19cd3e94",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -310,7 +316,7 @@
     },
     {
       "path": "templates/issue-brief.md",
-      "sha256": "df8f4c6bb7ef172330d6ea8a138487858065e4f8cf784730b5a7764b80a18c02",
+      "sha256": "3f8b778c63e1bddae741d77eb9fedb5670651590ee2f39a7e72bf8231f3c09e3",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -393,6 +399,12 @@
       "delivery": "patch"
     },
     {
+      "path": "tests/independent-post-self-check-qa.test.mjs",
+      "sha256": "922a7ccf1119da138ad12ad0a6e49d98f66364b9f88b2f257b66555ad59ce56e",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "tests/known-issues-recovery-docs.test.mjs",
       "sha256": "17f68a12a812f66315853c7da7780565fc6bc07af787b834f7f0e7630dc23f11",
       "mode": "100644",
@@ -436,7 +448,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "7f579d55960b634dcbb91628e0313c194835b423ee5ca3a5769ad8fc4ee1a4fd",
+      "sha256": "b291d1c1400d63c0a3fc45666ad69df5fbd8e2a166486acb8b2c2ca69feb80d5",
       "mode": "100644",
       "delivery": "patch"
     }
