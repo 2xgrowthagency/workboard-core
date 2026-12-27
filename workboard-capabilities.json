@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "cc49566b4e0048d3b48664d72cdf16b2e9660186b97aa5c286b0b26e895c4b78"
+      "evidence_sha256": "eeba3731dfa0c393523773d50f8bf407ce9780382d770b827ea6b539b9d54d46"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "de1d3647566a3fda49782529c4b5562eb7490d7dd03cd35e7fb32bc7e609c8d1"
+      "evidence_sha256": "171e4ff741974ccf1aac26dc4fdfa1a9d17675863dcf105d02f61029fea49520"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -59,7 +59,7 @@
           "tests/github-codex-review-gate.test.mjs"
         ]
       },
-      "evidence_sha256": "c60dfb373e01b17a44586a28922f5f6582d8d5d23f97eaddddce38bcd77444b4"
+      "evidence_sha256": "0cf1ecd4f2ef7cd717e5e671b5287b47abe52fe4f8499e3b6130ebbd39466249"
     },
     "target_locks": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "821894d92420336a1ecb7525b1c1e4eeb301770ad1c98de9d2cdde92886b95cb"
+      "evidence_sha256": "349bcd3301fd232b893bbdbbeb06d049cf09f288919a6b5160df757c1fce4474"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "1c0495d9670c2854b6e8371736b06a89e4e8da61c461fbd45d5df63cf1d6b943"
+      "evidence_sha256": "cb593a1e98bdc76ee68c77c33ab374f00fad4d192e79627bc1c12e68b19a0281"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -127,7 +127,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "068f478dba1bb29e55f290976c108cc73b255334a05be77275a08f6175d931e6"
+      "evidence_sha256": "94447043a307a0773046953bb36b767530133005928e6e26092aa1d0aff38509"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -186,7 +186,7 @@
           "tests/check-qa-receipt.test.mjs"
         ]
       },
-      "evidence_sha256": "d92c2e1dfc7e1b250b8ffb6e143886f520848c451cc9efd8a2635a7ab3264ac6"
+      "evidence_sha256": "be2c146ba20ea5a3fc41273e11a755418d4961cdb2cc6992ffd7b3d69b7fa49f"
     }
   }
 }

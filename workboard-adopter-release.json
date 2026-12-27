@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/github-codex-review-gate.md",
-      "sha256": "61d4d61f2b98ad872455c10f1f53e3d8653c7ae36d4f45a65d145d54b101253a",
+      "sha256": "553d746429393fe829401bfee53a9d893968e3efd950b08b463d5e7cfe0e99cf",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/independent-post-self-check-qa.md",
-      "sha256": "88320ada72c7b1928a999296854ec0673db2186e2312e30ffa125b27644cd177",
+      "sha256": "bf91923924f9b342502770322673cc5bca28d5c4787ad4392e3088e4689506e2",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -100,7 +100,7 @@
     },
     {
       "path": "docs/new-workboard-initialization.md",
-      "sha256": "e705adfbe9e7e17e3058a5afd2c7929c5555ee2057623c48bd10f805242c4a5f",
+      "sha256": "203564350e6296d6249a6dfd27786359c8c594ba05461fc2e2fe8a8384031e90",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -226,7 +226,7 @@
     },
     {
       "path": "docs/workboard-workflow.md",
-      "sha256": "c85bb41fbdf9d1be0ac88f093ef3e687a04aeec921e77a21926a1aec19cd3e94",
+      "sha256": "3134701470694887d7bc6c4bdf78a54719b92ca1d8272df8be21c1208bf1c73d",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -304,7 +304,7 @@
     },
     {
       "path": "templates/board/workboard-brief.md",
-      "sha256": "d3669101c55cc575f750059fb833bb45325187cefe99446a3d4282d9ac34db0c",
+      "sha256": "9e08f18a4e809a4ea34d0503647e29743541b9b39f6a42b1ae66abfdfebfbb06",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -316,7 +316,7 @@
     },
     {
       "path": "templates/issue-brief.md",
-      "sha256": "b3dfa9cc81422fcf07b83cab377afba88bc0d200609db9f23cfccaeb32a3f24a",
+      "sha256": "329d7d7808f5bb8b350407ed29732cd586a1d8d1b3b935067aa2e0362db02cb4",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -400,7 +400,7 @@
     },
     {
       "path": "tests/independent-post-self-check-qa.test.mjs",
-      "sha256": "922a7ccf1119da138ad12ad0a6e49d98f66364b9f88b2f257b66555ad59ce56e",
+      "sha256": "09c1c83993005f03b1c28c7df7d040383de2d4dceb97dced7751de1be7c71d80",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -448,7 +448,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "c94ff8900f2e222e968dd82d934e90dda554043985814f7b7cc1be31a4ad6ea7",
+      "sha256": "eb08b1c4f29e455f896206ecd31bd0cf3cc7e13f1fd4eb376aebe0090400c047",
       "mode": "100644",
       "delivery": "patch"
     }

@@ -6,14 +6,9 @@ one piece of verification evidence until pilot evidence says otherwise.
 
 ## Purpose
 
-Opt in explicitly on the brief. Use this run for the existing independent QA
-step, not as a second verdict on the same head. The pilot governs how to
-perform that step. It does not replace repository tests, required checks, the exact-head QA
-receipt, or merge authority. It answers three questions:
-
-1. When should a completed self-check be followed by an independent verifier?
-2. What exactly is that verifier allowed to inspect and report?
-3. When does its verdict expire?
+Opt in explicitly on the brief. This is the existing non-author QA step,
+not a second check. Repository tests, required checks, the exact-head receipt
+and merge authority stay unchanged.
 
 ## Sequence
 
@@ -27,13 +22,13 @@ possible, stop and report the blocker.
    that change. The builder records the commands and results.
 2. **Open or update the pull request.** The builder records the full
    40-character lowercase head SHA of the pull request.
-3. **Request one independent run.** After the self-check passes, the builder or
+3. **Request the initial run.** After the self-check passes, the builder or
    its supervisor requests exactly one fresh verifier run against that exact
    head and the ticket's acceptance criteria.
 4. **Verify read-only.** The verifier inspects the candidate and its evidence.
    It does not modify code, push commits, publish artifacts, approve a merge, or
-   merge. It records the expected head, the observed head, and a
-   `PASS`/`FAIL`/`BLOCKED` verdict.
+   merge. The verifier posts its own receipt as a pull-request comment with
+   both heads, the verdict and evidence against the acceptance criteria.
 5. **Route the result.** `FAIL` and `BLOCKED` return to the builder with
    concrete findings or the exact missing input. `PASS` is verification
    evidence; the named merge authority still decides whether to merge.
@@ -42,10 +37,12 @@ possible, stop and report the blocker.
 
 ## Exact-Head Binding
 
-- **One run per repository, pull request, and full head SHA.** A second
-  verdict-generating run on the same head is not allowed merely to look for a
-  different answer. If an attempt failed for infrastructure reasons and produced
-  no verdict, one recovery attempt is allowed; record both attempts.
+- **One decision per repository, pull request, and full head SHA.**
+  `PASS` and `FAIL` are final for that head. `BLOCKED` does not judge the
+  change. Allow one recovery in total on that head, only after clearing the
+  named blocker or if the first attempt produced no verdict. Record both
+  attempts and the reason on the brief. If recovery is blocked or produces
+  no verdict, stop and escalate. Switching verifiers never resets this limit.
 - **Bind the verdict to the head.** The verdict names the full 40-character
   lowercase SHA that the verifier actually inspected. Record the expected head
   and the observed head in the same pull-request comment so a mismatch is
@@ -72,23 +69,23 @@ the brief instead of inventing a SHA or issuing a receipt. Never substitute
 the expected head. A known mismatch requires a block even if the header alone
 would pass the receipt checker.
 
-## Verifier-Side Contract to Adopt
+## Compare the heads before accepting a pass
 
-Use the following requirements from the proposal in
-<https://github.com/2xgrowthagency/2x-agent-os/pull/91> for the verifier-side
-receipt matcher. The proposal matches advisory QA receipts to the pull-request
-head. It does not treat a missing, stale, abbreviated, quoted, or fenced receipt as
-success. The proposal is not proof of an installed or working check.
+The verifier checks the repository and pull request, compares the expected
+SHA from the builder with `git rev-parse HEAD` in a clean checkout, and
+records the observed SHA and supporting evidence. Before accepting a pass,
+the named merger or supervisor reads the verifier's original comment and
+compares the builder's SHA, checkout evidence, receipt header, expected and
+observed fields and current pull-request head. All must match in full.
+Reject missing, stale, abbreviated, quoted or fenced receipts. Stop on
+ambiguity, including a missing record of an earlier attempt.
 
-Check the original comment and compare the requested, checked-out, reported
-and current pull-request heads before accepting a pass. Core's receipt checker
-validates the verdict header and identity, not the expected and observed
-fields, comment formatting or checkout. Stop if evidence is missing or
-ambiguous.
-
-Workboard Core keeps this process rule. It does not add a second checker or a
-competing receipt format. If an adopter already runs a head-matching advisory
-check, reuse it and fix its inputs rather than layering another gate beside it.
+Core's receipt checker validates the verdict header against the supplied SHA
+and checks the verifier identity against the supplied author. It does not
+check the expected and observed fields, comment formatting or checkout.
+Reuse an existing advisory head check if available. Otherwise compare by
+hand. Manually check any evidence the tool cannot verify. Do not add a
+competing gate.
 
 ## Fallback When a Managed Cloud Verifier Cannot Run
 
@@ -97,9 +94,9 @@ for example because the environment is unavailable, authentication is missing,
 or the checkout cannot be trusted:
 
 - Use a fresh non-author session on another model in an isolated environment.
-  Count this as the original run or its one allowed recovery, never as a
-  retry after a verdict. The same read-only, exact-head, expected/observed-head, and expiry rules
-  apply.
+  Use this route for the initial run if the managed verifier never started,
+  or for the single recovery under the same rules. Never retry after a
+  `PASS` or `FAIL`. All independence and exact-head requirements still apply.
 - A pass is never merge authority. It does not approve, merge, deploy, widen
   scope, or satisfy a required check by itself.
 - High-stakes changes need a verifier from a different model family than the
@@ -130,12 +127,12 @@ This rule stays adopter-neutral:
    the ticket acceptance criteria.
 2. Confirm the repository's normal validation and self-check commands are
    documented and pass before the independent run is requested.
-3. Adopt the exact-head receipt shape and the verifier-side head matcher
-   referenced above; do not add a competing gate.
-4. Confirm the verifier has read-only access and a trustworthy environment, and
-   record the expected full head before the run starts.
-5. Run exactly one independent verification; record the observed head, verdict,
-   acceptance evidence, and any recovery attempt.
+3. Use the existing receipt format and compare the heads as described above.
+4. Confirm read-only access to the code, permission to comment on the pull
+   request and a trustworthy environment. Record the expected full head.
+5. Request the initial verification. Keep the receipt, acceptance evidence
+   and any recovery record on the brief. If the verifier cannot comment,
+   the supervisor records the blocker; never post a verdict on their behalf.
 6. Change the head only through the normal builder path; rerun verification on
    the new head and discard the old verdict.
 7. Exercise the fallback path at least once, or record that it is unavailable
