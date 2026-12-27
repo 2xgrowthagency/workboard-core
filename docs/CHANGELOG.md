@@ -12,6 +12,11 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Try a fresh check after the builder tests a change.** The optional
+  [QA pilot](independent-post-self-check-qa.md) asks one independent verifier
+  to compare the requested commit with the one they inspect. Name the pilot
+  in a brief to try it. It adds no automatic check or merge permission.
+
 - **Catch repeat defects before release.** The [release guide](../RELEASE.md#turn-recurring-defects-into-checks)
   asks maintainers to show that a check catches the original problem and
   accepts the fix. This does not change merge permissions or board setup.

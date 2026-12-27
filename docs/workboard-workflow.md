@@ -121,6 +121,19 @@ node scripts/check-qa-receipt.mjs \
 See the [exact-head review and QA gate](github-codex-review-gate.md) for full
 rework, hosted-review triage, and merge-readiness rules.
 
+### Independent post-self-check QA
+
+The optional [independent post-self-check QA pilot](independent-post-self-check-qa.md)
+applies only when the brief names it. Use the existing non-author QA step
+once after the builder's self-check passes. High-stakes work requires a
+different model family on every route. The verifier reads the code without
+changing it and posts the expected and observed full heads in one receipt.
+The merger or supervisor compares both with the checkout and current PR head.
+
+`PASS` and `FAIL` are final for that head. Allow one recorded recovery in
+total for a cleared `BLOCKED` result or an attempt without a verdict. A new
+commit expires the verdict. A `PASS` is verification evidence, not merge authority.
+
 ## Target and external-resource custody
 
 Parallel builders must never collide on the same target or shared external

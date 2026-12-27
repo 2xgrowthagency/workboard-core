@@ -29,7 +29,11 @@ not merge)`).
 ## Job
 
 1. Concrete, bounded deliverable(s) with absolute links to any source issue or PR.
-2. Required tests, checks, or verification steps.
+2. Required tests, checks, or verification steps. To opt into the optional
+   independent post-self-check pilot, link to `docs/independent-post-self-check-qa.md`
+   at the board’s pinned Core commit. Use the existing non-author QA step
+   once after builder validation and self-check pass. High-stakes work requires
+   a different model family on every route. Follow the pilot's recovery limit.
 3. For `ship` jobs requiring non-author QA (or QA-only `scout` jobs), state the
    exact-head QA receipt format to post on the PR:
 
@@ -55,5 +59,7 @@ Post back on this issue:
 - PR URL(s) and full 40-character head SHA(s) (or scout report / findings for `scout`);
 - focused test and check results;
 - the exact-head non-author QA line (`NON-AUTHOR QA <full head SHA>: PASS|FAIL|BLOCKED`
-  plus verifier identity on the next line) when independent QA is required;
+  plus verifier identity on the next line) when independent QA is required.
+  For the pilot, the verifier adds the expected and observed full head SHAs
+  to that same receipt. Link both attempts if recovery was needed;
 - any caveats, open questions, or blockers.
