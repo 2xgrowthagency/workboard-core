@@ -12,6 +12,9 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Catch repeat defects before release.** The [release guide](../RELEASE.md#turn-recurring-defects-into-checks)
+  asks maintainers to show that a check catches the original problem and
+  accepts the fix. This does not change merge permissions or board setup.
 - **Run the board update check from standard input.** The update workflow can
   now read the board policy without mistaking `-` for a filename when it loads
   the updater, channel reader and adopter. Boards with an older trusted copy
