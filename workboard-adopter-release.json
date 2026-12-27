@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "e8e6655aa790c3a9c1af2703f4c0a8db300659fbb7634c2744bbdf2c6365c2fa",
+      "sha256": "864f7b5a4117c09050ec05b93eb3e84a8f4434e70a39f91744aba4ec6404d977",
       "mode": "100644",
       "delivery": "patch"
     },

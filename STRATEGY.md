@@ -2,58 +2,101 @@
 
 ## Vision
 
-DRAFT for author review.
+### What is this
 
-We maintain Workboard Core as the portable task-handling protocol shared across
-every operator workboard at 2x Growth Agency. It defines how work is briefed in
-GitHub issues, handed across roles, isolated by target and external-resource
-custody, verified at exact commit heads by a non-author, and merged under
-explicit authority.
+Workboard Core is a shared way to hand work between people and AI agents. It
+says what a brief, a handoff and a review must contain, so one person's agent
+can start a job and someone else's can check or finish it.
 
-It serves operators, outer-loop intake systems, local execution supervisors
-(firstmate-style control loops), builders, non-author verifiers, and repository
-mergers who want one shared workflow contract that upgrades every operator board
-together.
+2x Growth Agency maintains it for our own team. It's public so that anyone with
+a GitHub account can use it without our tools or subscriptions. Point your agent
+at this repository, name your board, and it sets up a private one for you.
 
-### What done looks like
+### One language, any setup
 
-- Every operator workboard (`<operator>-workboard`) can adopt the same brief
-  format, role boundaries, exact-head QA receipt check, and custody rules from
-  Workboard Core while keeping its own identity, bindings, and transport
-  private.
-- Improvements proven in one operator's live workflow can be generalized into
-  Workboard Core with focused tests and rolled out to other operator boards
-  without manual rewrites or leaking private state.
-- Non-engineering operators can run a lightweight GitHub-issue tracking board
-  using the same intake and proof language as engineering operators who run a
-  full local supervisor and builder fleet.
-- Ambiguous briefs, stale commit heads, custody collisions, and held-exception
-  changes fail closed before execution or merge.
+A brief, a handoff, a review and a label mean the same thing on every board. One
+shared glossary should settle what each term means, and your agent can explain
+it in everyday words.
 
-### Scope
+Everything else is up to each board's owner. A board should work on Windows or
+Mac, with whichever agent, tools and subscriptions they have.
 
-**In scope (and permitted future changes)**
+### Start simple
 
-- Task-handling protocol documents and concise brief templates grounded in live
-  GitHub-issue workflows.
-- Dependency-free CLI validators and tests for live protocol invariants:
-  exact-head non-author QA receipts, brief structure checks, target and
-  external-resource custody checks, root Git preflight, capability manifests,
-  and adopter release proposals.
-- Transport-neutral handoff and supervision contracts modeled on local
-  firstmate-style execution supervision, including clear tailoring seams for
-  each operator workboard.
-- Breaking cleanup when a protocol mechanism is retired in practice, paired
-  with explicit migration notes and release records.
+A new board needs a name and nothing else. One person can run it by hand. A team
+adds independent review and supervision when it needs them. At 2x, one agent
+builds and another reviews. That's how we work, not a requirement for using
+Core.
 
-**Out of scope**
+### One job, done once
 
-- Shared agent skills, the company repository directory, company-wide policies,
-  profiles, and model routing—those belong in `2x-agent-os`.
-- Operator-specific GitHub issues, client data, credentials, local paths,
-  standing personal overrides, and live runtime state—those belong in each
-  private `<operator>-workboard`.
-- Hosting or running agents, managing chat bots, or replacing GitHub access
-  control and human merge authority.
-- Re-introducing file-based `/tasks/` lane queues, 140-field packet templates,
-  Linear single-writer engines, or editor/desktop-specific UI workarounds.
+Look for an existing issue before opening another, and link an improvement to
+the original. Jobs can run at the same time when they don't compete for the same
+files, accounts or other resources. If that isn't clear, the second job waits.
+
+Whoever starts a job says so in a comment on its issue, so a brief that arrives
+twice isn't done twice. A teammate's agent can leave a brief on your board, and
+nothing starts until you accept it.
+
+### Checked means this version
+
+A review counts only for the exact version it looked at. Earlier results can
+show a reviewer where to look, but they don't count as a pass. On a board that
+uses review, nobody reviews their own work. When a version, a permission or a
+fact is missing, the check fails instead of guessing.
+
+When there's no code to check, a link or picture of the result goes on the issue
+before it closes.
+
+### How Core changes
+
+An improvement starts on someone's board and moves here when it solves a problem
+other boards share. A fix for one person's setup stays on their board. What
+moves here comes with a test or a made-up example, and nothing private. An
+update checks that a board has the information it needs without replacing the
+owner's own wording.
+
+Updates are on by default, the way software updates work. A change to Core
+itself applies to every board right away, so setups don't drift apart. When an
+update reaches a board as a pull request, the owner accepts it first. A retired
+part gets a notice and an end date. Then it goes, even if a board hasn't moved.
+
+### What stays out
+
+Core doesn't run agents. A board is a list until its owner connects one. Core
+doesn't decide who may merge.
+
+Each board keeps its own issues, people, tools, models and private settings.
+Shared skills and company policies belong in a company's own handbook. Core can
+use a made-up company as an example, but never requires one.
+
+### Where we are today
+
+As of December 2026, an agent can set up a private board from this repository's
+link and a name. That board is run by hand and can't be upgraded in place. A
+board with supervision needs the longer setup guide. Updates are still off by
+default. Core can check review receipts, overlapping jobs and whether a copy is
+up to date.
+
+We haven't published a stable release or written the glossary. Some guides still
+name a role after one product. Our automatic tests run only on Linux, so Windows
+support is a goal, not a promise.
+
+### Where we're headed
+
+Someone outside 2x can set up a board from the link alone, on Windows or Mac.
+They can hand work to a teammate whose board uses different tools. One glossary
+settles what the terms mean. Every board stays on the current version of Core,
+and a first stable release shows each owner what changed. Core's own checks
+catch more mistakes, so agents have less to read.
+
+### How to judge a change
+
+A change fits when it makes work easier to hand over and works with different
+computers, agents and subscriptions. It also leaves each owner in charge of
+their own tools and settings.
+
+Resist a change when it solves only one board's problem, requires a particular
+tool or company, or makes starting harder. Resist it too when it lets an old
+review count for a new version, or puts anything private in this public
+repository.

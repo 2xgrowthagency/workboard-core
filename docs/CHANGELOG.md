@@ -12,6 +12,11 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **See what belongs in Core and where it is headed.** The
+  [strategy](https://github.com/2xgrowthagency/workboard-core/blob/main/STRATEGY.md)
+  now covers the core ideas, where Core stands today and how to judge a change.
+  It sets a direction to turn updates on by default. That is not built yet:
+  updates stay off, and boards need no changes.
 - **Catch repeat defects before release.** The [release guide](../RELEASE.md#turn-recurring-defects-into-checks)
   asks maintainers to show that a check catches the original problem and
   accepts the fix. This does not change merge permissions or board setup.
