@@ -28,7 +28,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "433b69eb090960fb77621815c084f587d8e5b66a7a329ab5dd3d5d04b28a77a1",
+      "sha256": "86326088220bd8caa47630fdce811c1e9b9093ad8bb61cf18e80138a7fac78a3",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "406ed4066f5cc0744a16174417b147df3255303862b04b5f7da3afed55f9fe87",
+      "sha256": "9965c7db73bafdf84bb9287d7c6f0aff0848eff0cee79f4b1b38b6dc3a6ed822",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -424,7 +424,7 @@
     },
     {
       "path": "tests/git-isolation.test.mjs",
-      "sha256": "c18f0d3e5b3cab028e565143ac545fafc2085133a1569960ee3cc17a23399b01",
+      "sha256": "9aff08c8fe39f34a8299fbbda2551de0637cae595ce3863c730eeb28c4c94a70",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -442,7 +442,7 @@
     },
     {
       "path": "tests/helpers/git-isolation.mjs",
-      "sha256": "008c4cf36c04bac371e44fde150450d6de06a1bfac9df0c5b45845c4ff064ed8",
+      "sha256": "f4a71946a9f2f4fcff13ba0c6ebd04bec5aec95cb257562535b61daad969816d",
       "mode": "100644",
       "delivery": "patch"
     },

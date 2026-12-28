@@ -38,8 +38,8 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
   accepts the fix. This does not change merge permissions or board setup.
 - **Run Core's tests without being asked for your signing key.** If you sign Git
   commits automatically, the tests could ask for your key dozens of times and
-  fail if you refused. With Git 2.32 or newer, they now ignore your Git
-  settings, so no workaround is needed. Boards need no changes.
+  fail if you refused. They now ignore your Git settings, so no workaround is
+  needed. Boards need no changes.
 - **Run the board update check from standard input.** The update workflow can
   now read the board policy without mistaking `-` for a filename when it loads
   the updater, channel reader and adopter. Boards with an older trusted copy
