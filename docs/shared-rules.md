@@ -17,13 +17,14 @@ install a reader, change a pin or switch on proposals or dispatch.
    Check the last sequence, release, source commit and manifest digest match
    across the index and both views. Follow the source link to its immutable
    migration record and `templates/shared-rules.json`. Check the public
-   promotion history back to your last receipt (the beginning on first use).
-   For each entry inspect its merged promotion PR, protected base, successful
-   required checks including the three rehearsals and both generated views,
-   independent approval with exact-head QA and authorized merger. Check the
-   same source review and checks on the earlier source PR. Use the trusted
-   publication check linked on the PR for byte and ancestry verification, not a visual guess
-   at a hash. Missing, ambiguous or conflicting proof stops the operation.
+   promotion history since your last private checkpoint (the current entry
+   on first use). For each new entry inspect the merged promotion PR, protected
+   base, independent exact-head QA and authorized merger. Find the maintainer's
+   durable `checkPromotion` result there: `CHECKED_ONLY`, `candidate` equal to
+   the full reviewed PR head, `base` equal to the protected parent and
+   `entry_sha256` matching the record. This confirms the publication checks,
+   not your authority. Verify who posted it. Do not rely on expiring CI logs.
+   Missing, ambiguous or conflicting proof stops the operation.
 3. Check each item in the page's list for your operation against the actual
    issue and linked evidence. A differently worded form is fine. Identify
    missing facts privately; never fill a gap with an assumption. Keep any
@@ -49,13 +50,15 @@ install a reader, change a pin or switch on proposals or dispatch.
 Use a previously reviewed, pinned copy of `scripts/shared-rules.mjs` and its
 imports in a trusted environment with a complete Core Git object cache. Never
 load code, configuration, actions or adapters from the proposed payload. The
-only remote read built into the reader is the existing canonical HTTPS ref
-lookup. Refresh missing objects separately. No company account, private board
-access, callback to Core, registry, scheduler or telemetry is required.
+reader resolves the public Git ref once per call via anonymous HTTPS
+`git ls-remote`, outside local URL rewrites and without redirects. This does
+not spend GitHub REST requests on ref discovery. Refresh missing objects
+separately. No company account, private board access, callback to Core, registry,
+scheduler or telemetry is required.
 
 - `beginOperation(client, work)` resolves an immutable snapshot and returns the
   exact binding and required information. `client` supplies `core` (cache),
-  `host` (below), `generation` (1 or 2) and `previous` (last observed snapshot;
+  `host` (below) and `previous` (last observed snapshot;
   null **only** for a new reader). Read that checkpoint again for every call.
   Never reset it after a failure. `work` supplies `phase` (`brief`, `handoff`,
   `verification`, `merge`), `job` (stable private string covering board, issue,
@@ -97,15 +100,21 @@ from the channel. A missing adapter means **no automated pass**.
   Return `repository`, `branch`, `kind` (`source`, `release`, `withdrawal` or
   `recovery`), `base` at merge, exact PR `head`, `protected: true`,
   `bypass: false`, `state` (`OPEN` or `MERGED`), and for completed changes
-  `merged` (result SHA) and `published_at` (GitHub merge instant, ISO UTC with
-  milliseconds). Retain the reviewed PR head object even for a squash.
+  `merged` (result SHA). Retain the reviewed PR head object even for a squash.
+  Readers verify the protected promotion, review and merger only for entries
+  after the saved snapshot, or the current entry on first use. They check the
+  whole local chain and match each record to the release and the guide to its
+  published `page_sha256`. Do not regenerate older guides with today's wording
+  or impose newer inventory requirements on historical releases.
 - Supply canonical lowercase GitHub logins: `author`, actual or intended
   `merger`, independently named `authorized_merger`, and `review` with
   `actor`, `authenticated: true`, `state: APPROVED`, `head` and `text` (the
   [QA receipt](workboard-workflow.md#exact-head-qa-receipts) naming that actor).
   Check independence from **all** authors and confirm the actual reviewer;
-  a shared posting identity is not proof. Supply `required` check names and
-  complete `checks` with `name`, `head`, `conclusion` and `trusted` (verified
+  a shared posting identity is not proof. App logins ending in `[bot]` and
+  managed logins with underscores are valid. Only at promotion, for the open
+  candidate and its release source, supply `required` check names and complete
+  `checks` with `name`, `head`, `conclusion` and `trusted` (verified
   producer and workflow against protected policy). No skipped or pending
   check counts. Never infer protection, identity or authority from a digest.
 
@@ -119,13 +128,16 @@ from the channel. A missing adapter means **no automated pass**.
    the release record frontmatter and describe the migration impact.
    No free text, commands, credentials, authority switches or remote lookups.
    Ship support for new semantics in trusted readers **before** promoting them.
-   Unknown or weaker requirements, incompatible capability changes, removed
-   surfaces and non-backward-compatible entries require separate migration.
+   Unknown or weaker requirements, incompatible capability changes and
+   non-backward-compatible entries require separate migration. Compatible
+   shared capability versions stay within 1.x. Retiring unrelated files may
+   block file adoption without blocking shared reads.
 2. To retire generation 1 set `retire_v1_on` to an immutable UTC date at
-   least 30 days after publication. Both generations understand this notice.
-   Announce it in the migration record. Review a trusted generation 2 client
-   locally or use the manual path before that date. At midnight UTC generation
-   1 stops, even on an unchanged release. Never relabel an old reader.
+   least 30 days after publication. Check this window at promotion when first
+   announcing the date. Ship a compatible successor before retiring support
+   and announce it in the migration record. Review that reader locally or use
+   the manual path before that date. At midnight UTC this generation 1 reader
+   stops, even on an unchanged release. Its generation is built in.
 3. In a separate promotion based directly on fresh protected `main`, construct
    one [stable entry](stable-v2-channel.md#trust-and-coordinates). From trusted
    tooling call `preparePromotion(core, base, entry)` in
@@ -137,19 +149,24 @@ from the channel. A missing adapter means **no automated pass**.
    derived, not a second editable rulebook.
 4. Require protected PRs, no bypass or force pushes, current base, trusted
    producers, green CI, fresh independent exact-head approval and an authorized
-   merger. Run `auditViews(core, candidate)` against the full history, then
+   merger. Run `auditViews(core, candidate, { promotion: true })` to check the
+   history and reproduce the proposed bytes. For release and recovery entries
    rehearse the candidate on disposable quick, full and outside boards with
    checks named `shared-rules/quick`, `shared-rules/full` and
    `shared-rules/external`. Publish their evidence with the public promotion
    review, never private board data. At the merge boundary run
    `checkPromotion({core, candidate, host})` from trusted tooling against the
    exact open head. This final check consumes the completed checks, not itself.
-   Recheck after any change. Only the named merger may merge. The original
+   Post its complete `CHECKED_ONLY` result as a durable authenticated comment
+   on the promotion PR before merge. Recheck and replace the result after any
+   change. Only the named merger may merge. The original
    channel validator alone is **not** this gate. Hold publication and notify
    maintainers if protection, adapters, evidence or any check is missing.
    This source change does not configure GitHub or authorize a live pilot.
 5. On a defect append a withdrawal using the same protected process, with
-   public reason, affected sequence and remediation link. All shared checks
+   public reason, affected sequence and remediation link. Keep ordinary green
+   checks and independent review, but do not require release rehearsals for
+   a withdrawal: broken rules must not prevent a stop. All shared checks
    stop, including pending merges. Do not edit history or assume completed
    actions can be undone. For recovery merge a new tested source **after**
    withdrawal. Put every unresolved withdrawal entry digest in `resolves` in

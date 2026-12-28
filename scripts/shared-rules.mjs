@@ -1,6 +1,6 @@
 import { SHA, requireThat as ensure } from './workboard-adopter.mjs';
 import { canonical, digest } from './workboard-channel.mjs';
-import { checkReview, currentRules } from './shared-publication.mjs';
+import { checkReview, currentRules, login } from './shared-publication.mjs';
 
 // Work facts and observed evidence stay with the caller. Only canonical public
 // commit coordinates go to the publication observer.
@@ -31,7 +31,7 @@ export async function recheckOperation(client, started, work) {
   }
   if (current.phase === 'merge') {
     ensure(local.green === true && local.named_merger === evidence.merger && local.named_merger !== author
-      && !/^(none|unknown|tbd)$/i.test(evidence.merger.trim()), 'green checks and authorized named merger required');
+      && login(evidence.merger), 'green checks and authorized named merger required');
     ensure(verification?.phase === 'verification' && verification.status === 'EVIDENCE_CHECKED'
       && verification.publication === current.publication && verification.head === current.head
       && verification.entry_sha256 === current.entry_sha256 && verification.rules_sha256 === current.rules_sha256

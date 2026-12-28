@@ -142,7 +142,7 @@
           "tests/upstream-sync.test.mjs"
         ]
       },
-      "evidence_sha256": "a8de1fae6f597ddc56b0ab339cec7c2cc5073aff5dc3bbf3fae8491a45907da6"
+      "evidence_sha256": "e742d3fd89aabcd34effc42d196ae45a4e01c40985ee4217573fc46b79228cb5"
     },
     "adopter_readiness": {
       "status": "supported",
@@ -184,7 +184,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "20c06eebb12aa08b4d24d53cc6423987886a2e66da85acdc6e2bc294832e71d9"
+      "evidence_sha256": "4f15c3967a74334309dbdae3d4acbe5faae386636b15f8ce30748db958a4b57b"
     }
   }
 }

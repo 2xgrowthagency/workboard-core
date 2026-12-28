@@ -34,7 +34,7 @@
     },
     {
       "path": "RELEASE.md",
-      "sha256": "cdb3604aef5ee1d1c4c95013c2c4b31e0b220a5e61761ae72a644d732247d2e4",
+      "sha256": "356480ef41543c03b07511111db3098a248b9886ea3f2370043db4dbf7b714ab",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -202,7 +202,7 @@
     },
     {
       "path": "docs/shared-rules.md",
-      "sha256": "c0c9df9c3e2b04e80e9c5ebfae77ba9916f8d47a098588b491498ddbc46b8663",
+      "sha256": "a01b6edca00eeed8940db364035251ce5b4133c3e02da43670840df4b27dd5c1",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -226,7 +226,7 @@
     },
     {
       "path": "docs/upstream-synchronization.md",
-      "sha256": "644c0944dc8c089119ee92b0dfd23c4496bd73b98d3d39de26cbbe0175e3740c",
+      "sha256": "50bc01e2965917f56247a09c4a73ff82d90f26e7ffb065a46327680f7a755001",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -274,13 +274,13 @@
     },
     {
       "path": "scripts/shared-publication.mjs",
-      "sha256": "288ebd97b2bf0817b077c95bef5615545a67009c714c0fcbd0eda3bfc058a0d2",
+      "sha256": "b92646c7bdc71e10eb45ac11d8fde23585a552316c725c4551113d6c9c6e68f8",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "scripts/shared-rules.mjs",
-      "sha256": "5a38fc52412b3f38c35242c6b9b652a38425483e13e2b76cce6e346d50d4c8fd",
+      "sha256": "f1f4d75f163f64ac72ae441a0c2309e2568018e693e6e63cf0cadc9a7ffe7a35",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -352,7 +352,7 @@
     },
     {
       "path": "templates/upstream-sync-record.md",
-      "sha256": "e52b0e801f78c21e4257ef05b8c759f59fd8c1796e1c7ad88ec60785083d317c",
+      "sha256": "b704a41a5e4698f442bfb1fa618d36ff855a5dba2fb3c50d8b30ac163a50983e",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -442,7 +442,7 @@
     },
     {
       "path": "tests/shared-rules.test.mjs",
-      "sha256": "7cba84172d90eb0b64eb311fe5f80ba2d6010183d28eadabc865ec1a962dfd58",
+      "sha256": "fc8ec8ce9c1604fcd4d554eb3e794c3ca5aa86986e88510702a0619b39e63d97",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -472,7 +472,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "b3cbaaf5d6e25491a21bd332b67d111aa1b83d8cf0da28c6ceeae6656341aa6a",
+      "sha256": "bc5f3062da8ecfab9079ac0f95055969b1e9beaf82c75af107ca51f73b12923b",
       "mode": "100644",
       "delivery": "patch"
     }

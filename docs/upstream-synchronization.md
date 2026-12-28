@@ -55,7 +55,11 @@ The frontmatter is machine checked:
 - `source_reference` must be a public HTTPS GitHub issue or release URL.
 - `compatibility` must be `backward-compatible`, `behavior-change`, or
   `breaking`.
-- `migration_impact` must explicitly state the operator/adopter action or `none`.
+- `shared_rules_digest` must match the lowercase SHA-256 of the exact
+  `templates/shared-rules.json` bytes including the final newline.
+- `migration_impact` must state the action or explain why no change is needed.
+  The [shared publication gate](shared-rules.md) checks the digest and rejects
+  `none`; the historical record parser still accepts older records.
 - `downstream_adoption_reference` must exactly equal `source_reference`.
 
 ## Validation

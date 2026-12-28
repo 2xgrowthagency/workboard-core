@@ -1,10 +1,14 @@
+import childProcess from 'node:child_process';
+import { devNull } from 'node:os';
+import { parse as parsePath, resolve } from 'node:path';
 import { HASH, SHA, json, keys, requireThat as ensure } from './workboard-adopter.mjs';
-import { INDEX, ORIGIN, canonical, digest, entryDigest, git, readIndex, trustedSnapshot,
+import { INDEX, ORIGIN, canonical, digest, entryDigest, git, readIndex,
   validateIndex, verifyPayloads, verifyPublicationHistory } from './workboard-channel.mjs';
 import { validateRecord } from './check-upstream-sync.mjs';
 import { CORE_CAPABILITIES, parseJsonWithoutDuplicateKeys as parse } from './check-workboard-capabilities.mjs';
 import { validateQaReceipt } from './check-qa-receipt.mjs';
 
+const READER_GENERATION = 1;
 export const SOURCE = 'templates/shared-rules.json';
 export const PAGE = 'channels/current.md';
 export const DATA = 'channels/current.json';
@@ -41,26 +45,45 @@ export function validateRules(rules) {
   return rules;
 }
 
-function releaseRules(entry, payload) {
-  const capabilities = parse(payload.files.get('workboard-capabilities.json').toString()).capabilities;
-  ensure(CORE_CAPABILITIES.every(id => capabilities[id]?.status === 'supported'), 'missing supported Core capability');
+// The channel already verified this historical manifest's coordinates and digest.
+// Only read the shared contract, not today's inventory and capability requirements.
+function historicalFiles(core, entry) {
+  const manifest = parse(git(core, 'cat-file', 'blob', `${entry.commit}:workboard-adopter-release.json`));
+  const files = new Map();
+  for (const path of [SOURCE, 'workboard-capabilities.json', ...entry.migrations]) {
+    const matches = manifest.files.filter(file => file.path === path);
+    const bytes = git(core, 'cat-file', 'blob', `${entry.commit}:${path}`);
+    ensure(matches.length === 1 && matches[0].mode === '100644' && matches[0].sha256 === digest(bytes)
+      && git(core, 'ls-tree', entry.commit, '--', path).startsWith('100644 blob '), `invalid historical contract: ${path}`);
+    files.set(path, Buffer.from(bytes));
+  }
+  return files;
+}
+
+function releaseRules(core, entry, payload) {
+  const files = payload?.files ?? historicalFiles(core, entry);
+  const capabilities = parse(files.get('workboard-capabilities.json').toString()).capabilities;
+  if (payload) {
+    ensure(CORE_CAPABILITIES.every(id => capabilities[id]?.status === 'supported'), 'missing supported Core capability');
+    ensure([SOURCE, 'workboard-capabilities.json', ...entry.migrations].every(path => payload.modes.get(path) === '100644'), 'unsafe rule data');
+  }
   const reader = capabilities.shared_rules;
-  ensure(reader?.status === 'supported' && reader.version === '1.0.0' && reader.evidence.files.includes(SOURCE), 'missing compatible shared rules capability');
+  ensure(reader?.status === 'supported' && /^1\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(reader.version)
+    && reader.evidence.files.includes(SOURCE), 'missing compatible shared rules capability');
   ensure(entry.compatibility === 'backward-compatible', 'incompatible release needs a migration');
-  const bytes = payload.files.get(SOURCE);
-  ensure(bytes?.length <= 8192 && payload.modes.get(SOURCE) === '100644', 'missing or unsafe rule data');
+  const bytes = files.get(SOURCE);
+  ensure(bytes?.length <= 8192, 'missing or unsafe rule data');
   const rules = validateRules(parse(bytes.toString()));
   const hash = digest(bytes);
-  const records = entry.migrations.map(path => validateRecord(payload.files.get(path).toString()));
+  const records = entry.migrations.map(path => validateRecord(files.get(path).toString()));
   ensure(records.some(record => record.shared_rules_digest === hash && record.migration_impact.toLowerCase() !== 'none'),
     'migration must cover these exact rules');
-  return { rules, capabilities, files: payload.files, hash };
+  return { rules, capabilities, hash };
 }
 
 function compatible(before, after) {
   for (const phase of phases) ensure(subset(before.rules[phase], after.rules[phase]), `removed ${phase} requirement`);
   ensure(!before.rules.retire_v1_on || before.rules.retire_v1_on === after.rules.retire_v1_on, 'changed retirement notice');
-  for (const path of before.files.keys()) ensure(after.files.has(path), 'removed managed surface');
   for (const [id, capability] of Object.entries(before.capabilities)) {
     if (capability.status !== 'supported') continue;
     const next = after.capabilities[id];
@@ -71,24 +94,28 @@ function compatible(before, after) {
   }
 }
 
-function render(entry, release, current, withdrawals) {
+function recordFor(entry, release, current, withdrawals) {
   const stopped = entry.kind === 'withdrawal';
-  const record = { schema_version: 1, repository: ORIGIN, channel: 'stable-v2', status: stopped ? 'WITHDRAWN' : 'CURRENT',
+  return { schema_version: 1, repository: ORIGIN, channel: 'stable-v2', status: stopped ? 'WITHDRAWN' : 'CURRENT',
     sequence: entry.sequence, entry_sha256: entryDigest(entry), release_sequence: release.sequence,
     release_sha256: entryDigest(release), commit: release.commit, manifest_sha256: release.manifest_sha256,
     rules_sha256: current.hash, rules: stopped ? null : current.rules, withdrawals };
+}
+
+function render(record, release) {
+  const { sequence, rules, withdrawals } = record;
   const lines = [`# Workboard shared rules: ${record.status}`, '',
-    `Stable v2 entry ${entry.sequence}: \`${record.entry_sha256}\``, '',
+    `Stable v2 entry ${sequence}: \`${record.entry_sha256}\``, '',
     `Release ${release.sequence} (${release.release}): \`${record.release_sha256}\``, '',
     `Source: [${release.commit}](${ORIGIN}/tree/${release.commit})`, '',
-    `Manifest SHA-256: \`${release.manifest_sha256}\``, '', `Rules SHA-256: \`${current.hash}\``, '',
+    `Manifest SHA-256: \`${release.manifest_sha256}\``, '', `Rules SHA-256: \`${record.rules_sha256}\``, '',
     `Check the [publication and private receipt steps](${ORIGIN}/blob/${release.commit}/docs/shared-rules.md) before relying on this snapshot.`, ''];
-  if (stopped) lines.push('Stop checks and pending merges. Draft only until a reviewed correction.', '');
+  if (!rules) lines.push('Stop checks and pending merges. Draft only until a reviewed correction.', '');
   else {
     lines.push('Check the information, not the wording. Keep all local holds. This page grants no authority.', '');
-    for (const phase of phases) lines.push(`- **${phase}**: ${current.rules[phase].map(key => phase === 'merge' && key === 'merger' ? 'authorized named merger' : labels[key]).join('; ')}.`);
+    for (const phase of phases) lines.push(`- **${phase}**: ${rules[phase].map(key => phase === 'merge' && key === 'merger' ? 'authorized named merger' : labels[key]).join('; ')}.`);
     lines.push('');
-    if (current.rules.retire_v1_on) lines.push(`Before ${current.rules.retire_v1_on} UTC, review and install a trusted generation 2 reader or use the manual checks. Generation 1 stops on that date.`, '');
+    if (rules.retire_v1_on) lines.push(`Before ${rules.retire_v1_on} UTC, review and install a trusted generation 2 reader or use the manual checks. Generation 1 stops on that date.`, '');
   }
   if (withdrawals.length) {
     lines.push('## Affected work', '', 'Find affected private receipts and recheck against the corrected rules. Do not roll back files automatically.', '');
@@ -100,7 +127,7 @@ function render(entry, release, current, withdrawals) {
 
 // Walk even the entries a new board never used. A later label cannot erase a
 // removal or turn a release following a withdrawal into an implicit repair.
-function* views(index, payloads) {
+function* views(core, index, payloads) {
   const withdrawals = [], releases = new Map();
   let release, current;
   for (const entry of index.entries) {
@@ -108,7 +135,7 @@ function* views(index, payloads) {
       withdrawals.push({ sequence: entry.sequence, target_sequence: entry.target_sequence,
         source_reference: entry.source_reference, digest: entryDigest(entry), resolved_by: null });
     } else {
-      const next = releaseRules(entry, payloads.get(entry.sequence));
+      const next = releaseRules(core, entry, payloads.get(entry.sequence));
       const pending = withdrawals.filter(w => !w.resolved_by);
       ensure(same(next.rules.resolves, pending.map(w => w.digest)), 'correction must explicitly resolve every pending withdrawal');
       if (current) compatible(current, next);
@@ -121,7 +148,7 @@ function* views(index, payloads) {
       releases.set(entry.sequence, next);
       current = next; release = entry;
     }
-    yield render(entry, release, current, withdrawals);
+    yield { record: recordFor(entry, release, current, withdrawals.map(w => ({ ...w }))), release };
   }
 }
 
@@ -129,46 +156,47 @@ function* views(index, payloads) {
 export function preparePromotion(core, base, entry) {
   const index = readIndex(core, base);
   index.entries.push(entry);
-  const payloads = verifyPayloads(core, validateIndex(index), base);
-  const view = [...views(index, payloads)].at(-1);
-  return { [INDEX]: json(index), ...view };
+  const payloads = verifyPayloads(core, validateIndex(index), base, { fullFromSequence: entry.sequence });
+  const { record, release } = [...views(core, index, payloads)].at(-1);
+  return { [INDEX]: json(index), ...render(record, release) };
 }
 
 function firstParent(core, earlier, later) {
   ensure(sha(earlier) && sha(later) && git(core, 'rev-list', '--first-parent', later).split('\n').includes(earlier), 'not on protected first-parent history');
 }
 
-export function auditViews(core, snapshot) {
-  const { index, payloads } = verifyPublicationHistory(core, snapshot);
+export function auditViews(core, snapshot, { promotion = false } = {}) {
+  const fullFromSequence = promotion ? readIndex(core, snapshot).entries.length : Infinity;
+  const { index, payloads } = verifyPublicationHistory(core, snapshot, { fullFromSequence });
   const changes = git(core, 'rev-list', '--first-parent', '--reverse', snapshot, '--', INDEX, PAGE, DATA).trim().split('\n');
   const initial = changes.shift();
   ensure(readIndex(core, initial).entries.length === 0 && !git(core, 'ls-tree', initial, '--', PAGE, DATA), 'invalid empty channel');
   ensure(changes.length === index.entries.length, 'each entry needs one atomic publication');
-  const generated = views(index, payloads);
-  let previous = initial;
+  const generated = views(core, index, payloads);
   const events = index.entries.map((entry, i) => {
     const commit = changes[i];
     const parent = git(core, 'rev-parse', `${commit}^1`).trim();
     const paths = git(core, 'diff', '--no-renames', '--name-only', '-z', parent, commit).split('\0').filter(Boolean);
     ensure(same(paths.sort(), [INDEX, PAGE, DATA].sort()), 'promotion must change only the index and both current views');
-    if (entry.kind === 'release') {
-      firstParent(core, entry.commit, parent);
-      firstParent(core, previous, entry.commit);
-      ensure(entry.commit !== previous, 'separate merged source required');
+    if (entry.kind === 'release') firstParent(core, entry.commit, parent);
+    const { record, release } = generated.next().value;
+    if (record.rules?.resolves.length) firstParent(core, changes[i - 1], entry.commit);
+    for (const path of paths) ensure(git(core, 'ls-tree', commit, '--', path).startsWith('100644 blob '), `unsafe publication: ${path}`);
+    const page = git(core, 'cat-file', 'blob', `${commit}:${PAGE}`);
+    const bytes = git(core, 'cat-file', 'blob', `${commit}:${DATA}`);
+    const data = parse(bytes);
+    ensure(same(data, { ...record, page_sha256: digest(page) }), 'inconsistent current publication');
+    if (promotion && commit === snapshot) {
+      const expected = render(record, release);
+      ensure(page === expected[PAGE] && bytes === expected[DATA] && git(core, 'cat-file', 'blob', `${commit}:${INDEX}`) === json(index),
+        'promotion must use the generated bytes');
     }
-    const view = generated.next().value;
-    const expected = { [INDEX]: json({ ...index, entries: index.entries.slice(0, i + 1) }), ...view };
-    for (const [path, bytes] of Object.entries(expected)) {
-      ensure(git(core, 'ls-tree', commit, '--', path).startsWith('100644 blob ')
-        && git(core, 'cat-file', 'blob', `${commit}:${path}`) === bytes, `inconsistent current publication: ${path}`);
-    }
-    previous = commit;
-    return { commit, parent, entry, data: parse(view[DATA]) };
+    return { commit, parent, entry, data };
   });
   return events;
 }
 
-const login = value => typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,38}$/.test(value) && !['none', 'unknown', 'tbd'].includes(value);
+export const login = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,38}(?:\[bot\])?$/.test(value) && !['none', 'unknown', 'tbd'].includes(value);
 export function checkReview(review, author, head) {
   ensure(login(author) && login(review?.actor) && review.authenticated === true && review.state === 'APPROVED'
     && review.head === head && review.actor !== author, 'independent authenticated approval required');
@@ -189,57 +217,67 @@ async function protectedChange(core, host, commit, kind, pending) {
     && git(core, 'merge-base', base, proof.head).trim() === base, 'reviewed tree or base changed');
   checkReview(proof.review, proof.author, proof.head);
   ensure(login(proof.merger) && proof.merger !== proof.author && proof.merger === proof.authorized_merger, 'unauthorized merger');
+  // CI records expire. Only a new promotion and its source need live checks.
+  if (!pending && kind !== 'source') return;
   ensure(Array.isArray(proof.required) && proof.required.length > 0 && Array.isArray(proof.checks)
     && new Set(proof.checks.map(c => c.name)).size === proof.checks.length
     && proof.required.every(name => typeof name === 'string' && name.trim() && proof.checks.some(c => c.name === name))
     && proof.checks.every(c => c.trusted === true && c.head === proof.head && c.conclusion === 'success'), 'missing or stale green checks');
-  if (kind !== 'source') {
+  if (kind === 'release' || kind === 'recovery') {
     for (const board of ['quick', 'full', 'external']) {
       ensure(proof.checks.some(c => c.name === `shared-rules/${board}`), `missing ${board} rehearsal`);
     }
   }
-  if (pending) return Date.now();
-  ensure(typeof proof.published_at === 'string' && new Date(proof.published_at).toISOString() === proof.published_at
-    && Date.parse(proof.published_at) <= Date.now(), 'unverified publication date');
-  return Date.parse(proof.published_at);
 }
 
-async function verifiedEvents(core, snapshot, host, candidate) {
-  const events = auditViews(core, candidate ?? snapshot);
-  const latest = events.at(-1);
-  ensure(latest, 'empty channel: drafting only');
-  if (candidate) ensure(latest.commit === candidate && latest.parent === snapshot, 'stale or mixed promotion base');
-  let retirement, lastPublication = 0;
-  for (const { commit, entry, data } of events) {
-    const sourceTime = entry.kind === 'release' ? await protectedChange(core, host, entry.commit, 'source', false) : lastPublication;
-    const kind = data.rules?.resolves.length ? 'recovery' : entry.kind;
-    const published = await protectedChange(core, host, commit, kind, candidate === commit);
-    ensure(published >= sourceTime && sourceTime >= lastPublication, 'publication time reversed');
-    lastPublication = published;
-    if (!retirement && data.rules?.retire_v1_on) {
-      retirement = Date.parse(data.rules.retire_v1_on);
-      ensure(retirement - published >= 30 * 86400000, 'give readers at least 30 days notice');
-    }
-  }
-  ensure(await trustedSnapshot(core) === snapshot, 'public reference changed during check; restart');
-  return latest;
+function publicSnapshot(core) {
+  const origin = git(core, 'remote', 'get-url', 'origin').trim().replace(/\.git$/, '');
+  ensure([ORIGIN, 'git@github.com:2xgrowthagency/workboard-core', 'ssh://git@github.com/2xgrowthagency/workboard-core'].includes(origin), 'canonical origin required');
+  // Resolve anonymously outside any checkout. Local URL rewrites, proxies,
+  // credential helpers and redirects must not choose a different publisher.
+  const response = childProcess.execFileSync('git', ['-c', 'http.followRedirects=false', 'ls-remote', '--refs',
+    '--exit-code', `${ORIGIN}.git`, 'refs/heads/main'], {
+    cwd: parsePath(resolve(core)).root, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GIT_CONFIG_GLOBAL: devNull,
+      GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0' },
+  });
+  const ref = /^([a-f0-9]{40})\trefs\/heads\/main\r?\n$/.exec(response);
+  ensure(ref, 'ambiguous default branch');
+  return ref[1];
 }
+
+const promotionKind = event => event.data.rules?.resolves.length ? 'recovery' : event.entry.kind;
 
 export async function checkPromotion({ core, candidate, host }) {
   ensure(sha(candidate), 'exact candidate head required');
-  const base = await trustedSnapshot(core);
-  const event = await verifiedEvents(core, base, host, candidate);
+  const base = publicSnapshot(core);
+  const events = auditViews(core, candidate, { promotion: true });
+  const event = events.at(-1);
+  ensure(event?.commit === candidate && event.parent === base, 'stale or mixed promotion base');
+  if (event.entry.kind === 'release') {
+    await protectedChange(core, host, event.entry.commit, 'source', false);
+    const retirement = event.data.rules.retire_v1_on;
+    if (retirement && !events.slice(0, -1).some(e => e.data.rules?.retire_v1_on)) {
+      ensure(Date.parse(retirement) - Date.now() >= 30 * 86400000, 'give readers at least 30 days notice');
+    }
+  }
+  await protectedChange(core, host, candidate, promotionKind(event), true);
+  ensure(publicSnapshot(core) === base, 'public reference changed during check; restart');
   return { base, candidate, status: 'CHECKED_ONLY', entry_sha256: event.data.entry_sha256, activation_authorized: false };
 }
 
-export async function currentRules({ core, host, previous, generation }) {
-  const snapshot = await trustedSnapshot(core);
+export async function currentRules({ core, host, previous }) {
+  const snapshot = publicSnapshot(core);
   if (previous !== null) firstParent(core, previous, snapshot);
-  const { commit, data } = await verifiedEvents(core, snapshot, host);
+  const events = auditViews(core, snapshot);
+  ensure(events.length, 'empty channel: drafting only');
+  const { commit, data } = events.at(-1);
+  const start = previous === null ? events.length - 1 : readIndex(core, previous).entries.length;
+  for (const event of events.slice(start)) await protectedChange(core, host, event.commit, promotionKind(event), false);
   // Preserve a high-water mark even for a withdrawal or an expired client.
   ensure(await host.remember(previous, snapshot) === true, 'private checkpoint changed or not saved');
   ensure(data.status === 'CURRENT', `withdrawn release: ${data.withdrawals.at(-1)?.target_sequence}; draft only`);
   const retired = data.rules.retire_v1_on && Date.now() >= Date.parse(data.rules.retire_v1_on);
-  ensure(generation === 2 || (generation === 1 && !retired), 'unsupported or retired reader');
+  ensure(!(READER_GENERATION === 1 && retired), 'unsupported or retired reader');
   return { snapshot, publication: commit, data };
 }

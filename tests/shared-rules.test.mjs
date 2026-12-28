@@ -2,13 +2,13 @@
 // protected promotion, fresh evidence on resumption and explicit recovery.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import childProcess, { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateManifest, json, MANIFEST } from '../scripts/workboard-adopter.mjs';
-import { refreshEvidenceDigests } from '../scripts/check-workboard-capabilities.mjs';
+import { CORE_CAPABILITIES, refreshEvidenceDigests } from '../scripts/check-workboard-capabilities.mjs';
 import { digest, entryDigest, git, INDEX, makePin, ORIGIN, readChannel, readIndex } from '../scripts/workboard-channel.mjs';
 import { auditViews, checkPromotion, currentRules, DATA, PAGE, preparePromotion, SOURCE, validateRules } from '../scripts/shared-publication.mjs';
 import { beginOperation, recheckOperation } from '../scripts/shared-rules.mjs';
@@ -16,7 +16,7 @@ import { beginOperation, recheckOperation } from '../scripts/shared-rules.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const load = (dir, path) => readFileSync(join(dir, path), 'utf8');
 const rules = () => JSON.parse(load(root, SOURCE));
-const coreTest = (name, fn) => test(name, { skip: !existsSync(join(root, INDEX)) && !existsSync(join(root, '.github/workflows/tests.yml')) }, fn);
+const coreTest = (name, fn) => test(name, { skip: !existsSync(join(root, INDEX)) }, fn);
 const head = dir => git(dir, 'rev-parse', 'HEAD').trim();
 function put(dir, path, value) {
   mkdirSync(dirname(join(dir, path)), { recursive: true });
@@ -33,7 +33,6 @@ function review(head) {
 }
 const names = ['quick', 'full', 'external'];
 function fixture(t) {
-  t.mock.method(Date, 'now', () => Date.parse('2026-03-01T00:00:00.000Z'));
   const home = mkdtempSync(join(tmpdir(), 'shared rules '));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const core = join(home, 'core');
@@ -41,16 +40,20 @@ function fixture(t) {
   git(core, 'remote', 'add', 'origin', 'ssh://git@github.com/2xgrowthagency/workboard-core');
   put(core, 'README.md', 'Workboard Core\n'); save(core);
   put(core, INDEX, json({ schema_version: 1, repository: ORIGIN, channel: 'stable-v2', entries: [] }));
-  const f = { home, core, main: save(core), proofs: new Map() };
+  const f = { home, core, main: save(core), proofs: new Map(), today: '2026-01-01', lookups: 0, observed: [] };
+  t.mock.method(Date, 'now', () => Date.parse(f.today));
   for (const { path } of generateManifest(root).files) {
     mkdirSync(dirname(join(core, path)), { recursive: true });
     copyFileSync(join(root, path), join(core, path));
   }
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
-    assert.equal(url, 'https://api.github.com/repos/2xgrowthagency/workboard-core/git/ref/heads/main');
-    assert.equal(options.redirect, 'error');
+  t.mock.method(childProcess, 'execFileSync', (program, args, options) => {
+    assert.equal(program, 'git');
+    assert.deepEqual(args.slice(-5), ['ls-remote', '--refs', '--exit-code', `${ORIGIN}.git`, 'refs/heads/main']);
+    assert.ok(args.includes('http.followRedirects=false'));
+    assert.equal(options.env.GIT_TERMINAL_PROMPT, '0');
+    f.lookups++;
     if (!f.main) throw new Error('offline');
-    return Response.json({ ref: 'refs/heads/main', object: { type: 'commit', sha: f.main } });
+    return `${f.main}\trefs/heads/main\n`;
   });
   return f;
 }
@@ -60,7 +63,7 @@ function record(f, kind) {
   f.proofs.set(commit, { repository: ORIGIN, branch: 'main', protected: true, bypass: false, kind,
     state: 'MERGED', head: commit, merged: commit, base: git(f.core, 'rev-parse', `${commit}^1`).trim(),
     author: 'builder', merger: 'maintainer', authorized_merger: 'maintainer', review: review(commit),
-    published_at: '2026-01-01T00:00:00.000Z', required: ['test'],
+    required: ['test'],
     checks: checks.map(name => ({ name, trusted: true, head: commit, conclusion: 'success' })) });
   return commit;
 }
@@ -89,8 +92,9 @@ function prepare(f, fields) {
 }
 function client(f, board) {
   let saved = null;
-  return { core: f.core, generation: 2, get previous() { return saved; }, host: {
+  return { core: f.core, get previous() { return saved; }, host: {
     observe({ commit, pending }) {
+      f.observed.push(commit);
       const proof = f.proofs.get(commit);
       return pending ? { ...proof, state: 'OPEN', merged: null } : proof;
     },
@@ -110,7 +114,8 @@ async function blocked(t, run, reason) {
 
 coreTest('the checked-out channel must have a complete atomic view for every promotion', () => {
   const snapshot = head(root);
-  const events = auditViews(root, snapshot);
+  const promotion = git(root, 'diff', '--name-only', `${snapshot}^1`, snapshot, '--', INDEX).trim() === INDEX;
+  const events = auditViews(root, snapshot, { promotion });
   const record = JSON.parse(load(root, 'workboard-capabilities.json')).starter_sync.adoption_record;
   assert.equal(load(root, record).match(/^shared_rules_digest: (.+)$/m)?.[1], digest(load(root, SOURCE)));
   assert.equal(events.length, readIndex(root, snapshot).entries.length);
@@ -129,7 +134,9 @@ coreTest('promotion requires a protected publisher, independent exact head, rehe
   await blocked(t, currentRules(c), /empty channel/);
   const { candidate, entry } = prepare(f, source(f));
   const check = () => checkPromotion({ ...c, candidate });
+  Object.assign(f.proofs.get(candidate), { author: 'builder[bot]', merger: 'merger_org', authorized_merger: 'merger_org' });
   const result = await check();
+  assert.equal(f.lookups, 3);
   assert.equal(result.status, 'CHECKED_ONLY');
   const data = JSON.parse(load(f.core, DATA));
   assert.equal(data.page_sha256, digest(load(f.core, PAGE)));
@@ -155,6 +162,42 @@ coreTest('promotion requires a protected publisher, independent exact head, rehe
   assert.throws(() => auditViews(f.core, save(f.core)), /rewritten/);
 });
 
+coreTest('published history survives expired CI and new wording, capabilities and inventory', async t => {
+  const f = fixture(t); const c = client(f);
+  const retired = 'docs/retired-training.md';
+  put(f.core, retired, 'Earlier training guide.\n');
+  const a = source(f);
+  git(f.core, 'rm', '-q', '--', retired);
+  const caps = JSON.parse(load(f.core, 'workboard-capabilities.json'));
+  caps.capabilities.shared_rules.version = '1.0.1';
+  put(f.core, 'workboard-capabilities.json', json(caps));
+  const b = source(f, { ...rules(), brief: [...rules().brief, 'impact'] });
+  const files = preparePromotion(f.core, f.main, next(f, a));
+  files[PAGE] = files[PAGE].replace('brief identifier', 'brief ID');
+  files[DATA] = json({ ...JSON.parse(files[DATA]), page_sha256: digest(files[PAGE]) });
+  for (const [path, bytes] of Object.entries(files)) put(f.core, path, bytes);
+  const earlier = record(f, 'release');
+  await blocked(t, checkPromotion({ ...c, candidate: earlier }), /generated bytes/);
+  f.main = earlier;
+  f.proofs.delete(a.commit);
+  delete f.proofs.get(earlier).checks;
+  assert.equal((await currentRules(c)).publication, earlier);
+  f.proofs.delete(earlier);
+  const second = prepare(f, b);
+  const checked = await checkPromotion({ ...c, candidate: second.candidate });
+  assert.equal(checked.base, earlier);
+  f.main = second.candidate;
+  delete f.proofs.get(second.candidate).checks;
+  f.observed.length = 0;
+  CORE_CAPABILITIES.push('later_reader_requirement');
+  try {
+    assert.equal((await currentRules(c)).publication, second.candidate);
+    assert.equal((await currentRules(c)).data.commit, b.commit);
+    assert.equal((await currentRules(client(f))).publication, second.candidate);
+    assert.deepEqual(f.observed, [second.candidate, second.candidate]);
+  } finally { CORE_CAPABILITIES.pop(); }
+});
+
 function board(f, name, sourceCommit) {
   const repo = join(f.home, name);
   if (name === 'full') {
@@ -172,9 +215,23 @@ function board(f, name, sourceCommit) {
     if (name === 'external') put(repo, 'AGENTS.md', 'Manual issue review only. Keep the local owner hold.\n');
   }
   const before = save(repo);
-  const b = { name, repo, before, job: `${name}: review the brief template without editing it` };
+  const template = load(repo, name === 'full' ? 'templates/issue-brief.md' : '.github/ISSUE_TEMPLATE/workboard-brief.md');
+  const job = name === 'external' ? 'Check the community handoff instructions' : `Review the ${name} board template`;
+  const body = template.split('## Authority')[0].replace(/<!--[\s\S]*?-->/g, '').replace(/BRIEF ID:.*/, `BRIEF ID: review-${name}`)
+    .replace(/Source:.*/, 'Source: operator').replace(/Kind:.*/, 'Kind: scout').replace(/Target:.*/, `Target: ${ORIGIN}`)
+    .replace(/Merger:.*/, 'Merger: NONE') + `Authority: read only\nJob: ${job}\nLimits: no edits\nReceipt: findings on issue\n`;
+  const issue = name === 'external' ? body.replace('Job:', 'Outcome:') : `${body}Impact: ${name} readers`;
+  const b = { name, repo, before, job, issue };
   b.client = client(f, b);
   return b;
+}
+// The local agent maps a differently worded issue to facts, not a new form.
+function briefFacts(issue) {
+  const facts = {};
+  for (const [, label, value] of issue.matchAll(/^(BRIEF ID|Source|Kind|Target|Merger|Authority|Job|Outcome|Limits|Receipt|Impact): (.+)$/gm)) {
+    facts[({ 'BRIEF ID': 'id', Outcome: 'job' })[label] ?? label.toLowerCase()] = value;
+  }
+  return facts;
 }
 const local = { authority: true, custody: true, holds_clear: true, policy_passed: true, green: true, named_merger: 'maintainer' };
 const evidence = { id: 'brief-template-review', source: 'operator', kind: 'scout', target: ORIGIN, merger: 'NONE',
@@ -187,8 +244,14 @@ coreTest('quick, full and outside boards converge on next use and cannot resume 
   const boards = names.map(name => board(f, name, first.entry.commit));
   async function readAll(publication) {
     for (const b of boards) {
-      const work = { job: b.job, head: null, phase: 'brief', local, evidence };
+      const work = { job: b.job, head: null, phase: 'brief', local, evidence: briefFacts(b.issue) };
+      assert.equal(work.evidence.job, b.job);
       const start = await beginOperation(b.client, work);
+      if (b.name === 'external' && publication.entry.sequence === 2) {
+        await blocked(t, recheckOperation(b.client, start, work), /missing information: impact/);
+        b.issue += '\nImpact: community contributors';
+        work.evidence = briefFacts(b.issue);
+      }
       const receipt = await recheckOperation(b.client, start, work);
       assert.equal(receipt.publication, publication.candidate);
       assert.equal(receipt.commit, publication.entry.commit);
@@ -204,13 +267,14 @@ coreTest('quick, full and outside boards converge on next use and cannot resume 
   const added = rules(); added.brief.push('impact'); added.retire_v1_on = '2026-03-01';
   assert.throws(() => prepare(f, source(f, added, false)), /migration must cover/);
   const second = prepare(f, source(f, added));
+  f.today = '2026-02-15';
   await blocked(t, checkPromotion({ ...c, candidate: second.candidate }), /30 days notice/);
+  f.today = '2026-01-01';
+  await checkPromotion({ ...c, candidate: second.candidate });
   f.main = second.candidate;
   await blocked(t, recheckOperation(c, interrupted, work), /revalidate/);
   await readAll(second);
-  await blocked(t, currentRules({ ...c, generation: 1 }), /retired/);
   const start = await beginOperation(c, { ...work, phase: 'brief' });
-  await blocked(t, recheckOperation(c, start, { ...work, phase: 'brief', evidence: { ...evidence, impact: '' } }), /missing information: impact/);
   await blocked(t, recheckOperation(c, start, { ...work, phase: 'brief', local: { ...local, holds_clear: false } }), /hold/);
   f.main = null;
   await blocked(t, beginOperation(c, work), /offline/);
@@ -219,6 +283,9 @@ coreTest('quick, full and outside boards converge on next use and cannot resume 
   f.main = second.candidate;
   const withdrawal = prepare(f, { kind: 'withdrawal', target_sequence: 2, source_reference: first.entry.source_reference,
     reason: 'Stop and repeat the affected brief review after correction.' });
+  const stopProof = f.proofs.get(withdrawal.candidate);
+  stopProof.checks = stopProof.checks.filter(check => check.name === 'test');
+  assert.equal((await checkPromotion({ ...c, candidate: withdrawal.candidate })).status, 'CHECKED_ONLY');
   f.main = withdrawal.candidate;
   await blocked(t, recheckOperation(c, start, { ...work, phase: 'brief' }), /withdrawn/);
   assert.equal(quick.checkpoint, f.main);
@@ -238,6 +305,8 @@ coreTest('quick, full and outside boards converge on next use and cannot resume 
   t.diagnostic(load(f.core, PAGE));
   await blocked(t, recheckOperation(c, start, { ...work, phase: 'brief' }), /revalidate/);
   await readAll(correction);
+  f.today = '2026-03-01';
+  await blocked(t, currentRules({ ...c, generation: 2 }), /retired/);
   const plan = readChannel({ core: f.core, snapshot: f.main, repo: full.repo, pin: makePin(first.entry, first.candidate) });
   assert.equal(plan.channel_status, 'BLOCKED'); assert.equal(plan.patch, '');
   assert.ok(plan.blockers.some(reason => reason.startsWith('withdrawn_release:2:')));
@@ -253,11 +322,12 @@ coreTest('merge rechecks the exact reviewed work and local authority', async t =
   const f = fixture(t);
   const first = prepare(f, source(f)); f.main = first.candidate;
   const c = client(f);
-  const work = { phase: 'verification', head: first.entry.commit, job: 'review the release checklist for merge', author: 'builder', local,
+  const work = { phase: 'verification', head: first.entry.commit, job: 'review the release checklist for merge', author: 'builder[bot]', local,
     evidence: { ...evidence, merger: 'maintainer', review: 'exact-head approval' } };
   const start = await beginOperation(c, work);
   work.review = { ...review(work.head), publication: start.publication, job_sha256: start.job_sha256 };
   const verification = await recheckOperation(c, start, work);
+  assert.equal(f.lookups, 2);
   const merge = { ...work, phase: 'merge', verification };
   const pending = await beginOperation(c, merge);
   await blocked(t, recheckOperation(c, pending, { ...merge, head: first.candidate }), /revalidate/);
