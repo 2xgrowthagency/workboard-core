@@ -49,7 +49,9 @@ The detailed rules and command contract are in
 
 Follow the [reviewed channel procedure](docs/stable-v2-channel.md#reviewed-promotion-and-withdrawal-maintainers-only)
 in a separate change. Test the reader and historical migration report on
-disposable repositories before publication.
+disposable repositories before publication. Apply the additional
+[shared publication checks](docs/shared-rules.md#maintainers-separate-promotion-only)
+for every entry. Hold publication and report any missing proof to maintainers.
 
 ## Turn recurring defects into checks
 
