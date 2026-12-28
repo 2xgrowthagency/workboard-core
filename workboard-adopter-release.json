@@ -334,7 +334,7 @@
     },
     {
       "path": "templates/board/workboard-brief.md",
-      "sha256": "93e1e3a768682fd2172ddb3ef0390de76b44c8d5195d2aa86e0803aaec43318b",
+      "sha256": "feb6131a4269c4f5c7d88a961368c50146b158cf9d29d429300850d1d567bb63",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -490,7 +490,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "41304671c008840645d4af120869b4f29c3de2b7b4be24de6af7f02302cfd9e7",
+      "sha256": "d91aabc507ceef65045c3c685d023642be97c42136029473b04b59e39365a0a5",
       "mode": "100644",
       "delivery": "patch"
     }
