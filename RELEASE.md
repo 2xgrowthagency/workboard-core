@@ -10,10 +10,12 @@ Workboard Core upgrade.
    `templates/issue-brief.md`, focused tests under `tests/`, and any affected
    validators or guides.
 3. Add a record based on `templates/upstream-sync-record.md` under
-   `docs/releases/`. Leave older release records intact; do not rewrite history.
+   `docs/releases/`. Set `shared_rules_digest` to the lowercase SHA-256 of the
+   exact `templates/shared-rules.json` bytes, including the final newline.
+   Leave older release records intact; do not rewrite history.
 4. Declare compatibility as `backward-compatible`, `behavior-change`, or
-   `breaking`, and state `migration_impact` explicitly. Use `none` only when no
-   operator or adopter changes are needed.
+   `breaking`, and state `migration_impact` explicitly. Describe any action or
+   explain why no board change is needed. Shared releases cannot use `none`.
 5. Set `downstream_adoption_reference` to the same public Core issue or release
    URL as `source_reference`.
 6. Remove non-portable details: host-specific absolute or home paths, saved
@@ -49,7 +51,9 @@ The detailed rules and command contract are in
 
 Follow the [reviewed channel procedure](docs/stable-v2-channel.md#reviewed-promotion-and-withdrawal-maintainers-only)
 in a separate change. Test the reader and historical migration report on
-disposable repositories before publication.
+disposable repositories before publication. Apply the additional
+[shared publication checks](docs/shared-rules.md#maintainers-separate-promotion-only)
+for every entry. Hold publication and report any missing proof to maintainers.
 
 ## Turn recurring defects into checks
 

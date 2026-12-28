@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "release": "ST-027",
+  "release": "ST-028",
   "protocol_version": "2.0.0",
   "source_reference": "https://github.com/2xgrowthagency/workboard-core/issues/61",
   "compatibility": "backward-compatible",
   "migrations": [
-    "docs/releases/st-027-board-update-proposals.md"
+    "docs/releases/st-028-shared-rules.md"
   ],
   "adopter_owned": [
     "AGENTS.md",
@@ -28,19 +28,19 @@
     },
     {
       "path": "README.md",
-      "sha256": "118d653cd7e021177a677b0eb5e2512a16d7dadfeec2f7feefdcb643ef2a1a60",
+      "sha256": "5fc7a4908c72a9efd8d6cfaca17b682de32b91f612e9315e67ae582a08dae8ec",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "RELEASE.md",
-      "sha256": "8deb5c039af92cdba35c7b7f0b7ab4d5981704902239ad5459c557cc665d95a9",
+      "sha256": "356480ef41543c03b07511111db3098a248b9886ea3f2370043db4dbf7b714ab",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "864f7b5a4117c09050ec05b93eb3e84a8f4434e70a39f91744aba4ec6404d977",
+      "sha256": "26cbfd7a9fe7c3dc0a6b9dc18c8bb829f84d5c5bb701db6f5ac185bb43af9b7a",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -94,13 +94,13 @@
     },
     {
       "path": "docs/new-workboard-initialization.md",
-      "sha256": "8c3325b3032f5578e51e48b944d38c91bff61db02d0bc69ee9fda66f84c44f5a",
+      "sha256": "4f8d323c380568e36f42e7cf61ee0b6cda49bb7ee02eecdbe7eaf31e2b53ef98",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/releases/README.md",
-      "sha256": "8635d324caff05a691e22d18d2634b5802895cff9b6b65923c8464eee5be5779",
+      "sha256": "4927a78763a67fe4f58ac90199d096c28e74a8347d01aeec62b8c1139b83e8e6",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -195,8 +195,20 @@
       "delivery": "patch"
     },
     {
+      "path": "docs/releases/st-028-shared-rules.md",
+      "sha256": "89826983248705659e9a6935c7d42e1338b9ff85d8ed79fb4da04067bd2f379e",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/shared-rules.md",
+      "sha256": "d42898182fbe4b603ecf8e2916bf2d3477e584ab6f80643b02cf5b9f551ea19f",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "docs/stable-v2-channel.md",
-      "sha256": "231d1b12b5907488eff5f6ea21a658d4e6136d6717f364f63699d5e5c9e4803d",
+      "sha256": "fa31c860934bcb8f3cdd2ecf2f0da36530b2b0ea5ec896c48430f492629d92c8",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -214,13 +226,13 @@
     },
     {
       "path": "docs/upstream-synchronization.md",
-      "sha256": "644c0944dc8c089119ee92b0dfd23c4496bd73b98d3d39de26cbbe0175e3740c",
+      "sha256": "50bc01e2965917f56247a09c4a73ff82d90f26e7ffb065a46327680f7a755001",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/workboard-workflow.md",
-      "sha256": "7cfeafdc3564b3b436be0e7c86bc0b9804ee28e1a160f4662943e1afc424dc17",
+      "sha256": "9c08b64925974de231972ebe558cc1514eeb2e69e4d5b3c07cb0bc9c1dc18908",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -261,6 +273,18 @@
       "delivery": "patch"
     },
     {
+      "path": "scripts/shared-publication.mjs",
+      "sha256": "0b23a96ee8402e8aca2cd2a195cad1d1c29ae84acd116e994a4fe561d8cbce0f",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "scripts/shared-rules.mjs",
+      "sha256": "f64cebb6493666cb5aadbce0339d15ca984720852dcfee48cce2c85589768bbc",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "scripts/workboard-adopter.mjs",
       "sha256": "ab1b6cbc6ff39f639bb3fe2ecc687d99dcfb8dc3a041c24c811f4d790461953f",
       "mode": "100644",
@@ -268,7 +292,7 @@
     },
     {
       "path": "scripts/workboard-channel.mjs",
-      "sha256": "e783daa016604f51b9c7a1fded6969727d0d0228b3e0bef485fb9e05e6a14d79",
+      "sha256": "dd798a978e545fb604fee21557662862fec22f2165290919a9c19e96b997d7a4",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -298,7 +322,7 @@
     },
     {
       "path": "templates/board/workboard-brief.md",
-      "sha256": "90f248604f056a84b4d7fcfb79fe38f2df9194e783378d6c7114dc45f0fa1dc9",
+      "sha256": "93e1e3a768682fd2172ddb3ef0390de76b44c8d5195d2aa86e0803aaec43318b",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -310,7 +334,7 @@
     },
     {
       "path": "templates/issue-brief.md",
-      "sha256": "df8f4c6bb7ef172330d6ea8a138487858065e4f8cf784730b5a7764b80a18c02",
+      "sha256": "d8b4de33f7fe22724fd7eb89ebc040d77157f9e2ed31e43f850021dd4c55df95",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -321,8 +345,14 @@
       "delivery": "patch"
     },
     {
+      "path": "templates/shared-rules.json",
+      "sha256": "28cf1e793692b6c3ff5f819fc6ea613d2d80f81e33376b1e29f9a0291c8ec3e3",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "templates/upstream-sync-record.md",
-      "sha256": "e52b0e801f78c21e4257ef05b8c759f59fd8c1796e1c7ad88ec60785083d317c",
+      "sha256": "b704a41a5e4698f442bfb1fa618d36ff855a5dba2fb3c50d8b30ac163a50983e",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -411,6 +441,12 @@
       "delivery": "patch"
     },
     {
+      "path": "tests/shared-rules.test.mjs",
+      "sha256": "e90597135829e5d8dd9a78a64393e8680e19dc3af3ba72129a633a0804d54da9",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "tests/upstream-sync.test.mjs",
       "sha256": "3dc71eeb82a308774fb0a292d4ae05dfd6bd20208c6b834a197b865ccb773a58",
       "mode": "100644",
@@ -436,7 +472,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "7f579d55960b634dcbb91628e0313c194835b423ee5ca3a5769ad8fc4ee1a4fd",
+      "sha256": "968aedef7a46887e8a19360b09d774e0453e44df29ad08df068806a7d86462e5",
       "mode": "100644",
       "delivery": "patch"
     }

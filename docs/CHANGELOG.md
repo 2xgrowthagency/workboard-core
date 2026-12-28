@@ -12,6 +12,11 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Check shared rules without replacing board files.** Core can now prepare
+  one [public checklist and matching data](shared-rules.md) for a reviewed
+  release. Readers stop on stale or withdrawn evidence. Nothing is published
+  or connected yet. Keep your current setup; no action is needed.
+
 - **See what belongs in Core and where it is headed.** The
   [strategy](https://github.com/2xgrowthagency/workboard-core/blob/main/STRATEGY.md)
   now covers the core ideas, where Core stands today and how to judge a change.

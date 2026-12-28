@@ -50,6 +50,10 @@ not merge)`).
 
 ## Receipt
 
+<!-- For shared checks, keep the operation, snapshot, publication, release
+sequence, entry digest, source commit, manifest and rules hashes with the
+private evidence. Recheck before acting; see Core docs/shared-rules.md. -->
+
 Post back on this issue:
 
 - PR URL(s) and full 40-character head SHA(s) (or scout report / findings for `scout`);

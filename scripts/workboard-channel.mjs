@@ -197,9 +197,12 @@ export function readChannel({ core, snapshot, repo, pin, attestation }) {
     readiness: { ...proposal, patch: undefined }, patch: proposal.patch,
     proposed_pin: makePin(latest, snapshot), checked_sequences: pending.map(e => e.sequence) };
 }
-export async function trustedSnapshot(core) {
+export function requireCanonicalOrigin(core) {
   const origin = git(core, 'remote', 'get-url', 'origin').trim().replace(/\.git$/, '');
   ensure([ORIGIN, 'git@github.com:2xgrowthagency/workboard-core', 'ssh://git@github.com/2xgrowthagency/workboard-core'].includes(origin), 'canonical origin required');
+}
+export async function trustedSnapshot(core) {
+  requireCanonicalOrigin(core);
   const response = await fetch('https://api.github.com/repos/2xgrowthagency/workboard-core/git/ref/heads/main', {
     redirect: 'error', signal: AbortSignal.timeout(15000), headers: { Accept: 'application/vnd.github+json' },
   });

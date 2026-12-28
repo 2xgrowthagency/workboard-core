@@ -124,7 +124,8 @@ with the [initialization guide](docs/new-workboard-initialization.md).
   operating model, [ST-026](docs/releases/st-026-stable-v2-channel.md) for
   read-only release discovery, and
   [ST-027](docs/releases/st-027-board-update-proposals.md) for inactive
-  board-local update proposals.
+  board-local update proposals. See also [ST-028](docs/releases/st-028-shared-rules.md)
+  for [shared rules](docs/shared-rules.md), not yet published.
 
 Maintained by [2x Growth Agency](https://github.com/2xgrowthagency). Released
 under the [MIT License](LICENSE).

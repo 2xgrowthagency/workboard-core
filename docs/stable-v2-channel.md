@@ -105,6 +105,11 @@ public Core pull requests.
 
 ## Reviewed promotion and withdrawal (maintainers only)
 
+The [shared publication gate](shared-rules.md#maintainers-separate-promotion-only)
+also applies. An index-only change is insufficient: promote one entry and
+both current views together. The file reader retains its own pin and stops
+across withdrawals even after a shared correction.
+
 1. Separately select a tested commit already merged into canonical `main`.
    Complete `RELEASE.md`, exact-head independent QA, synchronized surfaces,
    capability validation and inventory comparisons for that payload. A commit

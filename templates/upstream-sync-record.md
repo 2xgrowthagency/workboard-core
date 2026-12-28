@@ -3,7 +3,8 @@ schema_version: 1
 upgrade_id: <STABLE_UPGRADE_ID>
 source_reference: <PUBLIC_STARTER_ISSUE_OR_RELEASE_URL>
 compatibility: <backward-compatible|behavior-change|breaking>
-migration_impact: <none-or-explicit-action>
+shared_rules_digest: <LOWERCASE_SHA256_OF_EXACT_TEMPLATES_SHARED_RULES_JSON_BYTES>
+migration_impact: <action-or-reason-no-board-change-is-needed>
 downstream_adoption_reference: <SAME_PUBLIC_STARTER_ISSUE_OR_RELEASE_URL>
 ---
 
@@ -16,7 +17,9 @@ change.
 
 ## Migration Impact
 
-State the exact action required by customized clones, or state `none` and why.
+State the action required by customized clones or explain why they need no
+change. Do not use `none` for a shared release. Hash `templates/shared-rules.json`
+including its final newline for `shared_rules_digest`.
 
 ## Downstream Adoption
 

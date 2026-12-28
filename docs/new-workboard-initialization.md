@@ -11,6 +11,9 @@ manual issue board, not a checkout of Core. There is no supported in-place
 conversion to a full board. For supervised setup, start with a separate empty
 private repository, Git and Node.js 22.
 
+The [shared rules reader](shared-rules.md) does not change these steps or
+connect a board. Keep its private receipts separate from the file adoption pin.
+
 ## Recommended Repository Shape
 
 Create a new private repository per operator (`<operator>-workboard`). Do not

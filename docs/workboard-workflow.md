@@ -252,3 +252,7 @@ and validate the change set with `scripts/check-upstream-sync.mjs`.
 
 The [stable v2 channel](stable-v2-channel.md) and [board update proposals](board-update-proposals.md)
 are optional. Neither grants authority to merge or activate a board.
+
+[Shared evidence checks](shared-rules.md) are separate from file adoption.
+When using them, record the release on the private issue at each handoff and
+recheck immediately before acting. Never rely on an offline or withdrawn pass.
