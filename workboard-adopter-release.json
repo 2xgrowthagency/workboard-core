@@ -424,7 +424,7 @@
     },
     {
       "path": "tests/git-isolation.test.mjs",
-      "sha256": "9aff08c8fe39f34a8299fbbda2551de0637cae595ce3863c730eeb28c4c94a70",
+      "sha256": "d8b7fa43ae6bb0b12ee674d406fd9be6e601519178907d14a77c7c1642dcd9f2",
       "mode": "100644",
       "delivery": "patch"
     },

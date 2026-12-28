@@ -2,10 +2,11 @@
 // change their files, while a test can still sign on purpose with its own key.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import './helpers/git-isolation.mjs';
 
 const isolation = new URL('./helpers/git-isolation.mjs', import.meta.url).href;
 const identity = [['config', 'user.name', 'Fixture'], ['config', 'user.email', 'fixture@example.com']];
@@ -14,7 +15,7 @@ const commit = ['commit', '-q', '--allow-empty', '-m', 'fixture'];
 function folder(t) {
   const home = mkdtempSync(join(tmpdir(), 'git isolation '));
   t.after(() => rmSync(home, { recursive: true, force: true }));
-  for (const name of ['plain', 'repo', 'personal']) mkdirSync(join(home, name));
+  for (const name of ['plain', 'repo', 'personal', 'bin']) mkdirSync(join(home, name));
   return home;
 }
 // Runs Git commands from one child process, as a test file does after importing
@@ -38,8 +39,8 @@ function works(...run) {
 const sources = {
   'home settings': ({ home, file }) => { writeFileSync(join(home, '.gitconfig'), file); },
   'system settings': ({ home, file, env }) => {
-    writeFileSync(join(home, 'system'), file); delete env.GIT_CONFIG_NOSYSTEM;
-    standInGit(home, env, `export GIT_CONFIG_SYSTEM="${join(home, 'system')}"`);
+    env.SYSTEM_SETTINGS = join(home, 'system'); writeFileSync(env.SYSTEM_SETTINGS, file); delete env.GIT_CONFIG_NOSYSTEM;
+    standInGit(home, env, 'export GIT_CONFIG_SYSTEM="$SYSTEM_SETTINGS"');
   },
   'environment entries': ({ settings, env }) => {
     env.GIT_CONFIG_COUNT = String(settings.length);
@@ -59,9 +60,9 @@ const sources = {
 const older = 'unset GIT_CONFIG_GLOBAL GIT_CONFIG_COUNT';
 // Runs the real Git with one change that a test cannot make to the computer.
 function standInGit(home, env, change) {
-  mkdirSync(join(home, 'bin'));
-  writeFileSync(join(home, 'bin/git'), `#!/bin/sh\n${change}\nPATH="${env.PATH}" exec git "$@"\n`, { mode: 0o755 });
-  env.PATH = `${join(home, 'bin')}:${env.PATH}`;
+  mkdirSync(join(home, 'stand-in'));
+  writeFileSync(join(home, 'stand-in/git'), `#!/bin/sh\n${change}\nPATH="$REAL_PATH" exec git "$@"\n`, { mode: 0o755 });
+  env.REAL_PATH = env.PATH; env.PATH = `${join(home, 'stand-in')}:${env.PATH}`;
 }
 
 const [, major, minor] = spawnSync('git', ['--version'], { encoding: 'utf8' }).stdout.match(/(\d+)\.(\d+)/).map(Number);
@@ -70,25 +71,27 @@ for (const [source, arrange] of Object.entries(sources)) {
   const skip = unread.includes(source) && 'Git before 2.32 does not take settings this way';
   test(`fixtures ignore automatic signing from ${source} and can still sign on purpose`, { skip }, t => {
     const home = folder(t); const repo = join(home, 'repo');
-    const signer = join(home, 'signer'); const calls = join(home, 'calls');
-    writeFileSync(signer, `#!/bin/sh\necho called >> "${calls}"\nexit 1\n`, { mode: 0o755 });
+    const calls = join(home, 'calls'); writeFileSync(calls, '');
+    writeFileSync(join(home, 'bin/personal-signer'), '#!/bin/sh\necho called >> "$SIGNER_CALLS"\nexit 1\n', { mode: 0o755 });
     const settings = [['commit.gpgSign', 'true'], ['tag.gpgSign', 'true'], ['tag.forceSignAnnotated', 'true'],
-      ['push.gpgSign', 'true'], ['gpg.program', signer], ['user.signingKey', 'placeholder'], ['safe.directory', '/mounted/checkout']];
+      ['push.gpgSign', 'true'], ['gpg.program', 'personal-signer'], ['user.signingKey', 'placeholder'], ['safe.directory', '/mounted/checkout']];
     const file = settings.map(([key, value]) => `[${key.split('.')[0]}]\n\t${key.split('.')[1]} = "${value}"\n`).join('');
-    const env = { PATH: process.env.PATH, HOME: home, GIT_CONFIG_NOSYSTEM: '1' };
+    // Scripts and settings take paths from here, as a folder's name may hold shell or Git syntax.
+    const env = { PATH: `${join(home, 'bin')}:${process.env.PATH}`, SIGNER_CALLS: calls, HOME: home, GIT_CONFIG_NOSYSTEM: '1' };
     arrange({ home, settings, file, env });
 
     assert.notEqual(git(env, join(home, 'plain'), [['init', '-q'], ...identity, commit], false).status, 0);
     assert.equal(readFileSync(calls, 'utf8'), 'called\n', 'these settings must sign without the isolation');
-    rmSync(calls);
+    writeFileSync(calls, '');
 
     works(env, repo, [['init', '-q'], ...identity, commit, ['tag', '-a', 'v1', '-m', 'fixture'],
       ['init', '-q', '--bare', '../remote.git'], ['push', '-q', '../remote.git', 'HEAD:refs/heads/main']]);
-    assert.equal(existsSync(calls), false, 'a fixture reached the personal signing program');
+    assert.equal(readFileSync(calls, 'utf8'), '', 'a fixture reached the personal signing program');
     assert.equal(git(env, repo, [['config', 'gpg.program']]).stdout, '', 'a test that signs would use the personal program');
     if (source === 'environment entries') assert.equal(works(env, repo, [['config', 'safe.directory']]), '/mounted/checkout');
 
-    assert.notEqual(git(env, repo, [['-c', 'commit.gpgSign=true', '-c', `gpg.program=${signer}`, ...commit]]).status, 0);
+    const signed = git(env, repo, [['-c', 'commit.gpgSign=true', '-c', 'gpg.program=personal-signer', ...commit]]);
+    assert.notEqual(signed.status, 0, 'a commit signed on purpose must not skip its signer');
     assert.equal(readFileSync(calls, 'utf8'), 'called\n', 'a test must still be able to sign on purpose');
   });
 }
