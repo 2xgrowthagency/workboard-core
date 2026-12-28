@@ -167,7 +167,7 @@
           "tests/workboard-update.test.mjs"
         ]
       },
-      "evidence_sha256": "e40803158a07144944a390d876e8544e59965a0f0fdc6483a7a0cde9f9386ae7"
+      "evidence_sha256": "46923df938d7666afd25ac5e5f8cf3c51fa4d80630c3507ad1c9a54d4f3317c5"
     },
     "shared_rules": {
       "status": "supported",
@@ -184,7 +184,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "4f15c3967a74334309dbdae3d4acbe5faae386636b15f8ce30748db958a4b57b"
+      "evidence_sha256": "0ebbccf3f33d5891c17a04a38b117d56ac8e2c21ffd29c839a22e9de31d9a331"
     }
   }
 }

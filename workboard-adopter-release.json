@@ -202,7 +202,7 @@
     },
     {
       "path": "docs/shared-rules.md",
-      "sha256": "a01b6edca00eeed8940db364035251ce5b4133c3e02da43670840df4b27dd5c1",
+      "sha256": "d42898182fbe4b603ecf8e2916bf2d3477e584ab6f80643b02cf5b9f551ea19f",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -274,13 +274,13 @@
     },
     {
       "path": "scripts/shared-publication.mjs",
-      "sha256": "b92646c7bdc71e10eb45ac11d8fde23585a552316c725c4551113d6c9c6e68f8",
+      "sha256": "0b23a96ee8402e8aca2cd2a195cad1d1c29ae84acd116e994a4fe561d8cbce0f",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "scripts/shared-rules.mjs",
-      "sha256": "f1f4d75f163f64ac72ae441a0c2309e2568018e693e6e63cf0cadc9a7ffe7a35",
+      "sha256": "f64cebb6493666cb5aadbce0339d15ca984720852dcfee48cce2c85589768bbc",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -292,7 +292,7 @@
     },
     {
       "path": "scripts/workboard-channel.mjs",
-      "sha256": "e783daa016604f51b9c7a1fded6969727d0d0228b3e0bef485fb9e05e6a14d79",
+      "sha256": "dd798a978e545fb604fee21557662862fec22f2165290919a9c19e96b997d7a4",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -442,7 +442,7 @@
     },
     {
       "path": "tests/shared-rules.test.mjs",
-      "sha256": "fc8ec8ce9c1604fcd4d554eb3e794c3ca5aa86986e88510702a0619b39e63d97",
+      "sha256": "e90597135829e5d8dd9a78a64393e8680e19dc3af3ba72129a633a0804d54da9",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -472,7 +472,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "bc5f3062da8ecfab9079ac0f95055969b1e9beaf82c75af107ca51f73b12923b",
+      "sha256": "968aedef7a46887e8a19360b09d774e0453e44df29ad08df068806a7d86462e5",
       "mode": "100644",
       "delivery": "patch"
     }

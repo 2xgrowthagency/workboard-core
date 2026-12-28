@@ -2,7 +2,7 @@ import childProcess from 'node:child_process';
 import { devNull } from 'node:os';
 import { parse as parsePath, resolve } from 'node:path';
 import { HASH, SHA, json, keys, requireThat as ensure } from './workboard-adopter.mjs';
-import { INDEX, ORIGIN, canonical, digest, entryDigest, git, readIndex,
+import { INDEX, ORIGIN, canonical, digest, entryDigest, git, readIndex, requireCanonicalOrigin,
   validateIndex, verifyPayloads, verifyPublicationHistory } from './workboard-channel.mjs';
 import { validateRecord } from './check-upstream-sync.mjs';
 import { CORE_CAPABILITIES, parseJsonWithoutDuplicateKeys as parse } from './check-workboard-capabilities.mjs';
@@ -197,11 +197,14 @@ export function auditViews(core, snapshot, { promotion = false } = {}) {
 }
 
 export const login = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,38}(?:\[bot\])?$/.test(value) && !['none', 'unknown', 'tbd'].includes(value);
-export function checkReview(review, author, head) {
-  ensure(login(author) && login(review?.actor) && review.authenticated === true && review.state === 'APPROVED'
-    && review.head === head && review.actor !== author, 'independent authenticated approval required');
-  const qa = validateQaReceipt({ text: review.text, author, expectedHead: head, expectedVerdict: 'PASS' });
-  ensure(qa.valid && qa.receipt.verifier === review.actor, 'exact-head QA must match the reviewer');
+// A maintainer can post the receipt and merge from the same account that
+// opened the PR. Compare the actual workers, not their posting accounts.
+export function checkReview({ author, builder, review }, head) {
+  ensure(login(author) && login(review?.actor) && review.authenticated === true && review.head === head
+    && ['COMMENTED', 'APPROVED'].includes(review.state), 'authenticated exact-head review required');
+  ensure(typeof builder === 'string' && builder.trim(), 'builder identity required');
+  const qa = validateQaReceipt({ text: review.text, author: builder, expectedHead: head, expectedVerdict: 'PASS' });
+  ensure(qa.valid && qa.receipt.verifier === review.verifier, 'independent exact-head QA must match the verified reviewer');
 }
 
 // The host is a trusted local adapter, not an attestation read from the release.
@@ -215,8 +218,8 @@ async function protectedChange(core, host, commit, kind, pending) {
       : proof.state === 'MERGED' && proof.merged === commit), 'unverified protected publication');
   ensure(git(core, 'rev-parse', `${proof.head}^{tree}`) === git(core, 'rev-parse', `${commit}^{tree}`)
     && git(core, 'merge-base', base, proof.head).trim() === base, 'reviewed tree or base changed');
-  checkReview(proof.review, proof.author, proof.head);
-  ensure(login(proof.merger) && proof.merger !== proof.author && proof.merger === proof.authorized_merger, 'unauthorized merger');
+  checkReview(proof, proof.head);
+  ensure(login(proof.merger) && proof.merger === proof.authorized_merger, 'unauthorized merger');
   // CI records expire. Only a new promotion and its source need live checks.
   if (!pending && kind !== 'source') return;
   ensure(Array.isArray(proof.required) && proof.required.length > 0 && Array.isArray(proof.checks)
@@ -231,8 +234,7 @@ async function protectedChange(core, host, commit, kind, pending) {
 }
 
 function publicSnapshot(core) {
-  const origin = git(core, 'remote', 'get-url', 'origin').trim().replace(/\.git$/, '');
-  ensure([ORIGIN, 'git@github.com:2xgrowthagency/workboard-core', 'ssh://git@github.com/2xgrowthagency/workboard-core'].includes(origin), 'canonical origin required');
+  requireCanonicalOrigin(core);
   // Resolve anonymously outside any checkout. Local URL rewrites, proxies,
   // credential helpers and redirects must not choose a different publisher.
   const response = childProcess.execFileSync('git', ['-c', 'http.followRedirects=false', 'ls-remote', '--refs',

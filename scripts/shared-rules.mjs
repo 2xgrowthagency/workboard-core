@@ -19,24 +19,25 @@ export async function recheckOperation(client, started, work) {
   // An unrelated source merge can move main without changing the publication.
   const binding = ({ snapshot, ...receipt }) => canonical(receipt);
   ensure(binding(started) === binding(current), 'work or rules changed: revalidate evidence without changing scope');
-  const { local, evidence, review, author, verification } = work;
+  const { local, evidence, review, author, builder, verification } = work;
+  const reviewDigest = review ? digest(canonical({ author, builder, review })) : null;
   ensure(local?.authority === true && local.custody === true && local.holds_clear === true && local.policy_passed === true,
     'unresolved authority, custody, hold or local policy');
   for (const field of current.required) {
     ensure(evidence && Object.hasOwn(evidence, field) && typeof evidence[field] === 'string' && evidence[field].trim(), `missing information: ${field}`);
   }
   if (['verification', 'merge'].includes(current.phase)) {
-    checkReview(review, author, current.head);
+    checkReview(work, current.head);
     ensure(review.publication === current.publication && review.job_sha256 === current.job_sha256, 'review needs current rules and job');
   }
   if (current.phase === 'merge') {
-    ensure(local.green === true && local.named_merger === evidence.merger && local.named_merger !== author
+    ensure(local.green === true && local.named_merger === evidence.merger
       && login(evidence.merger), 'green checks and authorized named merger required');
     ensure(verification?.phase === 'verification' && verification.status === 'EVIDENCE_CHECKED'
       && verification.publication === current.publication && verification.head === current.head
       && verification.entry_sha256 === current.entry_sha256 && verification.rules_sha256 === current.rules_sha256
-      && verification.job_sha256 === current.job_sha256 && verification.review_sha256 === digest(canonical(review)), 'fresh verification receipt required');
+      && verification.job_sha256 === current.job_sha256 && verification.review_sha256 === reviewDigest, 'fresh verification receipt required');
   }
-  return { ...current, status: 'EVIDENCE_CHECKED', review_sha256: review ? digest(canonical(review)) : null,
+  return { ...current, status: 'EVIDENCE_CHECKED', review_sha256: reviewDigest,
     evidence_sha256: digest(canonical(current.required.map(key => evidence[key]))), activation_authorized: false };
 }

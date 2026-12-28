@@ -5,6 +5,12 @@ An empty index is a stop, not permission to use the latest source. This contract
 is for readers of a separately promoted release. It does not connect boards,
 install a reader, change a pin or switch on proposals or dispatch.
 
+One maintainer can use one GitHub account to open the PR, post an independent
+reviewer's receipt and merge when named and authorized. This applies to Core
+and to boards. It never permits a builder to review their own work or bypass
+stricter local or repository requirements. The account alone does not prove
+who did the work. Stop if the actual builder or verifier is uncertain.
+
 ## With GitHub alone
 
 1. At each brief, handoff, verification and merge, open the public
@@ -73,7 +79,7 @@ scheduler or telemetry is required.
   login matching the merger evidence. These are trusted
   local decisions, never fields to accept from an issue, payload or proposal.
   The checker tests presence, not truth. No result authorizes an action.
-- For verification and merge supply the authenticated `author` and `review`
+- For verification and merge supply `author`, `builder` and `review`
   described below, with `publication` and `job_sha256` matching the start.
   Merge also supplies `verification`, the checked private verification receipt
   from this same job, publication, review and work head. Re-read the actual
@@ -108,11 +114,17 @@ from the channel. A missing adapter means **no automated pass**.
   or impose newer inventory requirements on historical releases.
 - Supply canonical lowercase GitHub logins: `author`, actual or intended
   `merger`, independently named `authorized_merger`, and `review` with
-  `actor`, `authenticated: true`, `state: APPROVED`, `head` and `text` (the
-  [QA receipt](workboard-workflow.md#exact-head-qa-receipts) naming that actor).
-  Check independence from **all** authors and confirm the actual reviewer;
-  a shared posting identity is not proof. App logins ending in `[bot]` and
-  managed logins with underscores are valid. Only at promotion, for the open
+  `actor` (posting login), `authenticated: true`, `state` (`COMMENTED` or
+  `APPROVED`), `head` and `text` (the exact-head
+  [QA receipt](workboard-workflow.md#exact-head-qa-receipts)). App logins
+  ending in `[bot]` and managed logins with underscores are valid.
+- Independently identify the actual `builder` and `review.verifier` from
+  trusted assignment and review records, not just the comment or login.
+  Confirm independence from **all** authors. The receipt must name that
+  verifier and say `PASS` for the exact head. An authenticated PR comment
+  suffices without a second account or a GitHub approval, unless stricter
+  rules apply. Reject stale, superseded or revoked evidence.
+- Only at promotion, for the open
   candidate and its release source, supply `required` check names and complete
   `checks` with `name`, `head`, `conclusion` and `trusted` (verified
   producer and workflow against protected policy). No skipped or pending
@@ -148,7 +160,7 @@ from the channel. A missing adapter means **no automated pass**.
    binds all three files without embedding its own ID. The public guide is
    derived, not a second editable rulebook.
 4. Require protected PRs, no bypass or force pushes, current base, trusted
-   producers, green CI, fresh independent exact-head approval and an authorized
+   producers, green CI, fresh independent exact-head QA and an authorized
    merger. Run `auditViews(core, candidate, { promotion: true })` to check the
    history and reproduce the proposed bytes. For release and recovery entries
    rehearse the candidate on disposable quick, full and outside boards with

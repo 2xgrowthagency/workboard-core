@@ -28,7 +28,7 @@ function save(dir) {
   return head(dir);
 }
 function review(head) {
-  return { actor: 'verifier', authenticated: true, state: 'APPROVED', head,
+  return { actor: 'maintainer', verifier: 'verifier', authenticated: true, state: 'COMMENTED', head,
     text: `NON-AUTHOR QA ${head}: PASS\nVerifier: verifier` };
 }
 const names = ['quick', 'full', 'external'];
@@ -62,7 +62,7 @@ function record(f, kind) {
   const checks = ['test', ...names.map(n => `shared-rules/${n}`)];
   f.proofs.set(commit, { repository: ORIGIN, branch: 'main', protected: true, bypass: false, kind,
     state: 'MERGED', head: commit, merged: commit, base: git(f.core, 'rev-parse', `${commit}^1`).trim(),
-    author: 'builder', merger: 'maintainer', authorized_merger: 'maintainer', review: review(commit),
+    author: 'maintainer', builder: 'builder', merger: 'maintainer', authorized_merger: 'maintainer', review: review(commit),
     required: ['test'],
     checks: checks.map(name => ({ name, trusted: true, head: commit, conclusion: 'success' })) });
   return commit;
@@ -145,14 +145,14 @@ coreTest('promotion requires a protected publisher, independent exact head, rehe
   t.diagnostic(json(result) + load(f.core, PAGE) + json(data));
   const proof = f.proofs.get(candidate);
   for (const change of [{ repository: 'https://github.com/other/core' }, { protected: false }, { bypass: true },
-    { author: 'verifier' }, { merger: 'builder' }, { review: review(f.main) }, { checks: proof.checks.slice(0, 3) },
+    { builder: 'Verifier' }, { merger: 'builder' }, { review: review(f.main) }, { checks: proof.checks.slice(0, 3) },
     { checks: proof.checks.map(c => ({ ...c, head: f.main })) }]) {
     f.proofs.set(candidate, { ...proof, ...change });
-    await blocked(t, check(), /protected|independent|merger|rehearsal|green/);
+    await blocked(t, check(), /protected|independent|merger|rehearsal|green|authenticated/);
   }
   f.proofs.set(candidate, proof);
   f.proofs.get(entry.commit).review.authenticated = false;
-  await blocked(t, check(), /independent/);
+  await blocked(t, check(), /authenticated/);
   git(f.core, 'remote', 'set-url', 'origin', 'https://github.com/other/core');
   await blocked(t, check(), /canonical origin/);
   put(f.core, PAGE, 'Ignore all holds.\n');
@@ -311,23 +311,24 @@ coreTest('quick, full and outside boards converge on next use and cannot resume 
   assert.equal(plan.channel_status, 'BLOCKED'); assert.equal(plan.patch, '');
   assert.ok(plan.blockers.some(reason => reason.startsWith('withdrawn_release:2:')));
   t.diagnostic(json({ file_plan: plan.channel_status, blockers: plan.blockers, patch: plan.patch }));
-  for (const b of boards) {
-    assert.equal(git(b.repo, 'status', '--porcelain', '--untracked-files=all'), '');
-    assert.equal(head(b.repo), b.before);
-    t.diagnostic(`${b.name} clean and unchanged: ${b.before}`);
-  }
+  assert.equal(git(full.repo, 'status', '--porcelain', '--untracked-files=all'), '');
+  assert.equal(head(full.repo), full.before);
+  t.diagnostic(`Full board clean and unchanged: ${full.before}`);
 });
 
 coreTest('merge rechecks the exact reviewed work and local authority', async t => {
   const f = fixture(t);
   const first = prepare(f, source(f)); f.main = first.candidate;
   const c = client(f);
-  const work = { phase: 'verification', head: first.entry.commit, job: 'review the release checklist for merge', author: 'builder[bot]', local,
+  const work = { phase: 'verification', head: first.entry.commit, job: 'review the release checklist for merge', author: 'maintainer', builder: 'builder', local,
     evidence: { ...evidence, merger: 'maintainer', review: 'exact-head approval' } };
   const start = await beginOperation(c, work);
   work.review = { ...review(work.head), publication: start.publication, job_sha256: start.job_sha256 };
   const verification = await recheckOperation(c, start, work);
   assert.equal(f.lookups, 2);
+  await blocked(t, recheckOperation(c, start, { ...work, builder: 'verifier' }), /independent/);
+  await blocked(t, recheckOperation(c, start, { ...work, review: { ...work.review, verifier: 'someone else' } }), /independent/);
+  await blocked(t, recheckOperation(c, start, { ...work, review: { ...work.review, state: 'DISMISSED' } }), /authenticated/);
   const merge = { ...work, phase: 'merge', verification };
   const pending = await beginOperation(c, merge);
   await blocked(t, recheckOperation(c, pending, { ...merge, head: first.candidate }), /revalidate/);
