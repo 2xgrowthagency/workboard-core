@@ -8,10 +8,10 @@
     "unknown_capability_policy": "ignore"
   },
   "starter_sync": {
-    "release": "ST-028",
+    "release": "ST-029",
     "commit": null,
     "source_reference": "https://github.com/2xgrowthagency/workboard-core/issues/61",
-    "adoption_record": "docs/releases/st-028-shared-rules.md"
+    "adoption_record": "docs/releases/st-029-owner-acceptance.md"
   },
   "capabilities": {
     "github_issue_briefs": {
@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "b2cdb8692b4173472dd18fd5baa5cb685af320f63bbada581bc570e030bd6913"
+      "evidence_sha256": "67800d1e19e5e2242618e205330e01a5be50458075b2b22cbb7f017758f9d3ad"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "12952be5b9df654ecd81967c0a5f31fbf08bb95e4288f0bf228b6f0665c3a432"
+      "evidence_sha256": "61986a9093b97ebd06070c5c731661b7817373d40ec4c1be8e07778f8ea05b44"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "aa1bedf2593996139a417d5fbf7ca7fe054cb36732fb9510ec9f5b7f6ce78368"
+      "evidence_sha256": "31b809f561755dc625dc417735bb51fadf951f5fc7eabc6076d960cfff5e96cd"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "31d20ce7a5cec4ba61e940c6f71ff321c38d078e8d7db15b2183b4732c022937"
+      "evidence_sha256": "addb8464ba5cfecae20286ede32774795a0ee3c29b8462a664f6e2323a00db36"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -127,7 +127,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "3e9e8d91024d5b2b827a94d3289b70171d7330df980daadca15da80697de92e7"
+      "evidence_sha256": "aa1432679b07b5f4279079eedfbd59bd5dc0710f2871d6b2b7d89daf0112b46c"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -146,8 +146,8 @@
     },
     "adopter_readiness": {
       "status": "supported",
-      "version": "2.2.0",
-      "summary": "Pinned release discovery and inactive board-local reviewed proposals preserve private custody, isolated validation and independent activation.",
+      "version": "2.3.0",
+      "summary": "Pinned release discovery and inactive board-local reviewed proposals enforce authenticated owner acceptance, private custody, isolated validation and independent activation.",
       "evidence": {
         "files": [
           "scripts/workboard-adopter.mjs",
@@ -156,6 +156,7 @@
           "scripts/workboard-channel.mjs",
           "docs/stable-v2-channel.md",
           "scripts/workboard-update.mjs",
+          "scripts/check-owner-acceptance.mjs",
           "docs/board-update-proposals.md",
           "templates/workboard-update-policy.json",
           "templates/workboard-update-workflow.yaml",
@@ -164,10 +165,11 @@
         "tests": [
           "tests/adopter-readiness.test.mjs",
           "tests/workboard-channel.test.mjs",
-          "tests/workboard-update.test.mjs"
+          "tests/workboard-update.test.mjs",
+          "tests/check-owner-acceptance.test.mjs"
         ]
       },
-      "evidence_sha256": "46923df938d7666afd25ac5e5f8cf3c51fa4d80630c3507ad1c9a54d4f3317c5"
+      "evidence_sha256": "fcddd69400288f25799aa4648093f7d12d6d9593fb239b16cd22f15ecca410d8"
     },
     "shared_rules": {
       "status": "supported",

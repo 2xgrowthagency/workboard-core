@@ -22,10 +22,10 @@ never refreshed by an update proposal. Its dependencies are:
 
 - `workboard-update.mjs`, `workboard-channel.mjs`, `workboard-adopter.mjs`;
 - `check-workboard-capabilities.mjs`, `check-upstream-sync.mjs`;
-- `check-qa-receipt.mjs`.
+- `check-qa-receipt.mjs`, `check-owner-acceptance.mjs`.
 
-All six files must come from the same immutable, verified promoted payload.
-Record that full source commit and the six file hashes in the enrollment
+All seven files must come from the same immutable, verified promoted payload.
+Record that full source commit and the seven file hashes in the enrollment
 review. Follow any further static imports if a later reviewed release changes
 this closure. Do not bootstrap by executing a downloaded candidate or using a
 floating branch, version label, PR artifact or unverified archive. A trusted
@@ -46,8 +46,11 @@ bootstrap upgrade is a separate board-owned review, never automatic adoption.
    `.workboard-update/policy.json`. Replace the board coordinate and base.
    Default remains `off`, paused, without opt-in. Set mode `notes` or
    `proposals`, cadence `manual` or `weekly`, and `opt_in: true` only by explicit
-   board-owner approval. Proposal mode additionally requires a board brief URL,
-   named merger and nonempty exact GitHub Actions check names. Add protected
+   board-owner approval. Proposal mode additionally requires an accountable
+   human `owner` login (verified from the trusted board base, never from the
+   proposal or organization name), `shared_owner_login` (defaults `true`,
+   fail-closed), a board brief URL, named merger and nonempty exact GitHub
+   Actions check names. Add protected
    board-local files or directory prefixes to `protected_paths`.
 4. Record private runtime evidence at `.workboard-update/readiness.json` using
    the strict adopter-readiness format. Bind `core_commit` to the accepted pin.
@@ -182,11 +185,44 @@ make an automatic retry eligible. If an intent branch exists but no PR was
 created, any later PR creation is a separately reviewed recovery, not this
 updater retrying. The adapter cannot delete proposal branches, edit PRs or merge.
 
-## Merge handoff and adoption readback
+## Merge handoff, owner acceptance and adoption readback
 
-The private PR includes prior/new pins, migration impact, changed paths, isolated
-checks, board brief, named merger and rollback. A check result asserted by a
-candidate or publisher is not hosted CI and is not independent QA.
+The private PR includes prior/new pins, migration impact, changed paths,
+required permissions, isolated checks, board brief, accountable owner, named
+merger, owner acceptance format and rollback. A check result asserted by a
+candidate or publisher is not hosted CI, independent QA or owner acceptance.
+
+Every board update proposal and rollback PR requires an authenticated, explicit
+human decision from the accountable `owner` recorded in the trusted board base
+policy (never inferred from the proposal text or organization name). On the PR,
+the owner records:
+
+```text
+OWNER ACCEPT <full 40-char lowercase head SHA>: ACCEPT
+Board: <owner/repo>
+Base: <full 40-char lowercase base SHA>
+PR: #<PR number>
+Release: <full 40-char lowercase release commit SHA>
+Owner: <accountable owner GitHub login>
+```
+
+To withdraw consent on that head, the owner posts
+`OWNER ACCEPT <full 40-char lowercase head SHA>: REVOKE` (or `DECLINE`) or
+submits a `CHANGES_REQUESTED` review. Any PR edit, base change, channel
+withdrawal or revocation invalidates prior acceptance. A posting token alone
+cannot prove human intent: comments from bots or GitHub Apps are rejected, and
+whenever `shared_owner_login` is `true` (the default) or the PR author, QA
+actor or updater token shares the owner's login, the gate requires a separate
+out-of-band human confirmation JSON (`--confirmation <FILE>`) bound to the same
+board, base, PR, release, head and owner. Stop on unprovable consent and report
+the gap to maintainers rather than guessing.
+
+Manual boards can verify owner acceptance directly on GitHub without installing
+automation using `scripts/check-owner-acceptance.mjs` (or by checking the exact
+bindings on the PR). The protocol requires an explicit decision before merge,
+but cannot prevent an administrator from bypassing unenforced repository rules.
+Owner acceptance never replaces real CI, exact-head non-author QA, custody or
+named-merger checks, and never activates dispatch.
 
 Before the named merger acts, run the trusted read-only readiness command with
 a read-only board token and the current canonical Core cache. Supply the token
@@ -196,20 +232,25 @@ reviewed board-local contents and pull-request write scope:
 
 ```sh
 node .workboard-update/trusted/scripts/workboard-update.mjs ready \
-  --repo <CLEAN_BOARD_BASE_ROOT> --core <COMPLETE_CANONICAL_CORE_CACHE> --pr <PR_NUMBER>
+  --repo <CLEAN_BOARD_BASE_ROOT> --core <COMPLETE_CANONICAL_CORE_CACHE> \
+  --pr <PR_NUMBER> [--confirmation <SEPARATE_CONFIRMATION_JSON>]
 ```
 
 It reconstructs the expected tree without running candidate code, verifies PR
 scope, exact parent/tree/head, freshly read board base and current release,
-actual successful GitHub Actions results for every required check, and one
+actual successful GitHub Actions results for every required check, one
 current-head `NON-AUTHOR QA <full head SHA>: PASS` comment with verifier on the
-next line. The verifier must match the authenticated comment author and differ
-from the PR author. Absent, pending, unreadable, failed, cancelled, duplicate or
-skipped checks block. Reviewer edits, new commits, stale base or a withdrawn
-release require renewed validation and fresh exact-head non-author QA; no old
-receipt carries automatically. The named merger still verifies their own
-board authority and held exceptions immediately before merging. The adapter
-never merges, grants permission, marks a PR ready or authorizes activation.
+next line, and authenticated current-head owner acceptance (plus separate
+confirmation when a shared login cannot prove intent). The verifier must match
+the authenticated comment author and differ from the PR author. Absent,
+pending, unreadable, failed, cancelled, duplicate or skipped checks block.
+Missing, forged, bot-posted, stale, revoked, uncertain or unconfirmed owner
+acceptance blocks even when CI and QA pass. Reviewer edits, new commits, stale
+base or a withdrawn release require renewed validation, fresh exact-head
+non-author QA and fresh owner acceptance; no old receipt carries automatically.
+The named merger still verifies their own board authority and held exceptions
+immediately before merging. The adapter never merges, grants permission, marks
+a PR ready or authorizes activation.
 
 After an authorized merge, the named merger reads the actual default-branch
 pin, managed bytes and modes back before recording adoption success on the
@@ -227,7 +268,8 @@ success. Leave incomplete readback unresolved; never record success or dispatch.
 3. Check the prior immutable payload, exact bytes and modes, restored pin,
    capabilities, board tests and a no-write smoke brief. Preserve private
    instructions/bindings and verify them unchanged. Use fresh exact-head
-   non-author QA, actual CI and the named merger on the rollback PR too.
+   non-author QA, actual CI, fresh owner acceptance bound to the rollback PR and
+   restored release commit, and the named merger on the rollback PR too.
 4. Read back the restored default-branch bytes/modes and pin before recording
    recovery. Keep dispatch disabled while migration or rollback is unresolved;
    only the operator can resume runtime. Resuming proposals needs reviewed

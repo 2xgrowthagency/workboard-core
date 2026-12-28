@@ -157,7 +157,9 @@ and validate with `scripts/check-upstream-sync.mjs`.
 
 Full boards can opt into [stable v2 discovery](stable-v2-channel.md) and
 [board update proposals](board-update-proposals.md) separately. Setup alone
-neither enrolls a board nor authorizes dispatch.
+neither enrolls a board nor authorizes dispatch. Proposal mode requires naming
+the accountable human board owner in trusted board policy and recording explicit
+owner acceptance for each update or rollback revision before merge.
 
 To receive the shared Agent OS guidance block, follow Agent OS's repository
 opt-in procedure and have the board added to its opted-in repository list. This
