@@ -1,5 +1,6 @@
 // The shared release contract requires convergence without board writes, a
 // protected promotion, fresh evidence on resumption and explicit recovery.
+import './helpers/git-isolation.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import childProcess, { execFileSync } from 'node:child_process';

@@ -26,6 +26,10 @@ For significant changes, add a plain-language [changelog entry](docs/CHANGELOG.m
 explaining what changed, why it matters, whether it is available yet, and
 what operators need to do, if anything.
 
+A test file that runs Git must import `tests/helpers/git-isolation.mjs`, so that
+nobody running the tests is asked for their signing key. To test signing, make a
+throwaway key and name it with `git -c`.
+
 Then run the capability check and complete test suite:
 
 ```bash

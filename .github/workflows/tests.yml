@@ -28,5 +28,13 @@ jobs:
       - run: git config --global user.email fixture@example.com
       - run: git config --global user.name 'Core CI'
       - run: node --test --test-concurrency=2 tests/*.test.mjs
+        env:
+          # Acts as a developer who signs every commit, so a test file that forgets
+          # to isolate its Git settings fails here instead of asking for their key.
+          GIT_CONFIG_COUNT: '2'
+          GIT_CONFIG_KEY_0: commit.gpgSign
+          GIT_CONFIG_VALUE_0: 'true'
+          GIT_CONFIG_KEY_1: gpg.program
+          GIT_CONFIG_VALUE_1: test-file-must-import-helpers-git-isolation
       - run: node scripts/check-workboard-capabilities.mjs --repo "$PWD"
       - run: git diff --check

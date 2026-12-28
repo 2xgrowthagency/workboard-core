@@ -9,6 +9,7 @@ import { generateManifest, PREREQUISITES } from '../scripts/workboard-adopter.mj
 import { refreshEvidenceDigests } from '../scripts/check-workboard-capabilities.mjs';
 import { digest, entryDigest, INDEX, makePin, ORIGIN } from '../scripts/workboard-channel.mjs';
 import { candidate, CUSTODY, enabled, GitHubTransport, PIN, plan, POLICY, proposalBody, publish, readiness, reconcile, validatePolicy } from '../scripts/workboard-update.mjs';
+import './helpers/git-isolation.mjs';
 import { OfflineGitHub } from './helpers/update-host.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,14 +25,11 @@ function ownerConfirmation({ head, base, pr = 1, release, board = PROPOSALS_POLI
 }
 const coreTest = (name, fn) => test(name, { skip: !existsSync(join(root, INDEX)) }, fn);
 // Disposable fixtures must work without a developer's identity or OS guesses.
-process.env.GIT_CONFIG_GLOBAL = process.platform === 'win32' ? 'NUL' : '/dev/null';
-process.env.GIT_CONFIG_NOSYSTEM = '1';
-// The candidate container may already supply safe.directory for the mounted checkout.
 const slot = Number(process.env.GIT_CONFIG_COUNT ?? 0);
 process.env.GIT_CONFIG_COUNT = String(slot + 1);
 process.env[`GIT_CONFIG_KEY_${slot}`] = 'user.useConfigOnly';
 process.env[`GIT_CONFIG_VALUE_${slot}`] = 'true';
-for (const key of ['GIT_CONFIG_PARAMETERS', 'GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL']) delete process.env[key];
+for (const key of ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL']) delete process.env[key];
 const fixtureEnv = { ...process.env };
 function git(repo, ...args) { return execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', env: fixtureEnv }).trim(); }
 function put(repo, path, data) { mkdirSync(dirname(join(repo, path)), { recursive: true }); writeFileSync(join(repo, path), data); }

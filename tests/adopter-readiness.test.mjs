@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { LEGACY_COMPAT_PATHS, MANIFEST, PREREQUISITES, generateManifest, loadRelease, validateManifest } from '../scripts/workboard-adopter.mjs';
+import './helpers/git-isolation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const script = join(root, 'scripts/workboard-adopter.mjs');

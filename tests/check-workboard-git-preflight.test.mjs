@@ -16,6 +16,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import './helpers/git-isolation.mjs';
+
 const preflight = fileURLToPath(
   new URL('../scripts/check-workboard-git-preflight.mjs', import.meta.url),
 );

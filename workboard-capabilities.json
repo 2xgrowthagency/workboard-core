@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "addb8464ba5cfecae20286ede32774795a0ee3c29b8462a664f6e2323a00db36"
+      "evidence_sha256": "5a73fd795114c3b0fce5812cd33a26d9b80ed96604e906217e0cb79331c9e0c5"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -142,7 +142,7 @@
           "tests/upstream-sync.test.mjs"
         ]
       },
-      "evidence_sha256": "e742d3fd89aabcd34effc42d196ae45a4e01c40985ee4217573fc46b79228cb5"
+      "evidence_sha256": "987d516dca4d1a08fd905aa94171fe1ac8552d971c89f41166e2a7cf7236c070"
     },
     "adopter_readiness": {
       "status": "supported",
@@ -169,7 +169,7 @@
           "tests/check-owner-acceptance.test.mjs"
         ]
       },
-      "evidence_sha256": "2fbff082f6e689c0538f5412503b272658a8f35f51a4175cf1cf7403ab764d46"
+      "evidence_sha256": "59c095d3df533840f55d501fa85000c01855d0bae9959b0bd3c66e9f528b4ad3"
     },
     "shared_rules": {
       "status": "supported",
@@ -186,7 +186,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "0ebbccf3f33d5891c17a04a38b117d56ac8e2c21ffd29c839a22e9de31d9a331"
+      "evidence_sha256": "71eda1e366c46ef38bd73794f2f106a5599851620361e7bcac3d54a3eeab6222"
     }
   }
 }

@@ -22,13 +22,13 @@
   "files": [
     {
       "path": "CONTRIBUTING.md",
-      "sha256": "f70916ab4831c2b26b4326cf502872fa26b6032c90f6c2db27a00f99b733f250",
+      "sha256": "83deb0c32277a071db444f4d917f578ecaf9ea03ef4920d6cf4f7ef512881706",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "README.md",
-      "sha256": "e7fae495189cc4ac6d96b6fdc1e8b655e5107d708cf517a35e696641dd8df9bf",
+      "sha256": "433b69eb090960fb77621815c084f587d8e5b66a7a329ab5dd3d5d04b28a77a1",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "e0a38b6869a34c4907c8165c4f1af9b0059dd6a57054c50ba5cbd09aa7b6ee43",
+      "sha256": "406ed4066f5cc0744a16174417b147df3255303862b04b5f7da3afed55f9fe87",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -388,7 +388,7 @@
     },
     {
       "path": "tests/adopter-readiness.test.mjs",
-      "sha256": "cc73d54a6249e9008629b7a6c58953018af63004d8a2c86640f217a49769297a",
+      "sha256": "d0ceca952d7577676e9e2bb090a10327a9a531b5d6cbc2090810c0694d6cce1c",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -412,13 +412,19 @@
     },
     {
       "path": "tests/check-workboard-git-preflight.test.mjs",
-      "sha256": "19f168fb5261dc70cc741e1b57163dddd5c8255aaa1fd9f7834eb2083f5165a8",
+      "sha256": "a35d22d8abd1fb73572c140efad97de7aaf096d43a2d1edecc08332cbcda4adc",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "tests/check-workboard-target-lock.test.mjs",
       "sha256": "b7dfe0cf9534f7dcbe37dd26180c24b6e95b6f2334aa43ca7870fec3a433cead",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "tests/git-isolation.test.mjs",
+      "sha256": "c18f0d3e5b3cab028e565143ac545fafc2085133a1569960ee3cc17a23399b01",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -431,6 +437,12 @@
     {
       "path": "tests/github-codex-review-gate.test.mjs",
       "sha256": "143a6ac0effbd8bb2b6c9c347625b2d28322a4dae11cfe17b0bfe09e1d4eb8b9",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "tests/helpers/git-isolation.mjs",
+      "sha256": "008c4cf36c04bac371e44fde150450d6de06a1bfac9df0c5b45845c4ff064ed8",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -460,13 +472,13 @@
     },
     {
       "path": "tests/shared-rules.test.mjs",
-      "sha256": "e90597135829e5d8dd9a78a64393e8680e19dc3af3ba72129a633a0804d54da9",
+      "sha256": "2f46dc3f4c334130ffe0ef7de0b2d88c66312e60aa1bec0909d0bc424e1245a9",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "tests/upstream-sync.test.mjs",
-      "sha256": "3dc71eeb82a308774fb0a292d4ae05dfd6bd20208c6b834a197b865ccb773a58",
+      "sha256": "b1938b4f3b6d8ce1b978369dfb8705f4a54ef3bf2ed9b50e637ec7bca8ec4ce5",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -478,19 +490,19 @@
     },
     {
       "path": "tests/workboard-channel.test.mjs",
-      "sha256": "9026ce5ad0e910e1b60460961402aae4903913bcc1afbba840c119d986a43b62",
+      "sha256": "9b610b06370403edb91e2914aa0e4bfc6ab520f6cedb475c5ee3abb210a84bbf",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "tests/workboard-update.test.mjs",
-      "sha256": "6b6a64606f90c90ed8c171dbb9c3b99a7ec8f553d4c6e524d5eecdb6d6808058",
+      "sha256": "d876109d16514b8698f1365801eeda0129c4f6eb9fd79544de8cfa7fc6a35522",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "e7932694811d90ca40db24cc0c7a4f92267315b737ada1ca691087bfae945d45",
+      "sha256": "53254e21038a5d476f78ef2ea7e02ad88f5c88433647c2ccfe1957e8cbd64f2f",
       "mode": "100644",
       "delivery": "patch"
     }
