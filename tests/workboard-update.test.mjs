@@ -153,7 +153,8 @@ coreTest('approved compatible update publishes verified files and pin once, pres
   assert.equal(reconcile(f.policy, f.target, await transport.observe()).status, 'ALREADY_PROPOSED');
   const body = proposalBody(f.policy, planned(f), { paths: result.paths, tree: result.tree });
   assert.ok(body.includes(f.policy.owner)); assert.ok(body.includes(f.policy.merger)); assert.ok(body.includes(f.policy.brief));
-  assert.ok(body.includes('OWNER ACCEPT <full 40-char PR head SHA>: ACCEPT')); assert.ok(body.includes('Rollback:'));
+  assert.ok(body.includes('OWNER ACCEPT <full 40-char PR head SHA>: ACCEPT'));
+  assert.ok(body.includes('new, unedited issue comment')); assert.ok(body.includes('Rollback:'));
 });
 
 coreTest('approved refusal, replay, open-reviewer-edits and explicit reauthorization remain durable', async t => {
@@ -339,14 +340,14 @@ coreTest('approved scoped REST adapter constructs real Git objects and authentic
   const staleRollback = spawnSync(process.execPath, [acceptCli, '--text', ownerAccept.body,
     '--board', f.policy.board, '--base', result.head, '--pr', '2', '--release', baseline,
     '--expected-head', rollbackHead, '--owner', f.policy.owner, '--actor', f.policy.owner,
-    '--actor-type', 'User', '--via-app', 'false', '--shared-login', 'false'], { encoding: 'utf8' });
+    '--actor-type', 'User', '--via-app', 'false', '--edited', 'false', '--shared-login', 'false'], { encoding: 'utf8' });
   assert.equal(staleRollback.status, 1);
   assert.match(staleRollback.stderr, /stale_or_mismatched_owner_acceptance/);
   const freshRollback = spawnSync(process.execPath, [acceptCli, '--text',
     ownerAcceptBody({ head: rollbackHead, base: result.head, pr: 2, release: baseline }),
     '--board', f.policy.board, '--base', result.head, '--pr', '2', '--release', baseline,
     '--expected-head', rollbackHead, '--owner', f.policy.owner, '--actor', f.policy.owner,
-    '--actor-type', 'User', '--via-app', 'false', '--shared-login', 'false'], { encoding: 'utf8' });
+    '--actor-type', 'User', '--via-app', 'false', '--edited', 'false', '--shared-login', 'false'], { encoding: 'utf8' });
   assert.equal(freshRollback.status, 0, freshRollback.stderr);
   assert.match(freshRollback.stdout, /OWNER_ACCEPTANCE_STATUS=VALID/);
 });

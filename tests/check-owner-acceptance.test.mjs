@@ -143,6 +143,14 @@ test('owner acceptance: evaluates authenticated owner consent and rejects missin
   assert.equal(edited.valid, false);
   assert.ok(edited.blockers.includes('unprovable_owner_intent'));
 
+  // An edited owner REVOKE naming another head still blocks unconditionally.
+  const editedOtherHeadRevoke = evaluateOwnerConsent({
+    ...baseArgs,
+    records: [record(), record({ edited: true, text: `OWNER ACCEPT ${OTHER_SHA}: REVOKE` })],
+  });
+  assert.equal(editedOtherHeadRevoke.valid, false);
+  assert.ok(editedOtherHeadRevoke.blockers.includes('unprovable_owner_intent'));
+
   const unauthenticated = evaluateOwnerConsent({ ...baseArgs, records: [record({ authenticated: false })] });
   assert.equal(unauthenticated.valid, false);
   assert.ok(unauthenticated.blockers.includes('unprovable_owner_intent'));
@@ -159,13 +167,23 @@ test('owner acceptance: evaluates authenticated owner consent and rejects missin
     assert.ok(res.blockers.includes('stale_or_mismatched_owner_acceptance'));
   }
 
-  // PR reviews can only block, never accept (GitHub omits performed_via_github_app on reviews).
+  // PR reviews can only block, never accept (GitHub omits performed_via_github_app on reviews),
+  // but an accidental acceptance pasted into a review does not stick once a valid comment exists.
   const reviewAccept = evaluateOwnerConsent({
     ...baseArgs,
     records: [{ kind: 'review', actor: OWNER, actorType: 'User', authenticated: true, state: 'APPROVED', head: HEAD, text: acceptText() }],
   });
   assert.equal(reviewAccept.valid, false);
   assert.ok(reviewAccept.blockers.includes('unprovable_owner_intent'));
+
+  const reviewAcceptThenComment = evaluateOwnerConsent({
+    ...baseArgs,
+    records: [
+      { kind: 'review', actor: OWNER, actorType: 'User', authenticated: true, state: 'APPROVED', head: HEAD, text: acceptText() },
+      record(),
+    ],
+  });
+  assert.equal(reviewAcceptThenComment.valid, true);
 
   const revokedByComment = evaluateOwnerConsent({
     ...baseArgs,
@@ -271,16 +289,25 @@ test('owner acceptance: manual GitHub CLI validates receipt and confirmation fil
     '--actor', OWNER,
     '--actor-type', 'User',
     '--via-app', 'false',
+    '--edited', 'false',
   ];
 
-  // Missing --actor-type or --via-app fails closed (no silent User/non-app defaults).
+  // Missing --actor-type, --via-app or --edited fails closed (no silent defaults).
   const missingActorType = spawnSync(
     process.execPath,
-    [cli, '--board', BOARD, '--base', BASE, '--pr', String(PR), '--release', RELEASE, '--expected-head', HEAD, '--owner', OWNER, '--actor', OWNER, '--via-app', 'false', '--receipt-file', receiptPath],
+    [cli, '--board', BOARD, '--base', BASE, '--pr', String(PR), '--release', RELEASE, '--expected-head', HEAD, '--owner', OWNER, '--actor', OWNER, '--via-app', 'false', '--edited', 'false', '--receipt-file', receiptPath],
     { encoding: 'utf8' },
   );
   assert.equal(missingActorType.status, 2);
   assert.match(missingActorType.stderr, /actor-type/);
+
+  const missingEdited = spawnSync(
+    process.execPath,
+    [cli, '--board', BOARD, '--base', BASE, '--pr', String(PR), '--release', RELEASE, '--expected-head', HEAD, '--owner', OWNER, '--actor', OWNER, '--actor-type', 'User', '--via-app', 'false', '--receipt-file', receiptPath],
+    { encoding: 'utf8' },
+  );
+  assert.equal(missingEdited.status, 2);
+  assert.match(missingEdited.stderr, /edited/);
 
   // Default --shared-login is true (fail-closed) when no confirmation file is given.
   const defaultShared = spawnSync(process.execPath, [...common, '--receipt-file', receiptPath], { encoding: 'utf8' });
@@ -317,7 +344,7 @@ test('owner acceptance: manual GitHub CLI validates receipt and confirmation fil
 
   const editedFlag = spawnSync(
     process.execPath,
-    [...common, '--receipt-file', receiptPath, '--shared-login', 'false', '--edited', 'true'],
+    [cli, '--board', BOARD, '--base', BASE, '--pr', String(PR), '--release', RELEASE, '--expected-head', HEAD, '--owner', OWNER, '--actor', OWNER, '--actor-type', 'User', '--via-app', 'false', '--edited', 'true', '--receipt-file', receiptPath, '--shared-login', 'false'],
     { encoding: 'utf8' },
   );
   assert.equal(editedFlag.status, 1);
@@ -325,7 +352,7 @@ test('owner acceptance: manual GitHub CLI validates receipt and confirmation fil
 
   const viaApp = spawnSync(
     process.execPath,
-    [cli, '--board', BOARD, '--base', BASE, '--pr', String(PR), '--release', RELEASE, '--expected-head', HEAD, '--owner', OWNER, '--actor', OWNER, '--actor-type', 'User', '--via-app', 'true', '--receipt-file', receiptPath, '--shared-login', 'false'],
+    [cli, '--board', BOARD, '--base', BASE, '--pr', String(PR), '--release', RELEASE, '--expected-head', HEAD, '--owner', OWNER, '--actor', OWNER, '--actor-type', 'User', '--via-app', 'true', '--edited', 'false', '--receipt-file', receiptPath, '--shared-login', 'false'],
     { encoding: 'utf8' },
   );
   assert.equal(viaApp.status, 1);

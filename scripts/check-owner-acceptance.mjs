@@ -264,6 +264,7 @@ export function evaluateOwnerConsent({
   const validAccepts = [];
   let revoked = false;
   let unprovable = false;
+  let reviewAcceptAttempt = false;
   let uncertain = false;
   let staleOrMismatched = false;
   let forged = false;
@@ -301,7 +302,7 @@ export function evaluateOwnerConsent({
       if (parsed.valid && (parsed.receipt.decision === 'REVOKE' || parsed.receipt.decision === 'DECLINE')) {
         if (parsed.receipt.head === expectedHead) revoked = true;
       } else {
-        unprovable = true;
+        reviewAcceptAttempt = true;
       }
       continue;
     }
@@ -316,6 +317,13 @@ export function evaluateOwnerConsent({
       continue;
     }
 
+    // Any edited owner receipt comment blocks regardless of decision or head,
+    // because a write-access token can rewrite an existing owner comment or REVOKE.
+    if (record.edited !== false) {
+      unprovable = true;
+      continue;
+    }
+
     const parsed = parseOwnerAcceptance(record.text);
     if (parsed.valid && (parsed.receipt.decision === 'REVOKE' || parsed.receipt.decision === 'DECLINE')) {
       if (parsed.receipt.head === expectedHead) revoked = true;
@@ -326,7 +334,6 @@ export function evaluateOwnerConsent({
       record.authenticated !== true ||
       record.actorType !== 'User' ||
       record.viaApp === true ||
-      record.edited !== false ||
       !humanLogin(actor)
     ) {
       unprovable = true;
@@ -360,6 +367,7 @@ export function evaluateOwnerConsent({
   if (uncertain) blockers.add('uncertain_owner_acceptance');
   if (validAccepts.length > 1) blockers.add('uncertain_owner_acceptance');
   if (validAccepts.length === 0) {
+    if (reviewAcceptAttempt) blockers.add('unprovable_owner_intent');
     if (staleOrMismatched) blockers.add('stale_or_mismatched_owner_acceptance');
     if (forged) blockers.add('forged_owner_acceptance');
     blockers.add('owner_acceptance_required');
@@ -428,6 +436,7 @@ function parseArgs(argv) {
     'actor',
     'actor-type',
     'via-app',
+    'edited',
   ]) {
     if (!options[required]) throw new Error(`missing required option: --${required}`);
   }
@@ -451,7 +460,7 @@ function main() {
       ? parseBool(options['shared-login'], 'shared-login')
       : true;
     const viaApp = parseBool(options['via-app'], 'via-app');
-    const edited = options.edited ? parseBool(options.edited, 'edited') : false;
+    const edited = parseBool(options.edited, 'edited');
 
     const result = evaluateOwnerConsent({
       expectedBoard: options.board,

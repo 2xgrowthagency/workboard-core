@@ -207,22 +207,25 @@ Release: <full 40-char lowercase release commit SHA>
 Owner: <accountable owner GitHub login>
 ```
 
-Edited owner comments are blocked as unprovable because anyone with repository
-write access (including a pull-request-write token) can edit an existing comment
-on GitHub. Pull request reviews can block but never accept, because GitHub's
-review API does not report whether an app posted a review.
+Edited owner comments are blocked as unprovable regardless of decision or head,
+because anyone with repository write access (including a pull-request-write
+token) can edit an existing comment on GitHub. To fix an edited or malformed
+acceptance comment, delete it and post a new unedited comment. Pull request
+reviews can block but never accept, because GitHub's review API does not report
+whether an app posted a review; if an owner accidentally pastes acceptance into
+an approving review, posting a valid unedited comment still satisfies the gate.
 
-To withdraw consent, the owner posts
-`OWNER ACCEPT <full 40-char lowercase head SHA>: REVOKE` (or `DECLINE`) or
-submits a `CHANGES_REQUESTED` review. Withdrawal is permanent for that PR:
-once the owner posts `REVOKE` or `DECLINE` on the head, or submits a
-`CHANGES_REQUESTED` review on any head (even if later `DISMISSED`), the PR
-remains blocked. To reconsider the release, close the PR and add a reviewed
+To withdraw consent lastingly, submit a `CHANGES_REQUESTED` review (or close
+the PR if the owner's own login opened it, since GitHub does not let a PR
+author request changes on their own PR). A `CHANGES_REQUESTED` owner review on
+any head blocks the PR permanently, even if someone later marks it `DISMISSED`.
+A `REVOKE` or `DECLINE` comment also blocks while present, but anyone with
+write access or a pull-request-write token can delete it on GitHub, after which
+an earlier acceptance comment would count again without `ready` noticing. To
+reconsider a blocked or closed release, close the PR and add a reviewed
 `reauthorizations` entry in `.workboard-update/policy.json` so a fresh proposal
-can be opened. A malformed `OWNER ACCEPT` comment also blocks even if a later
-comment is valid; delete the malformed comment and post a new unedited comment.
-Any new commit, base change, channel withdrawal or revocation invalidates prior
-acceptance.
+can be opened. Any new commit, base change, channel withdrawal or revocation
+invalidates prior acceptance.
 
 A posting token alone cannot prove human intent: comments from bots, missing
 user types or GitHub Apps are rejected, and whenever `shared_owner_login` is
@@ -251,11 +254,17 @@ login could write a local file), so the `READY_FOR_NAMED_MERGER` result sets
 must confirm directly with the owner before merging. Stop on unprovable consent
 and report the gap to maintainers rather than guessing.
 
-Manual boards can verify a single receipt directly on GitHub without installing
-automation using `scripts/check-owner-acceptance.mjs`. Because the CLI inspects
-one receipt at a time, first check the PR on GitHub to confirm the comment is
-unedited and that no later `REVOKE`/`DECLINE` comment or owner
-`CHANGES_REQUESTED`/`DISMISSED` review exists:
+Manual boards need no installed automation or Core checkout: check the PR by
+eye on GitHub to confirm an unedited issue comment from the accountable human
+owner (not an app or bot) with `OWNER ACCEPT <full 40-char head SHA>: ACCEPT`
+and exact matching `Board`, `Base`, `PR`, `Release` and `Owner` lines, no
+`REVOKE`/`DECLINE` comment or `CHANGES_REQUESTED`/`DISMISSED` owner review,
+and direct confirmation with the owner whenever logins are shared.
+
+When a Core checkout (or `.workboard-update/trusted/scripts/` on an enrolled
+board) is available, you can also check a single receipt with
+`check-owner-acceptance.mjs` after first confirming on GitHub that no later
+`REVOKE`/`DECLINE` comment or blocking owner review exists:
 
 ```sh
 node scripts/check-owner-acceptance.mjs \
@@ -269,6 +278,7 @@ node scripts/check-owner-acceptance.mjs \
   --actor <COMMENT_AUTHOR_LOGIN> \
   --actor-type User \
   --via-app false \
+  --edited false \
   --shared-login true \
   --confirmation-file <SEPARATE_CONFIRMATION_JSON>
 ```
@@ -327,8 +337,9 @@ success. Leave incomplete readback unresolved; never record success or dispatch.
    non-author QA, actual CI, fresh owner acceptance bound to the rollback PR and
    restored release commit, and the named merger on the rollback PR too.
    `workboard-update.mjs ready` checks only `PLANNED` forward update proposals
-   and does not cover rollback PRs; verify rollback owner acceptance with
-   `node scripts/check-owner-acceptance.mjs --receipt-file <RECEIPT_FILE> --board <OWNER/REPO> --base <CURRENT_BASE_SHA> --pr <ROLLBACK_PR_NUMBER> --release <RESTORED_RELEASE_SHA> --expected-head <ROLLBACK_HEAD_SHA> --owner <OWNER_LOGIN> --actor <COMMENT_AUTHOR_LOGIN> --actor-type User --via-app false --shared-login true --confirmation-file <CONFIRMATION_JSON>`
+   and does not cover rollback PRs; verify rollback owner acceptance by eye on
+   GitHub or from a Core checkout / `.workboard-update/trusted/scripts/` with
+   `node .workboard-update/trusted/scripts/check-owner-acceptance.mjs --receipt-file <RECEIPT_FILE> --board <OWNER/REPO> --base <CURRENT_BASE_SHA> --pr <ROLLBACK_PR_NUMBER> --release <RESTORED_RELEASE_SHA> --expected-head <ROLLBACK_HEAD_SHA> --owner <OWNER_LOGIN> --actor <COMMENT_AUTHOR_LOGIN> --actor-type User --via-app false --edited false --shared-login true --confirmation-file <CONFIRMATION_JSON>`
    after confirming on GitHub that the comment is unedited and no revocation or
    blocking review exists.
 4. Read back the restored default-branch bytes/modes and pin before recording
