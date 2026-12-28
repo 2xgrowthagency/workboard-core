@@ -212,8 +212,10 @@ because anyone with repository write access (including a pull-request-write
 token) can edit an existing comment on GitHub. To fix an edited or malformed
 acceptance comment, delete it and post a new unedited comment. Pull request
 reviews can block but never accept, because GitHub's review API does not report
-whether an app posted a review; if an owner accidentally pastes acceptance into
-an approving review, posting a valid unedited comment still satisfies the gate.
+whether an app posted a review; if an owner accidentally pastes a valid
+acceptance into an approving review, posting a valid unedited comment still
+satisfies the gate, while a malformed `OWNER ACCEPT` receipt in a review blocks
+as uncertain until that text is edited out of the review.
 
 To withdraw consent lastingly, submit a `CHANGES_REQUESTED` review (or close
 the PR if the owner's own login opened it, since GitHub does not let a PR

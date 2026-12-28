@@ -185,6 +185,17 @@ test('owner acceptance: evaluates authenticated owner consent and rejects missin
   });
   assert.equal(reviewAcceptThenComment.valid, true);
 
+  // A malformed OWNER ACCEPT withdrawal in a plain review blocks as uncertain even with a valid comment.
+  const malformedReviewWithdrawal = evaluateOwnerConsent({
+    ...baseArgs,
+    records: [
+      record(),
+      { kind: 'review', actor: OWNER, actorType: 'User', authenticated: true, state: 'COMMENTED', head: HEAD, text: `OWNER ACCEPT ${HEAD.slice(0, 7)}: REVOKE` },
+    ],
+  });
+  assert.equal(malformedReviewWithdrawal.valid, false);
+  assert.ok(malformedReviewWithdrawal.blockers.includes('uncertain_owner_acceptance'));
+
   const revokedByComment = evaluateOwnerConsent({
     ...baseArgs,
     records: [record(), record({ text: `OWNER ACCEPT ${HEAD}: REVOKE` })],

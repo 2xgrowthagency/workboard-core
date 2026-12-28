@@ -299,7 +299,9 @@ export function evaluateOwnerConsent({
         continue;
       }
       const parsed = parseOwnerAcceptance(record.text);
-      if (parsed.valid && (parsed.receipt.decision === 'REVOKE' || parsed.receipt.decision === 'DECLINE')) {
+      if (!parsed.valid) {
+        uncertain = true;
+      } else if (parsed.receipt.decision === 'REVOKE' || parsed.receipt.decision === 'DECLINE') {
         if (parsed.receipt.head === expectedHead) revoked = true;
       } else {
         reviewAcceptAttempt = true;
