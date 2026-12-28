@@ -13,13 +13,14 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 ## Unreleased
 
 - **Require the board owner to accept every update revision.** Board update and
-  rollback pull requests now require an authenticated `OWNER ACCEPT` decision
-  from the accountable human owner named in trusted board policy, bound to the
-  exact board, current base, pull request, release commit and full head, plus
-  separate out-of-band confirmation whenever a shared login cannot prove human
-  intent. Manual boards can verify receipts directly with
-  `scripts/check-owner-acceptance.mjs`. Nothing is published or enrolled yet.
-  Boards with an older trusted copy need a
+  rollback pull requests now require an unedited, authenticated `OWNER ACCEPT`
+  comment from the accountable human owner named in trusted board policy, bound
+  to the exact board, current base, pull request, release commit and full head,
+  plus a recorded separate confirmation file and direct merger confirmation
+  whenever a shared login cannot prove human intent. `workboard-update.mjs ready`
+  enforces this on forward update proposals; manual boards and rollback pull
+  requests verify receipts with `scripts/check-owner-acceptance.mjs`. Nothing is
+  published or enrolled yet. Boards with an older trusted copy need a
   [separately reviewed refresh](board-update-proposals.md) of all seven scripts
   and `owner` / `shared_owner_login` policy fields after release.
 - **Check shared rules without replacing board files.** Core can now prepare

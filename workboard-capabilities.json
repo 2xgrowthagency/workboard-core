@@ -169,7 +169,7 @@
           "tests/check-owner-acceptance.test.mjs"
         ]
       },
-      "evidence_sha256": "fcddd69400288f25799aa4648093f7d12d6d9593fb239b16cd22f15ecca410d8"
+      "evidence_sha256": "473d044a2dfab589a8252a18059d9149102e34fe09e5149a22b334480b181756"
     },
     "shared_rules": {
       "status": "supported",

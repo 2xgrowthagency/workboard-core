@@ -14,16 +14,6 @@ const FIELD_LINE = /^([A-Za-z]+)\s*:\s*(.*)$/;
 const PLACEHOLDER = /^<[^>]+>$|^TBD$|^TODO$|^N\/A$|^unknown$|^none$/i;
 const PLACEHOLDER_LOGINS = new Set(['none', 'unknown', 'tbd', 'todo', 'n/a', 'null']);
 const ALLOWED_FIELDS = new Set(['board', 'base', 'pr', 'release', 'owner']);
-const DISALLOWED_CHANNELS = new Set([
-  'github-comment',
-  'github-review',
-  'github-pr',
-  'posting-token',
-  'pr-body',
-  'token',
-  'automated',
-  'bot',
-]);
 const CLI_FLAGS = new Set([
   'receipt-file',
   'text',
@@ -36,12 +26,22 @@ const CLI_FLAGS = new Set([
   'actor',
   'actor-type',
   'via-app',
+  'edited',
   'shared-login',
   'confirmation-file',
 ]);
 
 function encode(value) {
   return encodeURIComponent(String(value || 'none'));
+}
+
+export function readRegularFile(filePath, label) {
+  const resolved = resolve(filePath);
+  const stat = lstatSync(resolved);
+  if (stat.isSymbolicLink() || !stat.isFile()) {
+    throw new Error(`${label} must be a regular non-symlink file`);
+  }
+  return readFileSync(resolved, 'utf8');
 }
 
 export function boardScope(value) {
@@ -219,12 +219,8 @@ export function validateSeparateConfirmation({
   }
 
   const channel = typeof confirmation.channel === 'string' ? confirmation.channel.trim() : '';
-  if (
-    !channel ||
-    PLACEHOLDER.test(channel) ||
-    DISALLOWED_CHANNELS.has(channel.toLowerCase())
-  ) {
-    errors.push('separate confirmation requires an out-of-band human confirmation channel');
+  if (!channel || PLACEHOLDER.test(channel)) {
+    errors.push('separate confirmation requires a non-empty channel note');
   }
 
   return { valid: errors.length === 0, errors };
@@ -242,6 +238,7 @@ export function evaluateOwnerConsent({
   separateConfirmation = null,
 }) {
   const blockers = new Set();
+  const details = [];
   const scopeValid =
     boardScope(expectedBoard) &&
     FULL_SHA.test(expectedBase) &&
@@ -255,9 +252,11 @@ export function evaluateOwnerConsent({
     return {
       valid: false,
       blockers: ['invalid_owner_acceptance_scope'],
+      details: ['invalid expected board, base, PR, release, head, owner or records'],
       acceptance: null,
       separate_confirmation_required: sharedLogin !== false,
-      separate_confirmation_verified: false,
+      separate_confirmation_recorded: false,
+      separate_confirmation_authenticated: false,
     };
   }
 
@@ -283,8 +282,28 @@ export function evaluateOwnerConsent({
     const actor = typeof record.actor === 'string' ? record.actor.trim() : '';
     const isOwnerActor = actor.length > 0 && actor.toLowerCase() === ownerLower;
 
-    if (record.kind === 'review' && isOwnerActor && record.state === 'CHANGES_REQUESTED') {
-      revoked = true;
+    // Reviews can only block: GitHub does not report performed_via_github_app on reviews,
+    // and anyone with write access can dismiss an owner's CHANGES_REQUESTED review.
+    if (record.kind === 'review') {
+      if (isOwnerActor && (record.state === 'CHANGES_REQUESTED' || record.state === 'DISMISSED')) {
+        revoked = true;
+      }
+      const hasHeader = record.text
+        .split(/\r?\n/)
+        .some((line) => HEADER_CANDIDATE.test(line.trim()));
+      if (!hasHeader) continue;
+
+      if (!isOwnerActor) {
+        forged = true;
+        continue;
+      }
+      const parsed = parseOwnerAcceptance(record.text);
+      if (parsed.valid && (parsed.receipt.decision === 'REVOKE' || parsed.receipt.decision === 'DECLINE')) {
+        if (parsed.receipt.head === expectedHead) revoked = true;
+      } else {
+        unprovable = true;
+      }
+      continue;
     }
 
     const hasHeader = record.text
@@ -297,29 +316,30 @@ export function evaluateOwnerConsent({
       continue;
     }
 
+    const parsed = parseOwnerAcceptance(record.text);
+    if (parsed.valid && (parsed.receipt.decision === 'REVOKE' || parsed.receipt.decision === 'DECLINE')) {
+      if (parsed.receipt.head === expectedHead) revoked = true;
+      continue;
+    }
+
     if (
       record.authenticated !== true ||
       record.actorType !== 'User' ||
       record.viaApp === true ||
+      record.edited !== false ||
       !humanLogin(actor)
     ) {
       unprovable = true;
       continue;
     }
 
-    const parsed = parseOwnerAcceptance(record.text);
     if (!parsed.valid) {
       uncertain = true;
       continue;
     }
 
     const { receipt } = parsed;
-    if (receipt.decision === 'REVOKE' || receipt.decision === 'DECLINE') {
-      if (receipt.head === expectedHead) revoked = true;
-      continue;
-    }
-
-    if (receipt.head !== expectedHead || (record.kind === 'review' && record.head && record.head !== expectedHead)) {
+    if (receipt.head !== expectedHead) {
       staleOrMismatched = true;
       continue;
     }
@@ -346,7 +366,7 @@ export function evaluateOwnerConsent({
   }
 
   const requiresSeparate = sharedLogin !== false;
-  let separateVerified = false;
+  let separateRecorded = false;
   if (requiresSeparate) {
     if (!separateConfirmation) {
       blockers.add('separate_owner_confirmation_required');
@@ -360,27 +380,23 @@ export function evaluateOwnerConsent({
         expectedHead,
         expectedOwner,
       });
-      if (check.valid) separateVerified = true;
-      else blockers.add('invalid_separate_owner_confirmation');
+      if (check.valid) separateRecorded = true;
+      else {
+        blockers.add('invalid_separate_owner_confirmation');
+        details.push(...check.errors);
+      }
     }
   }
 
   return {
     valid: blockers.size === 0,
     blockers: [...blockers],
+    details,
     acceptance: validAccepts.length === 1 ? validAccepts[0] : null,
     separate_confirmation_required: requiresSeparate,
-    separate_confirmation_verified: separateVerified,
+    separate_confirmation_recorded: separateRecorded,
+    separate_confirmation_authenticated: false,
   };
-}
-
-function readRegularFile(filePath, label) {
-  const resolved = resolve(filePath);
-  const stat = lstatSync(resolved);
-  if (stat.isSymbolicLink() || !stat.isFile()) {
-    throw new Error(`${label} must be a regular non-symlink file`);
-  }
-  return readFileSync(resolved, 'utf8');
 }
 
 function parseBool(value, flag) {
@@ -402,7 +418,17 @@ function parseArgs(argv) {
     options[name] = value;
   }
 
-  for (const required of ['board', 'base', 'pr', 'release', 'expected-head', 'owner', 'actor']) {
+  for (const required of [
+    'board',
+    'base',
+    'pr',
+    'release',
+    'expected-head',
+    'owner',
+    'actor',
+    'actor-type',
+    'via-app',
+  ]) {
     if (!options[required]) throw new Error(`missing required option: --${required}`);
   }
   if (Boolean(options['receipt-file']) === Boolean(options.text)) {
@@ -424,8 +450,8 @@ function main() {
     const sharedLogin = options['shared-login']
       ? parseBool(options['shared-login'], 'shared-login')
       : true;
-    const viaApp = options['via-app'] ? parseBool(options['via-app'], 'via-app') : false;
-    const actorType = options['actor-type'] ?? 'User';
+    const viaApp = parseBool(options['via-app'], 'via-app');
+    const edited = options.edited ? parseBool(options.edited, 'edited') : false;
 
     const result = evaluateOwnerConsent({
       expectedBoard: options.board,
@@ -440,8 +466,9 @@ function main() {
         {
           kind: 'comment',
           actor: options.actor,
-          actorType,
+          actorType: options['actor-type'],
           viaApp,
+          edited,
           authenticated: true,
           text,
         },
@@ -449,7 +476,8 @@ function main() {
     });
 
     if (!result.valid) {
-      console.error(`OWNER_ACCEPTANCE_STATUS=REJECTED REASON=${encode(result.blockers.join('; '))}`);
+      const reason = [...result.blockers, ...result.details].join('; ');
+      console.error(`OWNER_ACCEPTANCE_STATUS=REJECTED REASON=${encode(reason)}`);
       process.exitCode = 1;
       return;
     }
@@ -457,7 +485,7 @@ function main() {
     console.log(
       `OWNER_ACCEPTANCE_STATUS=VALID HEAD=${result.acceptance.head} ` +
         `OWNER=${encode(result.acceptance.owner)} ` +
-        `SEPARATE_CONFIRMATION=${result.separate_confirmation_verified ? 'verified' : 'not-required'}`,
+        `SEPARATE_CONFIRMATION=${result.separate_confirmation_recorded ? 'recorded-not-authenticated' : 'not-required'}`,
     );
   } catch (error) {
     console.error(`OWNER_ACCEPTANCE_STATUS=CHECK_FAILED REASON=${encode(error.message)}`);

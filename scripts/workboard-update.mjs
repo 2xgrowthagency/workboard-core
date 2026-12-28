@@ -8,7 +8,7 @@ import { canonical, digest, git, readChannel, trustedSnapshot } from './workboar
 import { inspectAdopter, loadRelease, SHA, json, requireThat as ensure, keys as exact } from './workboard-adopter.mjs';
 import { isMainModule, parseJsonWithoutDuplicateKeys as parseJSON } from './check-workboard-capabilities.mjs';
 import { validateQaReceipt } from './check-qa-receipt.mjs';
-import { boardScope, evaluateOwnerConsent, humanLogin } from './check-owner-acceptance.mjs';
+import { boardScope, evaluateOwnerConsent, humanLogin, readRegularFile } from './check-owner-acceptance.mjs';
 
 export const PIN = '.workboard-update/pin.json';
 export const POLICY = '.workboard-update/policy.json';
@@ -200,8 +200,6 @@ export function readiness({ policy, proposal, observation, receipt, ownerRecords
   const blockers = [];
   if (!policy.opt_in || policy.paused || policy.mode !== 'proposals') blockers.push('inactive_policy');
   if (!SHA.test(proposal.head) || !SHA.test(proposal.base) || proposal.head !== observation.head || proposal.base !== observation.base) blockers.push('stale_base_or_head');
-  if (!Number.isSafeInteger(proposal.number) || proposal.number <= 0 || proposal.number !== observation.number
-    || !SHA.test(proposal.release) || proposal.release !== observation.release) blockers.push('stale_or_mismatched_proposal_binding');
   if (typeof observation.author !== 'string' || !observation.author.trim()) blockers.push('known_author_required');
   if (!policy.merger) blockers.push('named_merger_required');
   if (observation.open_proposals !== 1 || observation.mergeable !== true) blockers.push('ambiguous_proposal');
@@ -214,10 +212,8 @@ export function readiness({ policy, proposal, observation, receipt, ownerRecords
   if (!qa.valid) blockers.push('fresh_non_author_qa_required');
   const ownerLower = typeof policy.owner === 'string' ? policy.owner.toLowerCase() : '';
   const sharedLogin = policy.shared_owner_login !== false
-    || observation.shared_login === true
     || (ownerLower && typeof observation.author === 'string' && observation.author.toLowerCase() === ownerLower)
-    || (ownerLower && typeof observation.qa_actor === 'string' && observation.qa_actor.toLowerCase() === ownerLower)
-    || (ownerLower && typeof observation.token_login === 'string' && observation.token_login.toLowerCase() === ownerLower);
+    || (ownerLower && typeof observation.qa_actor === 'string' && observation.qa_actor.toLowerCase() === ownerLower);
   const consent = evaluateOwnerConsent({
     expectedBoard: policy.board,
     expectedBase: proposal.base,
@@ -239,7 +235,11 @@ export function readiness({ policy, proposal, observation, receipt, ownerRecords
     owner: policy.owner,
     merger: policy.merger,
     separate_confirmation_required: consent.separate_confirmation_required,
+    separate_confirmation_recorded: consent.separate_confirmation_recorded,
+    separate_confirmation_authenticated: false,
+    merger_action: consent.separate_confirmation_required ? 'confirm_directly_with_owner_before_merge' : null,
     blockers,
+    ...(consent.details.length ? { consent_details: consent.details } : {}),
     merge_authorized: false,
     activation_authorized: false,
   };
@@ -340,22 +340,22 @@ export class GitHubTransport {
     });
     ensure(receipts.length === 1 && validateQaReceipt({ text: receipts[0].body, expectedHead: pr.head.sha,
       author: pr.user.login, expectedVerdict: 'PASS' }).valid, 'one authenticated current-head QA PASS required');
-    const release = expected.release ?? expected.pin?.commit;
+    const release = expected.pin?.commit;
     ensure(SHA.test(release), 'expected release commit required');
     const ownerRecords = [
       ...comments.map(c => ({
         kind: 'comment',
         actor: c.user?.login ?? '',
-        actorType: c.user?.type ?? 'User',
+        actorType: c.user?.type ?? '',
         viaApp: Boolean(c.performed_via_github_app),
+        edited: !(typeof c.created_at === 'string' && c.created_at.length > 0 && c.created_at === c.updated_at),
         authenticated: true,
         text: c.body ?? '',
       })),
       ...reviews.map(r => ({
         kind: 'review',
         actor: r.user?.login ?? '',
-        actorType: r.user?.type ?? 'User',
-        viaApp: Boolean(r.performed_via_github_app),
+        actorType: r.user?.type ?? '',
         authenticated: true,
         state: r.state ?? '',
         head: r.commit_id ?? null,
@@ -373,8 +373,6 @@ export class GitHubTransport {
       observation: {
         head: pr.head.sha,
         base: state.base,
-        number: pr.number,
-        release,
         author: pr.user.login,
         qa_actor: receipts[0].user.login,
         open_proposals: state.proposals.filter(x => x.state === 'open').length,
@@ -420,13 +418,9 @@ export async function main(argv) {
         const transport = new GitHubTransport(policy.board, process.env.WORKBOARD_UPDATE_TOKEN);
         const observed = await transport.review(policy, Number(options['--pr']), { ...proposal, tree: built.tree });
         ensure(await trustedSnapshot(core) === snapshot, 'channel changed before readiness readback');
-        let separateConfirmation = null;
-        if (options['--confirmation']) {
-          const confirmationPath = resolve(options['--confirmation']);
-          const stat = lstatSync(confirmationPath);
-          ensure(!stat.isSymbolicLink() && stat.isFile(), 'confirmation must be a regular non-symlink file');
-          separateConfirmation = parseJSON(readFileSync(confirmationPath, 'utf8'));
-        }
+        const separateConfirmation = options['--confirmation']
+          ? parseJSON(readRegularFile(options['--confirmation'], 'confirmation'))
+          : null;
         report = readiness({ policy, ...observed, separateConfirmation });
       } finally { rmSync(temporary, { recursive: true, force: true }); }
     } else if (command === 'publish' && proposal.status === 'PLANNED') {

@@ -228,12 +228,12 @@ coreTest('approved merger gate rejects absent or failed head-bound CI, non-autho
   const f = { target: 'a'.repeat(40), base: 'b'.repeat(40), release: 'c'.repeat(40), policy: PROPOSALS_POLICY };
   const proposal = { head: f.target, base: f.base, number: 1, release: f.release };
   const receipt = `NON-AUTHOR QA ${f.target}: PASS\nVerifier: independent-reviewer`;
-  const observation = { head: f.target, base: f.base, number: 1, release: f.release, author: 'builder', qa_actor: 'independent-reviewer',
+  const observation = { head: f.target, base: f.base, author: 'builder', qa_actor: 'independent-reviewer',
     open_proposals: 1, mergeable: true, checks: [{ name: 'test', head: f.target, status: 'completed', conclusion: 'success', source: 'github-actions' }] };
-  const ownerRecords = [{ kind: 'comment', actor: f.policy.owner, actorType: 'User', viaApp: false, authenticated: true,
+  const ownerRecords = [{ kind: 'comment', actor: f.policy.owner, actorType: 'User', viaApp: false, edited: false, authenticated: true,
     text: ownerAcceptBody({ head: f.target, base: f.base, pr: 1, release: f.release }) }];
   const ready = readiness({ policy: f.policy, proposal, observation, receipt, ownerRecords });
-  assert.equal(ready.status, 'READY_FOR_NAMED_MERGER'); assert.equal(ready.merge_authorized, false);
+  assert.equal(ready.status, 'READY_FOR_NAMED_MERGER'); assert.equal(ready.merge_authorized, false); assert.equal(ready.merger_action, null);
   for (const bad of [{ checks: [] }, { base: baseline }, { head: baseline }, { open_proposals: 2 }, { mergeable: null },
     ...['skipped', 'failure', 'cancelled', null].map(conclusion => ({ checks: [{ ...observation.checks[0], conclusion }] })),
     { checks: [{ ...observation.checks[0], head: baseline }] }, { checks: [{ ...observation.checks[0], source: 'other-app' }] }]) {
@@ -257,8 +257,12 @@ coreTest('approved merger gate rejects absent or failed head-bound CI, non-autho
   const sharedPolicy = { ...f.policy, shared_owner_login: true };
   assert.ok(readiness({ policy: sharedPolicy, proposal, observation, receipt, ownerRecords })
     .blockers.includes('separate_owner_confirmation_required'));
-  assert.equal(readiness({ policy: sharedPolicy, proposal, observation, receipt, ownerRecords,
-    separateConfirmation: ownerConfirmation({ head: f.target, base: f.base, pr: 1, release: f.release }) }).status, 'READY_FOR_NAMED_MERGER');
+  const sharedReady = readiness({ policy: sharedPolicy, proposal, observation, receipt, ownerRecords,
+    separateConfirmation: ownerConfirmation({ head: f.target, base: f.base, pr: 1, release: f.release }) });
+  assert.equal(sharedReady.status, 'READY_FOR_NAMED_MERGER');
+  assert.equal(sharedReady.separate_confirmation_recorded, true);
+  assert.equal(sharedReady.separate_confirmation_authenticated, false);
+  assert.equal(sharedReady.merger_action, 'confirm_directly_with_owner_before_merge');
   // Even with shared_owner_login: false, PR opened by the owner login requires separate confirmation.
   const sameAuthor = { ...observation, author: f.policy.owner };
   assert.ok(readiness({ policy: f.policy, proposal, observation: sameAuthor, receipt, ownerRecords })
@@ -282,20 +286,38 @@ coreTest('approved scoped REST adapter constructs real Git objects and authentic
   transport.checks = [{ name: 'test', head_sha: result.head, status: 'completed', conclusion: 'success', app: { slug: 'github-actions' } }];
   const qa = { user: { login: 'independent-reviewer', type: 'User' }, body: `NON-AUTHOR QA ${result.head}: PASS\nVerifier: independent-reviewer` };
   const ownerAccept = { user: { login: f.policy.owner, type: 'User' }, performed_via_github_app: null,
+    created_at: '2026-12-28T00:00:00Z', updated_at: '2026-12-28T00:00:00Z',
     body: ownerAcceptBody({ head: result.head, base: f.base, pr: 1, release: p.pin.commit }) };
   // Passing CI and QA without owner acceptance stays BLOCKED.
   transport.comments = [qa];
   const withoutOwner = await transport.review(f.policy, 1, expected);
   assert.equal(readiness({ policy: f.policy, ...withoutOwner }).status, 'BLOCKED');
   assert.ok(readiness({ policy: f.policy, ...withoutOwner }).blockers.includes('owner_acceptance_required'));
-  // Authenticated owner acceptance on the exact board, base, PR, release and head passes.
+  // An edited owner comment (e.g. modified by a write-access token) is rejected as unprovable.
+  transport.comments = [qa, { ...ownerAccept, updated_at: '2026-12-28T00:05:00Z' }];
+  const editedComment = await transport.review(f.policy, 1, expected);
+  assert.ok(readiness({ policy: f.policy, ...editedComment }).blockers.includes('unprovable_owner_intent'));
+  // Missing user.type is not treated as a human user.
+  transport.comments = [qa, { ...ownerAccept, user: { login: f.policy.owner } }];
+  const missingUserType = await transport.review(f.policy, 1, expected);
+  assert.ok(readiness({ policy: f.policy, ...missingUserType }).blockers.includes('unprovable_owner_intent'));
+  // PR reviews cannot accept (GitHub omits performed_via_github_app on reviews).
+  transport.comments = [qa];
+  transport.reviews = [{ user: { login: f.policy.owner, type: 'User' }, state: 'APPROVED', commit_id: result.head, body: ownerAccept.body }];
+  const reviewOnlyAccept = await transport.review(f.policy, 1, expected);
+  assert.ok(readiness({ policy: f.policy, ...reviewOnlyAccept }).blockers.includes('unprovable_owner_intent'));
+  transport.reviews = [];
+  // Authenticated unedited owner acceptance comment on exact board, base, PR, release and head passes.
   transport.comments = [qa, ownerAccept];
   const observed = await transport.review(f.policy, 1, expected);
   assert.equal(readiness({ policy: f.policy, ...observed }).status, 'READY_FOR_NAMED_MERGER');
-  // Owner CHANGES_REQUESTED review revokes acceptance even with passing CI and QA.
-  transport.reviews = [{ user: { login: f.policy.owner, type: 'User' }, performed_via_github_app: null, state: 'CHANGES_REQUESTED', commit_id: result.head, body: 'Pause update.' }];
+  // Owner CHANGES_REQUESTED review revokes acceptance, and dismissing it does not revive acceptance.
+  transport.reviews = [{ user: { login: f.policy.owner, type: 'User' }, state: 'CHANGES_REQUESTED', commit_id: result.head, body: 'Pause update.' }];
   const revoked = await transport.review(f.policy, 1, expected);
   assert.ok(readiness({ policy: f.policy, ...revoked }).blockers.includes('owner_acceptance_revoked'));
+  transport.reviews = [{ user: { login: f.policy.owner, type: 'User' }, state: 'DISMISSED', commit_id: result.head, body: 'Pause update.' }];
+  const dismissed = await transport.review(f.policy, 1, expected);
+  assert.ok(readiness({ policy: f.policy, ...dismissed }).blockers.includes('owner_acceptance_revoked'));
   transport.reviews = [];
   // Forged QA or conflicting QA still fails closed.
   transport.comments = [{ ...qa, user: { login: 'impersonator' } }, ownerAccept];
@@ -308,17 +330,23 @@ coreTest('approved scoped REST adapter constructs real Git objects and authentic
   await assert.rejects(transport.review(f.policy, 1, expected), /tree|parent/);
   assert.equal(transport.requests.some(x => x.path.includes('/merge')), false);
   assert.equal(transport.requests.filter(x => x.method === 'POST' && x.path === '/pulls').length, 1);
-  // Rollback PR requires fresh owner acceptance bound to the rollback head and restored release commit.
-  const rollbackHead = git(f.remote, 'rev-parse', 'HEAD');
-  const rollbackProposal = { head: rollbackHead, base: result.head, number: 2, release: baseline };
-  const rollbackObs = { head: rollbackHead, base: result.head, number: 2, release: baseline, author: 'board-updater', qa_actor: 'independent-reviewer',
-    open_proposals: 1, mergeable: true, checks: [{ name: 'test', head: rollbackHead, status: 'completed', conclusion: 'success', source: 'github-actions' }] };
-  const rollbackQa = `NON-AUTHOR QA ${rollbackHead}: PASS\nVerifier: independent-reviewer`;
-  assert.ok(readiness({ policy: f.policy, proposal: rollbackProposal, observation: rollbackObs, receipt: rollbackQa,
-    ownerRecords: [{ kind: 'comment', actor: f.policy.owner, actorType: 'User', viaApp: false, authenticated: true, body: '', text: ownerAccept.body }] })
-    .blockers.includes('stale_or_mismatched_owner_acceptance'));
-  const rollbackReady = readiness({ policy: f.policy, proposal: rollbackProposal, observation: rollbackObs, receipt: rollbackQa,
-    ownerRecords: [{ kind: 'comment', actor: f.policy.owner, actorType: 'User', viaApp: false, authenticated: true,
-      text: ownerAcceptBody({ head: rollbackHead, base: result.head, pr: 2, release: baseline }) }] });
-  assert.equal(rollbackReady.status, 'READY_FOR_NAMED_MERGER'); assert.equal(rollbackReady.merge_authorized, false);
+  // Rollback PR is verified through the manual check-owner-acceptance CLI on a real reverted commit.
+  git(f.repo, 'fetch', '--quiet', f.remote, result.head);
+  git(f.repo, 'checkout', '--quiet', '--detach', result.head);
+  git(f.repo, 'revert', '--no-edit', result.head);
+  const rollbackHead = git(f.repo, 'rev-parse', 'HEAD');
+  const acceptCli = join(root, 'scripts/check-owner-acceptance.mjs');
+  const staleRollback = spawnSync(process.execPath, [acceptCli, '--text', ownerAccept.body,
+    '--board', f.policy.board, '--base', result.head, '--pr', '2', '--release', baseline,
+    '--expected-head', rollbackHead, '--owner', f.policy.owner, '--actor', f.policy.owner,
+    '--actor-type', 'User', '--via-app', 'false', '--shared-login', 'false'], { encoding: 'utf8' });
+  assert.equal(staleRollback.status, 1);
+  assert.match(staleRollback.stderr, /stale_or_mismatched_owner_acceptance/);
+  const freshRollback = spawnSync(process.execPath, [acceptCli, '--text',
+    ownerAcceptBody({ head: rollbackHead, base: result.head, pr: 2, release: baseline }),
+    '--board', f.policy.board, '--base', result.head, '--pr', '2', '--release', baseline,
+    '--expected-head', rollbackHead, '--owner', f.policy.owner, '--actor', f.policy.owner,
+    '--actor-type', 'User', '--via-app', 'false', '--shared-login', 'false'], { encoding: 'utf8' });
+  assert.equal(freshRollback.status, 0, freshRollback.stderr);
+  assert.match(freshRollback.stdout, /OWNER_ACCEPTANCE_STATUS=VALID/);
 });

@@ -195,7 +195,8 @@ candidate or publisher is not hosted CI, independent QA or owner acceptance.
 Every board update proposal and rollback PR requires an authenticated, explicit
 human decision from the accountable `owner` recorded in the trusted board base
 policy (never inferred from the proposal text or organization name). On the PR,
-the owner records:
+the owner posts a **new, unedited issue comment** (never edit an existing
+comment and do not use a PR review to accept):
 
 ```text
 OWNER ACCEPT <full 40-char lowercase head SHA>: ACCEPT
@@ -206,23 +207,78 @@ Release: <full 40-char lowercase release commit SHA>
 Owner: <accountable owner GitHub login>
 ```
 
-To withdraw consent on that head, the owner posts
-`OWNER ACCEPT <full 40-char lowercase head SHA>: REVOKE` (or `DECLINE`) or
-submits a `CHANGES_REQUESTED` review. Any PR edit, base change, channel
-withdrawal or revocation invalidates prior acceptance. A posting token alone
-cannot prove human intent: comments from bots or GitHub Apps are rejected, and
-whenever `shared_owner_login` is `true` (the default) or the PR author, QA
-actor or updater token shares the owner's login, the gate requires a separate
-out-of-band human confirmation JSON (`--confirmation <FILE>`) bound to the same
-board, base, PR, release, head and owner. Stop on unprovable consent and report
-the gap to maintainers rather than guessing.
+Edited owner comments are blocked as unprovable because anyone with repository
+write access (including a pull-request-write token) can edit an existing comment
+on GitHub. Pull request reviews can block but never accept, because GitHub's
+review API does not report whether an app posted a review.
 
-Manual boards can verify owner acceptance directly on GitHub without installing
-automation using `scripts/check-owner-acceptance.mjs` (or by checking the exact
-bindings on the PR). The protocol requires an explicit decision before merge,
-but cannot prevent an administrator from bypassing unenforced repository rules.
-Owner acceptance never replaces real CI, exact-head non-author QA, custody or
-named-merger checks, and never activates dispatch.
+To withdraw consent, the owner posts
+`OWNER ACCEPT <full 40-char lowercase head SHA>: REVOKE` (or `DECLINE`) or
+submits a `CHANGES_REQUESTED` review. Withdrawal is permanent for that PR:
+once the owner posts `REVOKE` or `DECLINE` on the head, or submits a
+`CHANGES_REQUESTED` review on any head (even if later `DISMISSED`), the PR
+remains blocked. To reconsider the release, close the PR and add a reviewed
+`reauthorizations` entry in `.workboard-update/policy.json` so a fresh proposal
+can be opened. A malformed `OWNER ACCEPT` comment also blocks even if a later
+comment is valid; delete the malformed comment and post a new unedited comment.
+Any new commit, base change, channel withdrawal or revocation invalidates prior
+acceptance.
+
+A posting token alone cannot prove human intent: comments from bots, missing
+user types or GitHub Apps are rejected, and whenever `shared_owner_login` is
+`true` (the default) or the PR author or QA actor shares the owner's login, the
+gate requires a separate out-of-band confirmation file (`--confirmation <FILE>`).
+The owner or named merger fills in this local JSON file with all nine fields:
+
+```json
+{
+  "schema_version": 1,
+  "confirmed": true,
+  "board": "BOARD-OWNER/BOARD-REPOSITORY",
+  "base": "<full 40-char lowercase base SHA>",
+  "pr": 1,
+  "release": "<full 40-char lowercase release commit SHA>",
+  "head": "<full 40-char lowercase PR head SHA>",
+  "owner": "<accountable owner GitHub login>",
+  "channel": "<plain note of how the owner confirmed directly>"
+}
+```
+
+Core treats that file as **recorded, not authenticated** (any agent on a shared
+login could write a local file), so the `READY_FOR_NAMED_MERGER` result sets
+`separate_confirmation_authenticated: false` and
+`merger_action: "confirm_directly_with_owner_before_merge"`. The named merger
+must confirm directly with the owner before merging. Stop on unprovable consent
+and report the gap to maintainers rather than guessing.
+
+Manual boards can verify a single receipt directly on GitHub without installing
+automation using `scripts/check-owner-acceptance.mjs`. Because the CLI inspects
+one receipt at a time, first check the PR on GitHub to confirm the comment is
+unedited and that no later `REVOKE`/`DECLINE` comment or owner
+`CHANGES_REQUESTED`/`DISMISSED` review exists:
+
+```sh
+node scripts/check-owner-acceptance.mjs \
+  --receipt-file <RECEIPT_FILE> \
+  --board <OWNER/REPO> \
+  --base <FULL_40_CHAR_BASE_SHA> \
+  --pr <PR_NUMBER> \
+  --release <FULL_40_CHAR_RELEASE_SHA> \
+  --expected-head <FULL_40_CHAR_HEAD_SHA> \
+  --owner <OWNER_LOGIN> \
+  --actor <COMMENT_AUTHOR_LOGIN> \
+  --actor-type User \
+  --via-app false \
+  --shared-login true \
+  --confirmation-file <SEPARATE_CONFIRMATION_JSON>
+```
+
+Pass `--shared-login false` (omitting `--confirmation-file`) only when the
+owner's login is exclusive and never shared with any agent. The protocol
+requires an explicit decision before merge, but cannot prevent an administrator
+from bypassing unenforced repository rules. Owner acceptance never replaces real
+CI, exact-head non-author QA, custody or named-merger checks, and never
+activates dispatch.
 
 Before the named merger acts, run the trusted read-only readiness command with
 a read-only board token and the current canonical Core cache. Supply the token
@@ -270,6 +326,11 @@ success. Leave incomplete readback unresolved; never record success or dispatch.
    instructions/bindings and verify them unchanged. Use fresh exact-head
    non-author QA, actual CI, fresh owner acceptance bound to the rollback PR and
    restored release commit, and the named merger on the rollback PR too.
+   `workboard-update.mjs ready` checks only `PLANNED` forward update proposals
+   and does not cover rollback PRs; verify rollback owner acceptance with
+   `node scripts/check-owner-acceptance.mjs --receipt-file <RECEIPT_FILE> --board <OWNER/REPO> --base <CURRENT_BASE_SHA> --pr <ROLLBACK_PR_NUMBER> --release <RESTORED_RELEASE_SHA> --expected-head <ROLLBACK_HEAD_SHA> --owner <OWNER_LOGIN> --actor <COMMENT_AUTHOR_LOGIN> --actor-type User --via-app false --shared-login true --confirmation-file <CONFIRMATION_JSON>`
+   after confirming on GitHub that the comment is unedited and no revocation or
+   blocking review exists.
 4. Read back the restored default-branch bytes/modes and pin before recording
    recovery. Keep dispatch disabled while migration or rollback is unresolved;
    only the operator can resume runtime. Resuming proposals needs reviewed

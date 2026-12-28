@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "981c63153a3d2e998e6afc6f4c9fd399ad1a865bd99d97509a602d26a973f0b0",
+      "sha256": "e0a38b6869a34c4907c8165c4f1af9b0059dd6a57054c50ba5cbd09aa7b6ee43",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -58,7 +58,7 @@
     },
     {
       "path": "docs/board-update-proposals.md",
-      "sha256": "79a55718862ff9585fc1bbad03cb9cd4913b58cbae938ba307dab1db81d4a94f",
+      "sha256": "a7265fc15caf7e1a8ede8dd5e2339ee71a0244db37c22ec73e90d9f1d51bdcbd",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -250,7 +250,7 @@
     },
     {
       "path": "scripts/check-owner-acceptance.mjs",
-      "sha256": "b8e6694acf46158d441827cd5f45c343c6ac2dd9a08fa3431da3e134475fdc58",
+      "sha256": "4882e0ec22040183472b518970b550f477f5b29b4e5d8872fbcf20ec1a519d99",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -310,7 +310,7 @@
     },
     {
       "path": "scripts/workboard-update.mjs",
-      "sha256": "5843a8a5304586a30df4942288495bd591030855325d84d591f299182ca91bb8",
+      "sha256": "45f2e69beea99054e3dc209aa7bb7f4d66985ca01dcc1e610d0daa57ded00efd",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -400,7 +400,7 @@
     },
     {
       "path": "tests/check-owner-acceptance.test.mjs",
-      "sha256": "d1c0872016596ff0b17d5b5b531cc502ec16aee9e570730fa1c6ee22e3271fcd",
+      "sha256": "9ffa5b982af76ebad7a051bd7056063fad348ab8e44e1bccae5c93b0c161b576",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -484,13 +484,13 @@
     },
     {
       "path": "tests/workboard-update.test.mjs",
-      "sha256": "d7abcf6ab17c5a660ecfb7db21eaba7c6dede1fe6e2129b2df0e33af79ec1c73",
+      "sha256": "04a4e05fd7a02d7d2dbe93d5c37be7543686da05f245066a920cbba838456a96",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "d91aabc507ceef65045c3c685d023642be97c42136029473b04b59e39365a0a5",
+      "sha256": "366a21a23713de7469c95831e28e8b517b2df36d43aa8c67e645864f5d51a1f8",
       "mode": "100644",
       "delivery": "patch"
     }

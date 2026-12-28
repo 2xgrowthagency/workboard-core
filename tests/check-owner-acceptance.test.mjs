@@ -62,6 +62,7 @@ function record(overrides = {}) {
     actor: OWNER,
     actorType: 'User',
     viaApp: false,
+    edited: false,
     authenticated: true,
     text: acceptText(),
     ...overrides,
@@ -115,6 +116,8 @@ test('owner acceptance: evaluates authenticated owner consent and rejects missin
   assert.equal(pass.valid, true);
   assert.deepEqual(pass.blockers, []);
   assert.equal(pass.separate_confirmation_required, false);
+  assert.equal(pass.separate_confirmation_recorded, false);
+  assert.equal(pass.separate_confirmation_authenticated, false);
 
   const missing = evaluateOwnerConsent({ ...baseArgs, records: [] });
   assert.equal(missing.valid, false);
@@ -128,9 +131,17 @@ test('owner acceptance: evaluates authenticated owner consent and rejects missin
   assert.equal(bot.valid, false);
   assert.ok(bot.blockers.includes('unprovable_owner_intent'));
 
+  const missingType = evaluateOwnerConsent({ ...baseArgs, records: [record({ actorType: '' })] });
+  assert.equal(missingType.valid, false);
+  assert.ok(missingType.blockers.includes('unprovable_owner_intent'));
+
   const viaApp = evaluateOwnerConsent({ ...baseArgs, records: [record({ viaApp: true })] });
   assert.equal(viaApp.valid, false);
   assert.ok(viaApp.blockers.includes('unprovable_owner_intent'));
+
+  const edited = evaluateOwnerConsent({ ...baseArgs, records: [record({ edited: true })] });
+  assert.equal(edited.valid, false);
+  assert.ok(edited.blockers.includes('unprovable_owner_intent'));
 
   const unauthenticated = evaluateOwnerConsent({ ...baseArgs, records: [record({ authenticated: false })] });
   assert.equal(unauthenticated.valid, false);
@@ -148,12 +159,13 @@ test('owner acceptance: evaluates authenticated owner consent and rejects missin
     assert.ok(res.blockers.includes('stale_or_mismatched_owner_acceptance'));
   }
 
-  const staleReviewCommit = evaluateOwnerConsent({
+  // PR reviews can only block, never accept (GitHub omits performed_via_github_app on reviews).
+  const reviewAccept = evaluateOwnerConsent({
     ...baseArgs,
-    records: [record({ kind: 'review', state: 'APPROVED', head: OTHER_SHA })],
+    records: [{ kind: 'review', actor: OWNER, actorType: 'User', authenticated: true, state: 'APPROVED', head: HEAD, text: acceptText() }],
   });
-  assert.equal(staleReviewCommit.valid, false);
-  assert.ok(staleReviewCommit.blockers.includes('stale_or_mismatched_owner_acceptance'));
+  assert.equal(reviewAccept.valid, false);
+  assert.ok(reviewAccept.blockers.includes('unprovable_owner_intent'));
 
   const revokedByComment = evaluateOwnerConsent({
     ...baseArgs,
@@ -171,10 +183,18 @@ test('owner acceptance: evaluates authenticated owner consent and rejects missin
 
   const revokedByReview = evaluateOwnerConsent({
     ...baseArgs,
-    records: [record(), record({ kind: 'review', state: 'CHANGES_REQUESTED', text: 'Hold this update.' })],
+    records: [record(), { kind: 'review', actor: OWNER, actorType: 'User', authenticated: true, state: 'CHANGES_REQUESTED', text: 'Hold this update.' }],
   });
   assert.equal(revokedByReview.valid, false);
   assert.ok(revokedByReview.blockers.includes('owner_acceptance_revoked'));
+
+  // Dismissing an owner's blocking review does not revive prior acceptance.
+  const dismissedReview = evaluateOwnerConsent({
+    ...baseArgs,
+    records: [record(), { kind: 'review', actor: OWNER, actorType: 'User', authenticated: true, state: 'DISMISSED', text: 'Hold this update.' }],
+  });
+  assert.equal(dismissedReview.valid, false);
+  assert.ok(dismissedReview.blockers.includes('owner_acceptance_revoked'));
 });
 
 test('owner acceptance: shared login requires separate out-of-band human confirmation bound to exact coordinates', () => {
@@ -196,7 +216,8 @@ test('owner acceptance: shared login requires separate out-of-band human confirm
 
   const confirmed = evaluateOwnerConsent({ ...baseArgs, separateConfirmation: confirmation() });
   assert.equal(confirmed.valid, true);
-  assert.equal(confirmed.separate_confirmation_verified, true);
+  assert.equal(confirmed.separate_confirmation_recorded, true);
+  assert.equal(confirmed.separate_confirmation_authenticated, false);
 
   for (const bad of [
     confirmation({ confirmed: false }),
@@ -206,8 +227,8 @@ test('owner acceptance: shared login requires separate out-of-band human confirm
     confirmation({ pr: PR + 1 }),
     confirmation({ board: 'other/board' }),
     confirmation({ owner: 'someone-else' }),
-    confirmation({ channel: 'github-comment' }),
-    confirmation({ channel: 'posting-token' }),
+    confirmation({ channel: '' }),
+    confirmation({ channel: 'TBD' }),
   ]) {
     assert.equal(
       validateSeparateConfirmation({
@@ -224,6 +245,7 @@ test('owner acceptance: shared login requires separate out-of-band human confirm
     const rejected = evaluateOwnerConsent({ ...baseArgs, separateConfirmation: bad });
     assert.equal(rejected.valid, false);
     assert.ok(rejected.blockers.includes('invalid_separate_owner_confirmation'));
+    assert.ok(rejected.details.length > 0);
   }
 });
 
@@ -247,7 +269,18 @@ test('owner acceptance: manual GitHub CLI validates receipt and confirmation fil
     '--expected-head', HEAD,
     '--owner', OWNER,
     '--actor', OWNER,
+    '--actor-type', 'User',
+    '--via-app', 'false',
   ];
+
+  // Missing --actor-type or --via-app fails closed (no silent User/non-app defaults).
+  const missingActorType = spawnSync(
+    process.execPath,
+    [cli, '--board', BOARD, '--base', BASE, '--pr', String(PR), '--release', RELEASE, '--expected-head', HEAD, '--owner', OWNER, '--actor', OWNER, '--via-app', 'false', '--receipt-file', receiptPath],
+    { encoding: 'utf8' },
+  );
+  assert.equal(missingActorType.status, 2);
+  assert.match(missingActorType.stderr, /actor-type/);
 
   // Default --shared-login is true (fail-closed) when no confirmation file is given.
   const defaultShared = spawnSync(process.execPath, [...common, '--receipt-file', receiptPath], { encoding: 'utf8' });
@@ -262,7 +295,17 @@ test('owner acceptance: manual GitHub CLI validates receipt and confirmation fil
   );
   assert.equal(withConfirm.status, 0, withConfirm.stderr);
   assert.match(withConfirm.stdout, /OWNER_ACCEPTANCE_STATUS=VALID/);
-  assert.match(withConfirm.stdout, /SEPARATE_CONFIRMATION=verified/);
+  assert.match(withConfirm.stdout, /SEPARATE_CONFIRMATION=recorded-not-authenticated/);
+
+  const badConfirmPath = join(dir, 'bad-confirm.json');
+  writeFileSync(badConfirmPath, `${JSON.stringify(confirmation({ head: OTHER_SHA }), null, 2)}\n`);
+  const withBadConfirm = spawnSync(
+    process.execPath,
+    [...common, '--receipt-file', receiptPath, '--confirmation-file', badConfirmPath],
+    { encoding: 'utf8' },
+  );
+  assert.equal(withBadConfirm.status, 1);
+  assert.match(withBadConfirm.stderr, /separate%20confirmation%20head%20mismatch/);
 
   const exclusive = spawnSync(
     process.execPath,
@@ -272,9 +315,17 @@ test('owner acceptance: manual GitHub CLI validates receipt and confirmation fil
   assert.equal(exclusive.status, 0, exclusive.stderr);
   assert.match(exclusive.stdout, /SEPARATE_CONFIRMATION=not-required/);
 
+  const editedFlag = spawnSync(
+    process.execPath,
+    [...common, '--receipt-file', receiptPath, '--shared-login', 'false', '--edited', 'true'],
+    { encoding: 'utf8' },
+  );
+  assert.equal(editedFlag.status, 1);
+  assert.match(editedFlag.stderr, /unprovable_owner_intent/);
+
   const viaApp = spawnSync(
     process.execPath,
-    [...common, '--receipt-file', receiptPath, '--shared-login', 'false', '--via-app', 'true'],
+    [cli, '--board', BOARD, '--base', BASE, '--pr', String(PR), '--release', RELEASE, '--expected-head', HEAD, '--owner', OWNER, '--actor', OWNER, '--actor-type', 'User', '--via-app', 'true', '--receipt-file', receiptPath, '--shared-login', 'false'],
     { encoding: 'utf8' },
   );
   assert.equal(viaApp.status, 1);
