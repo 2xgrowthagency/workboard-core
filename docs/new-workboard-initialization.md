@@ -145,8 +145,8 @@ Record the result in a private copy of
 
 Code preparation and runtime activation are separate decisions:
 
-- **Manual-tracking boards** can start using GitHub issues immediately after
-  Phase 1 and Phase 2 with no local supervisor or scheduler.
+- **Manual-tracking boards** need no local supervisor or scheduler. After
+  Phases 1 and 2, draft only until the shared publication verifies.
 - **Supervised boards** activate local supervision or scheduled intake only
   after Phase 3 passes, rollback steps are documented, and the accountable
   operator explicitly approves activation.

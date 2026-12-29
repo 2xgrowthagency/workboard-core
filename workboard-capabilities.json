@@ -127,7 +127,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "763aad55292558d971d59aa3d8d2e65a0898d98c1d29818c61b2c42be61e2a44"
+      "evidence_sha256": "81d82ff2f858c34a42b6dbcbc485470d1d1958b3b8a5ddf40cfd3937ccd69bb2"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -177,7 +177,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "fb5b0e58576617c086c54ed7c2815d9e117e723a5ea89bead488ab4beb11b41d"
+      "evidence_sha256": "80ea1461014935ce42fbb1814b85b1b1b45e2edd5f1c3f6ae6264c3981413406"
     },
     "shared_rules": {
       "status": "supported",
@@ -194,7 +194,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "c9a128d9ca69baec54d704b311efe986a5747d1e0d246c0a7dee10df16faa43e"
+      "evidence_sha256": "1494d13cbb25207cd05795829d4626c40be2c365020cde435502c90e7d28e343"
     }
   }
 }

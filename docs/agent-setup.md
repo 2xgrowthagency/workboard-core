@@ -107,9 +107,8 @@ gh api repos/<OWNER>/<NAME> \
   The top level may hold only `README.md`, `AGENTS.md` and `.github`;
   `.github` only `ISSUE_TEMPLATE`; and that folder only `workboard-brief.md`.
   Check the exact full name, description, default branch and ID against any
-  earlier setup response. Verify a complete, untruncated tree of regular files
-  at one full head (or independently confirm no refs for an empty repository;
-  a 404 alone is insufficient). On doubt stop. Record its `id` as
+  earlier setup response. Run the [snapshot check](#snapshot-check); a 404
+  alone is insufficient. On doubt stop. Record its `id` as
   `<REPO_ID>`, skip Step 4 and resume at [Step 5](#step-5-pin-core). If Steps
   6 and 7 find anything missing, first tell the operator which repository you
   found and what is missing, and ask whether to finish it; write nothing until
@@ -117,6 +116,30 @@ gh api repos/<OWNER>/<NAME> \
 - **Anything else** (a public repository, a fork, another description, another
   owner, other files): stop. The name is taken; ask the operator for a
   different name. Do not change the existing repository.
+
+### Snapshot check
+
+Use `default_branch` from the repository read, URL-encoding the branch name.
+For a nonempty board record the commit and tree IDs, then read that exact tree:
+
+```sh
+gh api repos/<OWNER>/<NAME> --jq '[.id,.full_name,.default_branch]'
+gh api repos/<OWNER>/<NAME>/commits/<DEFAULT_BRANCH> --jq '[.sha,.commit.tree.sha]'
+gh api 'repos/<OWNER>/<NAME>/git/trees/<TREE_SHA>?recursive=1' --jq '{sha,truncated,tree}'
+```
+
+Require the same tree ID, `truncated: false`, only the expected directories
+and regular `100644` blobs from Step 6. Record paths, modes and blob IDs.
+If the repository appears empty, confirm it independently:
+
+```sh
+gh api graphql -f o='<OWNER>' -f n='<NAME>' \
+  -f query='query($o:String!,$n:String!){repository(owner:$o,name:$n){databaseId isEmpty defaultBranchRef{name} heads:refs(refPrefix:"refs/heads/",first:1){totalCount} tags:refs(refPrefix:"refs/tags/",first:1){totalCount}}}' \
+  --jq '.data.repository'
+```
+
+Require the same ID, `isEmpty: true`, null default branch ref, zero heads and
+zero tags. Missing data, API errors or inconsistent observations stop setup.
 
 ## Step 4: Create the private repository
 
@@ -157,8 +180,15 @@ gh api -H 'Accept: application/vnd.github.raw' \
 
 Take `<CORE_COMMIT>` from its line ``Workboard Core commit: `<40 hex>` ``. Require exactly one such line
 in an existing file. Verify the pin belongs to canonical Core main history,
-not just a reachable PR object. Stop on ambiguity. If it does not exist (HTTP 404,
-also returned for an empty repository), pin the current Core main:
+not just a reachable PR object:
+
+```sh
+gh api 'repos/2xgrowthagency/workboard-core/compare/<CORE_COMMIT>...main' --jq '[.status,.base_commit.sha,.merge_base_commit.sha]'
+```
+
+Expect `identical` or `ahead` and both IDs equal to `<CORE_COMMIT>`. Stop
+on ambiguity. Only if README is absent on a confirmed empty board, pin the
+current Core main:
 
 ```sh
 gh api repos/2xgrowthagency/workboard-core/commits/main --jq .sha
@@ -166,10 +196,10 @@ gh api repos/2xgrowthagency/workboard-core/commits/main --jq .sha
 
 ## Step 6: Add the board files
 
-On replay **before any writes**, render all three files. First recognize an
-exact [converted starter](board-transition.md) by comparing all three with the
-approved transition result. Report its actual state and link and stop setup;
-never reset its source. Otherwise verify the existing files form an exact
+On replay **before any writes**, render all three files. For a complete board with
+owner edits or a prior transition, [inspect the references](board-transition.md)
+without writing. Report its actual state and link and stop setup; never reset
+its source. Otherwise verify the existing files form an exact
 prefix in the order below. Route old
 fixed references to owner review, never convert as part of a retry. Stop on a
 conflict, missing pin with other files present, pause or refusal. For partial
@@ -184,7 +214,10 @@ gh api repos/<OWNER>/<NAME> --jq '[.id, .private, .owner.login, .full_name, .def
 ```
 
 Require `<REPO_ID>`, `true`, `<OWNER>`, the exact full name and the expected
-branch. Recheck the tree and expected head including your own confirmed writes.
+branch. Repeat the [snapshot check](#snapshot-check). Require the same head
+and tree, including only confirmed additions from this run. For each successful
+PUT record its `commit.sha` as the next expected head and `content.sha` as
+the added blob ID. Settings and label writes must not move the head.
 If anything differs, stop:
 never repair visibility or ownership.
 
@@ -219,7 +252,7 @@ For each file:
      gh api -X PUT repos/<OWNER>/<NAME>/contents/<BOARD_PATH> \
        -f message='Set up workboard: add <BOARD_PATH>' \
        -f content="$(base64 < "$work/rendered.md" | tr -d '\n')" \
-       --jq .content.path
+       --jq '[.content.path,.content.sha,.commit.sha]'
      ```
 
    - **Found and byte-for-byte equal to the rendered file:** leave it.

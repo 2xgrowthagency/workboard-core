@@ -200,6 +200,17 @@ coreTest('published history survives expired CI and new wording, capabilities an
   } finally { CORE_CAPABILITIES.pop(); }
 });
 
+const form = '.github/ISSUE_TEMPLATE/workboard-brief.md';
+function renderStarter(core, owner, name, source, historical = false) {
+  const files = {};
+  for (const path of ['README.md', 'AGENTS.md', form]) {
+    const template = `templates/board/${path.split('/').at(-1)}`;
+    const raw = historical ? git(core, 'show', `${source}:${template}`) : load(core, template);
+    files[path] = raw.replaceAll('{{BOARD_NAME}}', name).replaceAll('{{BOARD_OWNER}}', owner)
+      .replaceAll('{{CORE_COMMIT}}', source);
+  }
+  return files;
+}
 function board(f, name, sourceCommit) {
   const repo = join(f.home, name);
   if (name === 'full') {
@@ -208,12 +219,7 @@ function board(f, name, sourceCommit) {
     put(repo, 'AGENTS.md', 'Keep local approvals.\n');
   } else {
     execFileSync('git', ['init', '-q', repo]);
-    const paths = { 'README.md': 'README.md', 'AGENTS.md': 'AGENTS.md', 'workboard-brief.md': '.github/ISSUE_TEMPLATE/workboard-brief.md' };
-    for (const [template, path] of Object.entries(paths)) {
-      const text = load(root, `templates/board/${template}`).replaceAll('{{BOARD_NAME}}', name)
-        .replaceAll('{{BOARD_OWNER}}', 'operator').replaceAll('{{CORE_COMMIT}}', sourceCommit);
-      put(repo, path, text);
-    }
+    for (const [path, text] of Object.entries(renderStarter(root, 'operator', name, sourceCommit))) put(repo, path, text);
     if (name === 'external') put(repo, 'AGENTS.md', 'Manual issue review only. Keep the local owner hold.\n');
   }
   const before = save(repo);
@@ -350,8 +356,8 @@ coreTest('board transition: a name-only outside starter resumes and replays with
   const repo = join(f.home, 'community');
   execFileSync('git', ['init', '-q', repo]);
   const board = 'operator/community';
-  const files = starterFiles(f.core, starter.commit, board);
-  const form = '.github/ISSUE_TEMPLATE/workboard-brief.md';
+  const files = renderStarter(root, 'operator', 'community', starter.commit);
+  assert.deepEqual(starterFiles(f.core, starter.commit, board), files);
   assert.deepEqual(Object.keys(files), ['README.md', 'AGENTS.md', form]);
   put(repo, 'README.md', files['README.md']);
   const input = { core: f.core, repo, board, source: starter.commit, base: save(repo), kind: 'quick',
@@ -374,7 +380,9 @@ coreTest('board transition: a name-only outside starter resumes and replays with
   put(repo, form, files[form] + 'Additional evidence required.\n');
   const edited = { ...input, base: save(repo) };
   assert.throws(() => inspectSetup(edited), /owner review/);
-  assert.throws(() => inspectTransition(edited), /workboard-brief/);
+  assert.deepEqual(inspectTransition(edited), { status: 'FOLLOWING', changes: {} });
+  put(repo, 'AGENTS.md', files['AGENTS.md'].replace('## Shared Core checks (v1)', '## Local checks'));
+  assert.throws(() => inspectTransition({ ...input, base: save(repo) }), /conflicting shared/);
   t.diagnostic(json({ partial, board, starter: starter.commit, publication: operation.publication, replay: inspectSetup(input) }));
 });
 
@@ -386,17 +394,30 @@ coreTest('board transition: quick and full in-place proposals preserve local dat
     const reader = client(f);
     const board = `community/${kind}`;
     const repo = join(f.home, kind);
+    const localHold = 'Local rule: require a second verifier.\n';
+    const note = 'Use the local escalation list.\n';
+    const expected = {};
     if (kind === 'quick') {
       execFileSync('git', ['init', '-q', repo]);
-      for (const [path, body] of Object.entries(starterFiles(root, legacy, board))) put(repo, path, body);
+      const originals = renderStarter(root, 'community', kind, legacy, true);
+      const current = renderStarter(root, 'community', kind, legacy);
+      put(repo, 'README.md', originals['README.md'] + note);
+      put(repo, 'AGENTS.md', originals['AGENTS.md'] + localHold);
+      put(repo, form, originals[form] + 'Include the impact on volunteers.\n');
+      expected['README.md'] = current['README.md'] + note;
+      expected['AGENTS.md'] = current['AGENTS.md'] + localHold;
     } else {
       execFileSync('git', ['clone', '-q', '--no-checkout', root, repo]);
       git(repo, 'checkout', '-q', '--detach', legacy);
-      put(repo, 'AGENTS.md', 'Local rule: require a second verifier.\n');
+      put(repo, 'AGENTS.md', localHold);
+      put(repo, form, load(repo, 'templates/board/workboard-brief.md'));
+      expected['AGENTS.md'] = load(root, 'templates/shared-reads.md') + '\n' + localHold;
     }
+    const policy = { ...JSON.parse(load(root, 'templates/workboard-update-policy.json')), board };
+    put(repo, '.workboard-update/policy.json', json(policy));
     put(repo, 'adopter/holds.md', 'Do not deploy.\n');
     const base = save(repo);
-    const input = { core: root, repo, board, source: legacy, base, kind, owner: 'operator', id: 42,
+    const input = { core: root, repo, board, branch: 'main', source: legacy, base, kind, owner: 'operator', id: 42,
       private: true, identityVerified: true, sourceVerified: true, policyClear: true, state: 'eligible' };
     for (const state of ['paused', 'declined']) {
       assert.deepEqual(inspectTransition({ ...input, state }), { status: 'HELD', reason: state, changes: {} });
@@ -404,8 +425,10 @@ coreTest('board transition: quick and full in-place proposals preserve local dat
     assert.throws(() => inspectTransition({ ...input, identityVerified: false }), /unverified/);
     const plan = inspectTransition(input);
     assert.equal(plan.status, 'UNCONVERTED');
-    assert.deepEqual(Object.keys(plan.changes), kind === 'quick' ? ['README.md', 'AGENTS.md'] : ['AGENTS.md']);
-    for (const [path, body] of Object.entries(plan.changes)) put(repo, path, body);
+    assert.deepEqual(plan.changes, expected);
+    assert.ok(plan.changes['AGENTS.md'].includes(load(root, 'templates/shared-reads.md')));
+    assert.doesNotMatch(plan.changes['AGENTS.md'], /Workboard Core at commit/);
+    for (const [path, body] of Object.entries(expected)) put(repo, path, body);
     const revision = save(repo);
     const release = published.entry.commit;
     const pr = { board, id: input.id, base, head: revision, release, publication: published.candidate, open: true,
@@ -426,15 +449,19 @@ coreTest('board transition: quick and full in-place proposals preserve local dat
     assert.throws(() => verifyTransition(input, checked, { ...merged, confirmed: false }), /unconfirmed/);
     assert.deepEqual(verifyTransition(input, checked, merged), { status: 'FOLLOWING', changes: {} });
     assert.equal(git(repo, 'show', `${revision}:adopter/holds.md`), 'Do not deploy.\n');
-    if (kind === 'full') assert.ok(load(repo, 'AGENTS.md').endsWith('Local rule: require a second verifier.\n'));
-    else assert.ok(load(repo, 'README.md').includes(`Workboard Core commit: \`${legacy}\``));
+    assert.equal(git(repo, 'show', `${revision}:${form}`), git(repo, 'show', `${base}:${form}`));
+    if (kind === 'quick') {
+      assert.doesNotMatch(load(repo, 'README.md'), /one fixed commit/);
+      put(repo, 'AGENTS.md', expected['AGENTS.md'] + load(root, 'templates/shared-reads.md'));
+      assert.throws(() => inspectTransition({ ...input, base: save(repo) }), /conflicting shared/);
+      put(repo, 'AGENTS.md', expected['AGENTS.md']);
+    }
     put(repo, 'adopter/holds.md', 'Changed hold.\n');
     const unsafe = save(repo);
     assert.throws(() => verifyTransition(input, checked, { ...merged, commit: unsafe }), /unexpected change/);
     put(repo, 'README.md', 'Locally edited\n');
     assert.throws(() => inspectTransition({ ...input, base: save(repo) }), /owner review: README/);
-    const policy = JSON.parse(load(root, 'templates/workboard-update-policy.json'));
-    put(repo, '.workboard-update/policy.json', json({ ...policy, board }));
+    put(repo, '.workboard-update/policy.json', json({ ...policy, mode: 'notes', opt_in: true }));
     assert.equal(inspectTransition({ ...input, branch: 'main', base: save(repo) }).status, 'HELD');
     t.diagnostic(json({ kind, checked, paths: git(repo, 'diff', '--name-only', base, revision).trim().split('\n') }));
   }

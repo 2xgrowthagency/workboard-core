@@ -1,7 +1,8 @@
 # Stable v2 release channel
 
-The channel is an optional, read-only discovery contract for reviewed Core
-updates. It does not enroll boards, create proposals, apply files, merge, publish
+New and converted boards follow the channel for [shared evidence](shared-rules.md)
+by default. An empty channel permits drafting only. File discovery stays optional
+and read-only. It does not enroll boards, create proposals, apply files, merge, publish
 a release, dispatch work or authorize activation. Use a reader already trusted
 and pinned by the board, never executable code downloaded from a candidate.
 

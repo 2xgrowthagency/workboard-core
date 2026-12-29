@@ -66,27 +66,31 @@ function quick(input, entries) {
   const { core, source, board, repo } = input;
   check(!entries.has('workboard-adopter-release.json') && !entries.has('workboard-capabilities.json'), 'mixed installation');
   const original = starterFiles(core, source, board);
-  const readme = original['README.md'];
-  const agents = original['AGENTS.md'];
+  const readme = text(repo, entries, 'README.md');
+  const agents = text(repo, entries, 'AGENTS.md');
+  // The form is owner-editable. Verify its presence and mode, then bind its
+  // exact base blob in verifyTree rather than regenerating it from Core.
+  text(repo, entries, brief);
+  const once = (value, token) => value.split(token).length === 2;
   const fixed = 'This board follows Workboard Core at one fixed commit:';
   const old = ` It follows\nWorkboard Core at commit \`${source}\`; read \`docs/workboard-workflow.md\`\nand \`docs/intake-guide.md\` at that commit in\nhttps://github.com/2xgrowthagency/workboard-core before handling briefs.`;
-  check(readme.split('Workboard Core commit:').length === 2 && readme.includes(`\nWorkboard Core commit: \`${source}\`\n`), 'unsupported starter');
-  const next = { ...original };
-  if (agents.includes(marker)) {
-    check(agents.split(marker).length === 2 && agents.includes(section) && readme.includes(intro), 'unsupported starter generation');
-  } else {
-    check(agents.split(old).length === 2 && readme.split(fixed).length === 2, 'unsupported legacy starter');
-    next['README.md'] = readme.replace(fixed, intro);
-    next['AGENTS.md'] = agents.replace(old, `\n\n${section.trimEnd()}`);
+  const pin = `\nWorkboard Core commit: \`${source}\`\n`;
+  const legacy = once(original['README.md'], fixed) && once(original['AGENTS.md'], old);
+  check(original['README.md'].includes(pin) && (legacy || (once(original['README.md'], intro)
+    && once(original['AGENTS.md'], section))), 'unsupported starter generation');
+  check(once(readme, 'Workboard Core commit:') && readme.includes(pin), 'owner review: README.md pin');
+  if (agents.includes(marker) || readme.includes(intro)) {
+    check(once(agents, marker) && agents.includes(section) && once(readme, intro)
+      && !agents.includes('Workboard Core at commit') && !readme.includes('This board follows Workboard Core'),
+      'owner review: incomplete or conflicting shared references');
+    return {};
   }
-  const actual = paths.map(path => text(repo, entries, path));
-  if (paths.every((path, i) => actual[i] === next[path])) return {};
-  const conflicts = paths.filter((path, i) => actual[i] !== original[path]);
-  check(!conflicts.length, `owner review: ${conflicts.join(', ')}`);
-  return { 'README.md': next['README.md'], 'AGENTS.md': next['AGENTS.md'] };
+  check(legacy && once(readme, 'This board follows Workboard Core') && readme.includes(`\n${fixed}\n`),
+    'owner review: README.md reference');
+  check(once(agents, 'Workboard Core at commit') && agents.includes(`${old}\n`), 'owner review: AGENTS.md reference');
+  return { 'README.md': readme.replace(fixed, intro), 'AGENTS.md': agents.replace(old, `\n\n${section.trimEnd()}`) };
 }
 function full({ core, source, repo }, entries) {
-  check(!entries.has(brief), 'mixed installation');
   const release = loadRelease(core, source);
   check(release.manifest.protocol_version === '2.0.0', 'unsupported inventory generation');
   const installed = tree(core, source);
@@ -114,7 +118,7 @@ export function inspectTransition(input) {
     const policy = validatePolicy(parseJSON(text(repo, entries, POLICY)));
     check(policy.board === board && policy.base === input.branch && (!policy.owner || policy.owner === owner),
       'conflicting board policy');
-    if (policy.paused) return { status: 'HELD', reason: 'paused', changes: {} };
+    if (policy.mode !== 'off' && policy.opt_in && policy.paused) return { status: 'HELD', reason: 'paused', changes: {} };
     check(!policy.shared_owner_login || input.sharedLogin !== false, 'shared owner login');
   }
   if (entries.has(PIN)) {

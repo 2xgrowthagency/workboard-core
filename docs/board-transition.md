@@ -14,14 +14,17 @@ or enroll a private repository. No company tools, agents or schedules required.
    sign-in alone. If unclear, stop for the owner. Check private decisions,
    update policy, holds, open and closed proposals and outstanding writes.
    Respect a pause or refusal; don't offer again without explicit reconsideration.
+   The default off file policy is not a refusal. Honor its pause when opted
+   into notes or proposals, and always honor an explicit migration hold.
    An off file writer stays off. Never interpret a file opt-in as read consent.
 2. Check the **whole baseline** below. Review private instructions for conflicts.
-   On edits, missing files, mixed installations, duplicate pins, unsafe types,
+   On conflicting edits, missing files, mixed installations, duplicate pins, unsafe types,
    unsupported versions or doubt, report unconverted, affected paths and reason
    privately. Leave every file alone. The owner must reconcile the differences
    in a separate review, preserving local wording and stronger holds. Never
    reinitialize, copy Core over a board or change issues, history or settings.
-3. Check [current shared rules](shared-rules.md#with-github-alone). If blocked,
+3. Open the [current publication](https://github.com/2xgrowthagency/workboard-core/blob/main/channels/current.md)
+   and follow its linked steps at the released source. If absent or blocked,
    prepare a private draft only. Otherwise show the owner the exact instruction
    diff, reason, release and publication, access needed and rollback. Only with
    local write authority, propose one single-commit PR on the verified base.
@@ -49,20 +52,24 @@ or enroll a private repository. No company tools, agents or schedules required.
 - **Quick:** read the single starter commit in README. Verify its provenance on
   canonical Core main and [render all three originals](agent-setup.md#step-6-add-the-board-files)
   using the original name and owner. Compare bytes and regular modes, including
-  the issue form. For the fixed starter replace only the sentence beginning
+  the issue form. Identify owner edits and keep them byte-for-byte. Stop if the
+  pin or either reference is missing, changed or duplicated, or only one has
+  switched. For the fixed starter replace only the sentence beginning
   “This board follows Workboard Core” with the first paragraph under
   [Workboard Core pin](../templates/board/README.md#workboard-core-pin).
   Replace the AGENTS introduction from “It follows” through “before handling
   briefs.” with a blank line and the [shared section](../templates/shared-reads.md).
-  Keep the original source pin, form and all other text. An exact converted
-  result or current starter needs no PR. Never run full adoption on a starter.
+  Keep the original source pin, form and all other text. With both shared
+  references intact, even with added local holds, no PR is needed. Never run full adoption on a starter.
 - **Full:** resolve the trusted private installation record to one immutable
   Core commit. Verify the [entire inventory](adopter-readiness.md), including
   manifest, hashes and modes at that commit. No missing or differing entries
   allowed. Prepend the [shared section](../templates/shared-reads.md) and one
   blank line to local `AGENTS.md` by owner review only. If already present
   exactly once at the start, no change. Keep the remaining bytes, installed pin,
-  tools, workflows, private bindings and update policy untouched. This is not a
+  issue form, tools, workflows, private bindings and update policy untouched.
+  Keep `AGENTS.md` within 150–500 words. If the addition would exceed 500,
+  stop for the owner to shorten local text in a separate review. This is not a
   managed patch. Never give the file updater access to private instructions.
 - **Older or unknown:** without a verifiable starter or supported v2 inventory,
   stop. Use the [historical migration report](stable-v2-channel.md) and a
