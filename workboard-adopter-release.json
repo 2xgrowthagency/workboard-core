@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "release": "ST-028",
+  "release": "ST-029",
   "protocol_version": "2.0.0",
   "source_reference": "https://github.com/2xgrowthagency/workboard-core/issues/61",
   "compatibility": "backward-compatible",
   "migrations": [
-    "docs/releases/st-028-shared-rules.md"
+    "docs/releases/st-029-owner-acceptance.md"
   ],
   "adopter_owned": [
     "AGENTS.md",
@@ -28,7 +28,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "5fc7a4908c72a9efd8d6cfaca17b682de32b91f612e9315e67ae582a08dae8ec",
+      "sha256": "e7fae495189cc4ac6d96b6fdc1e8b655e5107d708cf517a35e696641dd8df9bf",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "26cbfd7a9fe7c3dc0a6b9dc18c8bb829f84d5c5bb701db6f5ac185bb43af9b7a",
+      "sha256": "e0a38b6869a34c4907c8165c4f1af9b0059dd6a57054c50ba5cbd09aa7b6ee43",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -58,7 +58,7 @@
     },
     {
       "path": "docs/board-update-proposals.md",
-      "sha256": "7287b3db28724b4a9c1925403f6f3fad2e22a628f80d21f637f3868b2b10dbfc",
+      "sha256": "dd411666d76520f626947318bf961f9cbcfa51ba66aba8186ab3922df2ae878c",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -94,13 +94,13 @@
     },
     {
       "path": "docs/new-workboard-initialization.md",
-      "sha256": "4f8d323c380568e36f42e7cf61ee0b6cda49bb7ee02eecdbe7eaf31e2b53ef98",
+      "sha256": "8f9763bad8efbf649852f9f723ecdea8581903de9764b4624f34e2e48de25d34",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/releases/README.md",
-      "sha256": "4927a78763a67fe4f58ac90199d096c28e74a8347d01aeec62b8c1139b83e8e6",
+      "sha256": "e4631acf58157f8510fb3cb1dba4548083c6184fa517a5ce5081c43fb543215c",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -201,6 +201,12 @@
       "delivery": "patch"
     },
     {
+      "path": "docs/releases/st-029-owner-acceptance.md",
+      "sha256": "4e01939da41dd96b13a4a1bc564092bca89a6a67d4faaac606abff4799c5417c",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "docs/shared-rules.md",
       "sha256": "d42898182fbe4b603ecf8e2916bf2d3477e584ab6f80643b02cf5b9f551ea19f",
       "mode": "100644",
@@ -232,13 +238,19 @@
     },
     {
       "path": "docs/workboard-workflow.md",
-      "sha256": "9c08b64925974de231972ebe558cc1514eeb2e69e4d5b3c07cb0bc9c1dc18908",
+      "sha256": "31293c890cb2d53ea233d93d5ea6c2516b4f23c0a62a170b7ad173a0561edb3a",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "schemas/workboard-capabilities.schema.json",
       "sha256": "14914f08f0297bff220cd460c03978c102ea52a8e36d1ade4c796a6cfa4e5c75",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "scripts/check-owner-acceptance.mjs",
+      "sha256": "e5b40f9c59674361c86449b8bbe9eb3be9cfd8c71e6608113d26d264f6103d8d",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -298,7 +310,7 @@
     },
     {
       "path": "scripts/workboard-update.mjs",
-      "sha256": "d2d2c85f01cfbd54770d23d0a4a15be60ad6b194e55900d896d5c68538127a1c",
+      "sha256": "76bfd62e7ae4637f6bcf4cb9584772d2aa60e16591e95f05f6a8e2a3235589c5",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -322,7 +334,7 @@
     },
     {
       "path": "templates/board/workboard-brief.md",
-      "sha256": "93e1e3a768682fd2172ddb3ef0390de76b44c8d5195d2aa86e0803aaec43318b",
+      "sha256": "feb6131a4269c4f5c7d88a961368c50146b158cf9d29d429300850d1d567bb63",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -334,7 +346,7 @@
     },
     {
       "path": "templates/issue-brief.md",
-      "sha256": "d8b4de33f7fe22724fd7eb89ebc040d77157f9e2ed31e43f850021dd4c55df95",
+      "sha256": "55dd721314cebf48f648e8efe19886682a93299ebdfed7270ad79912c8fd9237",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -364,13 +376,13 @@
     },
     {
       "path": "templates/workboard-update-policy.json",
-      "sha256": "470cac14eaef14b07cdccd5e0a54b7a681d9d1393bb976ac4f9b3a6affd38775",
+      "sha256": "73634670854668f09cd5a8ba708ce20b7dd1b8f0241bc63840ba8c53c84d0b77",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "templates/workboard-update-workflow.yaml",
-      "sha256": "765eaa4cb1d63d61343d2496907938080e7faa2181ac5a315c461f4b36188eaf",
+      "sha256": "87a89bccd4276736956bf120382c9f83ddf99866b9695197ebd50b785e48e596",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -383,6 +395,12 @@
     {
       "path": "tests/agent-setup.test.mjs",
       "sha256": "6aa90b051efe31c870c4bf1d7e526e14439c4454d8979159a3fc09990a8ed7e9",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "tests/check-owner-acceptance.test.mjs",
+      "sha256": "88900043557f100977906b950fc55807d1e3f4e05a5b58e4f89c3ef9c570a232",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -418,7 +436,7 @@
     },
     {
       "path": "tests/helpers/update-host.mjs",
-      "sha256": "83f3133ac65d6bad3fe85fbc253e15dad3b44f883d037d02857051c97b7f7036",
+      "sha256": "94b4e9542456912cde84ff4fc1e65ef543f94dc03d40d692987c006bd3934204",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -466,13 +484,13 @@
     },
     {
       "path": "tests/workboard-update.test.mjs",
-      "sha256": "dc5cc802fb8e2a9b6a4a174a8b712877b33aa67df286f0c13bbab40c95cf1650",
+      "sha256": "6b6a64606f90c90ed8c171dbb9c3b99a7ec8f553d4c6e524d5eecdb6d6808058",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "968aedef7a46887e8a19360b09d774e0453e44df29ad08df068806a7d86462e5",
+      "sha256": "e7932694811d90ca40db24cc0c7a4f92267315b737ada1ca691087bfae945d45",
       "mode": "100644",
       "delivery": "patch"
     }

@@ -6,6 +6,7 @@
 - [ST-026: Read-only stable v2 discovery](st-026-stable-v2-channel.md) — Protocol `2.0.0` (`backward-compatible`); no release promotion or enrollment.
 - [ST-027: Inactive board-local update proposals](st-027-board-update-proposals.md) — Protocol `2.0.0` (`backward-compatible`); separate reviewed enrollment required.
 - [ST-028: Shared rules](st-028-shared-rules.md) — Protocol `2.0.0` (`backward-compatible`); unreleased.
+- [ST-029: Board-side owner acceptance](st-029-owner-acceptance.md) — Protocol `2.0.0` (`backward-compatible`); unreleased.
 
 ## Historical Release Notes (Retired v1 `/tasks/` & Linear Era)
 

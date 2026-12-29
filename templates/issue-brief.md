@@ -52,7 +52,9 @@ not merge)`).
 
 <!-- For shared checks, keep the operation, snapshot, publication, release
 sequence, entry digest, source commit, manifest and rules hashes with the
-private evidence. Recheck before acting; see Core docs/shared-rules.md. -->
+private evidence. Recheck before acting; see Core docs/shared-rules.md.
+For board update or rollback PRs, also record authenticated OWNER ACCEPT
+consent bound to board, base, PR, release and full head. -->
 
 Post back on this issue:
 

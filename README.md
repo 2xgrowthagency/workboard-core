@@ -125,7 +125,9 @@ with the [initialization guide](docs/new-workboard-initialization.md).
   read-only release discovery, and
   [ST-027](docs/releases/st-027-board-update-proposals.md) for inactive
   board-local update proposals. See also [ST-028](docs/releases/st-028-shared-rules.md)
-  for [shared rules](docs/shared-rules.md), not yet published.
+  for [shared rules](docs/shared-rules.md) and
+  [ST-029](docs/releases/st-029-owner-acceptance.md) for board-side owner
+  acceptance, not yet published.
 
 Maintained by [2x Growth Agency](https://github.com/2xgrowthagency). Released
 under the [MIT License](LICENSE).

@@ -8,14 +8,11 @@ import { canonical, digest, git, readChannel, trustedSnapshot } from './workboar
 import { inspectAdopter, loadRelease, SHA, json, requireThat as ensure, keys as exact } from './workboard-adopter.mjs';
 import { isMainModule, parseJsonWithoutDuplicateKeys as parseJSON } from './check-workboard-capabilities.mjs';
 import { validateQaReceipt } from './check-qa-receipt.mjs';
+import { boardScope, evaluateOwnerConsent, humanLogin, readRegularFile } from './check-owner-acceptance.mjs';
 
 export const PIN = '.workboard-update/pin.json';
 export const POLICY = '.workboard-update/policy.json';
 export const CUSTODY = 'workboard-update/custody';
-function boardScope(value) {
-  return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_.-]+$/.test(value)
-    && !['.', '..'].includes(value.split('/')[1]);
-}
 function plain(repo, path) {
   let at = repo;
   for (const part of path.split('/')) {
@@ -26,11 +23,12 @@ function plain(repo, path) {
   return readFileSync(at, 'utf8');
 }
 export function validatePolicy(p) {
-  exact(p, ['schema_version', 'board', 'base', 'mode', 'cadence', 'paused', 'opt_in', 'merger', 'brief', 'required_checks', 'protected_paths', 'reauthorizations'], 'policy');
+  exact(p, ['schema_version', 'board', 'base', 'mode', 'cadence', 'paused', 'opt_in', 'owner', 'shared_owner_login', 'merger', 'brief', 'required_checks', 'protected_paths', 'reauthorizations'], 'policy');
   ensure(p.schema_version === 1 && boardScope(p.board) && /^[\w.-]+$/.test(p.base)
     && p.base !== '.' && !p.base.includes('..') && !p.base.endsWith('.lock'), 'invalid board scope');
   ensure(['off', 'notes', 'proposals'].includes(p.mode) && ['manual', 'weekly'].includes(p.cadence)
-    && typeof p.paused === 'boolean' && typeof p.opt_in === 'boolean', 'invalid mode or opt-in');
+    && typeof p.paused === 'boolean' && typeof p.opt_in === 'boolean'
+    && typeof p.shared_owner_login === 'boolean', 'invalid mode or opt-in');
   ensure(Array.isArray(p.required_checks) && new Set(p.required_checks).size === p.required_checks.length
     && p.required_checks.every(x => typeof x === 'string' && x.trim()), 'invalid required checks');
   ensure(Array.isArray(p.protected_paths) && p.protected_paths.every(x => typeof x === 'string'
@@ -39,9 +37,14 @@ export function validatePolicy(p) {
     exact(x, ['commit', 'attempt'], 'reauthorization');
     return SHA.test(x.commit) && Number.isSafeInteger(x.attempt) && x.attempt > 0;
   }) && new Set(p.reauthorizations.map(x => x.commit)).size === p.reauthorizations.length, 'invalid reauthorization');
-  if (p.mode === 'proposals') ensure(p.opt_in && /^[\w-]+$/.test(p.merger) && p.required_checks.length > 0
-    && typeof p.brief === 'string' && new RegExp(`^https://github\\.com/${p.board.replaceAll('.', '\\.')}\\/issues/\\d+$`).test(p.brief), 'proposals require opt-in, named merger, board brief and actual required CI');
-  else ensure(p.merger === null || typeof p.merger === 'string', 'invalid merger');
+  if (p.mode === 'proposals') {
+    ensure(p.opt_in && /^[\w-]+$/.test(p.merger) && p.required_checks.length > 0
+      && typeof p.brief === 'string' && new RegExp(`^https://github\\.com/${p.board.replaceAll('.', '\\.')}\\/issues/\\d+$`).test(p.brief), 'proposals require opt-in, named merger, board brief and actual required CI');
+    ensure(humanLogin(p.owner), 'proposals require an accountable human board owner');
+  } else {
+    ensure(p.merger === null || typeof p.merger === 'string', 'invalid merger');
+    ensure(p.owner === null || humanLogin(p.owner), 'invalid board owner');
+  }
   return p;
 }
 function protectedPath(p, path) {
@@ -192,7 +195,7 @@ export async function publish({ repo, core, policy, trigger = 'manual', validate
     if (acquired && !uncertain) await transport.release(policy, owner);
   }
 }
-export function readiness({ policy, proposal, observation, receipt }) {
+export function readiness({ policy, proposal, observation, receipt, ownerRecords = [], separateConfirmation = null }) {
   validatePolicy(policy);
   const blockers = [];
   if (!policy.opt_in || policy.paused || policy.mode !== 'proposals') blockers.push('inactive_policy');
@@ -207,12 +210,43 @@ export function readiness({ policy, proposal, observation, receipt }) {
   }
   const qa = validateQaReceipt({ text: receipt, expectedHead: proposal.head, author: observation.author, expectedVerdict: 'PASS' });
   if (!qa.valid) blockers.push('fresh_non_author_qa_required');
-  return { status: blockers.length ? 'BLOCKED' : 'READY_FOR_NAMED_MERGER', head: proposal.head,
-    merger: policy.merger, blockers, merge_authorized: false, activation_authorized: false };
+  const ownerLower = typeof policy.owner === 'string' ? policy.owner.toLowerCase() : '';
+  const sharedLogin = policy.shared_owner_login !== false
+    || (ownerLower && typeof observation.author === 'string' && observation.author.toLowerCase() === ownerLower)
+    || (ownerLower && typeof observation.qa_actor === 'string' && observation.qa_actor.toLowerCase() === ownerLower);
+  const consent = evaluateOwnerConsent({
+    expectedBoard: policy.board,
+    expectedBase: proposal.base,
+    expectedPr: proposal.number,
+    expectedRelease: proposal.release,
+    expectedHead: proposal.head,
+    expectedOwner: policy.owner,
+    records: ownerRecords,
+    sharedLogin,
+    separateConfirmation,
+  });
+  for (const blocker of consent.blockers) blockers.push(blocker);
+  return {
+    status: blockers.length ? 'BLOCKED' : 'READY_FOR_NAMED_MERGER',
+    head: proposal.head,
+    base: proposal.base,
+    pr: proposal.number,
+    release: proposal.release,
+    owner: policy.owner,
+    merger: policy.merger,
+    separate_confirmation_required: consent.separate_confirmation_required,
+    separate_confirmation_recorded: consent.separate_confirmation_recorded,
+    separate_confirmation_authenticated: false,
+    merger_action: consent.separate_confirmation_required ? 'confirm_directly_with_owner_before_merge' : null,
+    blockers,
+    ...(consent.details.length ? { consent_details: consent.details } : {}),
+    merge_authorized: false,
+    activation_authorized: false,
+  };
 }
 
 export function proposalBody(p, proposal, built) {
-  return `Reviewed portable Core update. No activation or automatic merge.\n\nBoard brief: ${p.brief}\nNamed merger: ${p.merger}\nProposal key: ${proposal.key}\n\nPrior pin:\n\`\`\`json\n${json(proposal.prior_pin)}\`\`\`\nProposed pin:\n\`\`\`json\n${json(proposal.pin)}\`\`\`\n\nMigration: backward-compatible; every intervening release verified.\nChanged paths:\n${built.paths.map(x => `- \`${x}\``).join('\n')}\n\nIsolated checks passed for tree ${built.tree}; this is not hosted CI or QA. Require actual successful GitHub Actions checks (${p.required_checks.join(', ')}), fresh NON-AUTHOR QA <full head SHA>: PASS with verifier on the next line, and the named merger. Recheck board base, proposal head and channel withdrawal immediately before merge.\n\nRollback: pause proposals and suppress this release in reviewed board policy; review a revert of this proposal commit restoring managed files and ${PIN} together. Verify prior immutable bytes/modes and pin, run board tests and a no-write smoke brief; keep dispatch disabled under operator control. Never reset refusal history or enable runtime. Read back the merged pin before recording adoption.\n`;
+  return `Reviewed portable Core update. No activation or automatic merge.\n\nBoard brief: ${p.brief}\nAccountable owner: ${p.owner}\nNamed merger: ${p.merger}\nProposal key: ${proposal.key}\nRelease commit: ${proposal.pin.commit}\nPermissions: repository-scoped contents and pull-request write only; no merge, workflow-dispatch, settings or activation authority.\n\nPrior pin:\n\`\`\`json\n${json(proposal.prior_pin)}\`\`\`\nProposed pin:\n\`\`\`json\n${json(proposal.pin)}\`\`\`\n\nMigration: backward-compatible; every intervening release verified.\nChanged paths:\n${built.paths.map(x => `- \`${x}\``).join('\n')}\n\nIsolated checks passed for tree ${built.tree}; this is not hosted CI, QA or owner acceptance. Require actual successful GitHub Actions checks (${p.required_checks.join(', ')}), fresh NON-AUTHOR QA <full head SHA>: PASS with verifier on the next line, authenticated explicit owner acceptance from \`${p.owner}\` bound to this board, base, PR, release and full head (plus separate out-of-band confirmation if the owner and any agent share a login), and the named merger. Recheck board base, proposal head, revocation and channel withdrawal immediately before merge.\n\nOwner acceptance format on this PR (post as a new, unedited issue comment; do not edit an existing comment or paste into a PR review):\n\`\`\`text\nOWNER ACCEPT <full 40-char PR head SHA>: ACCEPT\nBoard: ${p.board}\nBase: ${proposal.base}\nPR: #<PR number>\nRelease: ${proposal.pin.commit}\nOwner: ${p.owner}\n\`\`\`\n\nRollback: pause proposals and suppress this release in reviewed board policy; review a revert of this proposal commit restoring managed files and ${PIN} together with fresh CI, non-author QA, owner acceptance and named merger. Verify prior immutable bytes/modes and pin, run board tests and a no-write smoke brief; keep dispatch disabled under operator control. Never reset refusal history or enable runtime. Read back the merged pin before recording adoption.\n`;
 }
 
 // This transport has one repository scope and no merge, workflow-dispatch,
@@ -299,21 +333,54 @@ export class GitHubTransport {
     }
     ensure(page <= 1000, 'incomplete actual CI');
     const comments = await this.pages(`/issues/${number}/comments`);
+    const reviews = await this.pages(`/pulls/${number}/reviews`);
     const receipts = comments.filter(c => {
       const qa = validateQaReceipt({ text: c.body, expectedHead: pr.head.sha, author: pr.user.login });
       return qa.valid && qa.receipt.verifier.toLowerCase() === c.user.login.toLowerCase();
     });
     ensure(receipts.length === 1 && validateQaReceipt({ text: receipts[0].body, expectedHead: pr.head.sha,
       author: pr.user.login, expectedVerdict: 'PASS' }).valid, 'one authenticated current-head QA PASS required');
+    const release = expected.pin?.commit;
+    ensure(SHA.test(release), 'expected release commit required');
+    const ownerRecords = [
+      ...comments.map(c => ({
+        kind: 'comment',
+        actor: c.user?.login ?? '',
+        actorType: c.user?.type ?? '',
+        viaApp: Boolean(c.performed_via_github_app),
+        edited: !(typeof c.created_at === 'string' && c.created_at.length > 0 && c.created_at === c.updated_at),
+        authenticated: true,
+        text: c.body ?? '',
+      })),
+      ...reviews.map(r => ({
+        kind: 'review',
+        actor: r.user?.login ?? '',
+        actorType: r.user?.type ?? '',
+        authenticated: true,
+        state: r.state ?? '',
+        head: r.commit_id ?? null,
+        text: r.body ?? '',
+      })),
+    ];
     const fresh = await this.api('GET', `/pulls/${number}`);
     const finalBase = await this.api('GET', `/git/ref/heads/${p.base}`);
     ensure(fresh.state === 'open' && fresh.head.sha === pr.head.sha && fresh.base.sha === pr.base.sha
       && finalBase.object.sha === state.base, 'proposal changed during readiness observation');
-    return { proposal: { head: pr.head.sha, base: pr.base.sha }, receipt: receipts[0].body,
-      observation: { head: pr.head.sha, base: state.base, author: pr.user.login,
+    return {
+      proposal: { head: pr.head.sha, base: pr.base.sha, number: pr.number, release },
+      receipt: receipts[0].body,
+      ownerRecords,
+      observation: {
+        head: pr.head.sha,
+        base: state.base,
+        author: pr.user.login,
+        qa_actor: receipts[0].user.login,
         open_proposals: state.proposals.filter(x => x.state === 'open').length,
-        mergeable: pr.mergeable === true, checks: runs.map(c => ({ name: c.name, head: c.head_sha, status: c.status,
-          conclusion: c.conclusion, source: c.app?.slug })) } };
+        mergeable: pr.mergeable === true,
+        checks: runs.map(c => ({ name: c.name, head: c.head_sha, status: c.status,
+          conclusion: c.conclusion, source: c.app?.slug })),
+      },
+    };
   }
   async createProposal(p, proposal, built, head) {
     const pr = await this.api('POST', '/pulls', { title: 'chore(core): propose verified portable update', head: proposal.branch,
@@ -329,7 +396,7 @@ export async function main(argv) {
     const [command, ...rest] = argv; const options = {};
     ensure(['prepare', 'publish', 'ready'].includes(command), 'expected prepare, publish or ready');
     for (let i = 0; i < rest.length; i += 2) {
-      ensure(['--repo', '--core', '--trigger', '--out', '--validated', '--pr'].includes(rest[i]) && rest[i + 1]
+      ensure(['--repo', '--core', '--trigger', '--out', '--validated', '--pr', '--confirmation'].includes(rest[i]) && rest[i + 1]
         && !Object.hasOwn(options, rest[i]), 'unknown, duplicate or missing option'); options[rest[i]] = rest[i + 1];
     }
     const repo = realpathSync(options['--repo']);
@@ -351,7 +418,10 @@ export async function main(argv) {
         const transport = new GitHubTransport(policy.board, process.env.WORKBOARD_UPDATE_TOKEN);
         const observed = await transport.review(policy, Number(options['--pr']), { ...proposal, tree: built.tree });
         ensure(await trustedSnapshot(core) === snapshot, 'channel changed before readiness readback');
-        report = readiness({ policy, ...observed });
+        const separateConfirmation = options['--confirmation']
+          ? parseJSON(readRegularFile(options['--confirmation'], 'confirmation'))
+          : null;
+        report = readiness({ policy, ...observed, separateConfirmation });
       } finally { rmSync(temporary, { recursive: true, force: true }); }
     } else if (command === 'publish' && proposal.status === 'PLANNED') {
       const validated = parseJSON(readFileSync(options['--validated'], 'utf8'));

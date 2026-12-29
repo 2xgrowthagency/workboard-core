@@ -105,4 +105,5 @@ jobs:
 # GITHUB_TOKEN PR opened/synchronize/reopened runs require Approve workflows to run.
 # Otherwise the named merger must start an authorized workflow_dispatch CI run on
 # the exact proposal branch. This updater never approves/dispatches CI or merges.
-# Require actual successful head-bound CI and non-author QA before the named merger acts.
+# Require actual successful head-bound CI, non-author QA and explicit owner
+# acceptance bound to the board, base, PR, release and head before the named merger acts.

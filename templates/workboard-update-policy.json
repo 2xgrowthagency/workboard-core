@@ -6,6 +6,8 @@
   "cadence": "manual",
   "paused": true,
   "opt_in": false,
+  "owner": null,
+  "shared_owner_login": true,
   "merger": null,
   "brief": null,
   "required_checks": [],

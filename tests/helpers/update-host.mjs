@@ -9,7 +9,7 @@ import { GitHubTransport } from '../../scripts/workboard-update.mjs';
 export class OfflineGitHub extends GitHubTransport {
   constructor(fixture, env) {
     super(fixture.policy.board, 'offline-not-a-credential'); this.f = fixture; this.env = env;
-    this.pulls = []; this.comments = []; this.checks = []; this.requests = [];
+    this.pulls = []; this.comments = []; this.reviews = []; this.checks = []; this.requests = [];
   }
   git(args, input, extra = {}) {
     return execFileSync('git', ['-C', this.f.remote, ...args], { encoding: 'utf8', input, env: { ...this.env, ...extra } }).trim();
@@ -28,6 +28,7 @@ export class OfflineGitHub extends GitHubTransport {
     if (method === 'GET' && path.startsWith('/pulls?state=all')) return this.pulls;
     if (method === 'GET' && path.startsWith('/branches?')) return this.git(['for-each-ref', '--format=%(refname:short)', 'refs/heads']).split('\n').map(name => ({ name }));
     if (method === 'GET' && /^\/pulls\/\d+$/.test(path)) return this.pulls.find(x => x.number === Number(path.split('/').at(-1)));
+    if (method === 'GET' && /^\/pulls\/\d+\/reviews\?/.test(path)) return this.reviews;
     if (method === 'GET' && path.includes('/check-runs?')) return { total_count: this.checks.length, check_runs: this.checks };
     if (method === 'GET' && path.startsWith('/issues/')) return this.comments;
     if (method === 'POST' && path === '/git/commits') {
