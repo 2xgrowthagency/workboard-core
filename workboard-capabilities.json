@@ -127,7 +127,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "81d82ff2f858c34a42b6dbcbc485470d1d1958b3b8a5ddf40cfd3937ccd69bb2"
+      "evidence_sha256": "f093a2ad17a4c5b8566935c9debb77cfebe1969ce403580a539f2c8c749c6954"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -177,7 +177,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "80ea1461014935ce42fbb1814b85b1b1b45e2edd5f1c3f6ae6264c3981413406"
+      "evidence_sha256": "b9bf4483628ce667abf39ef307a5f701674da9e17bff197fa032e94d9f982535"
     },
     "shared_rules": {
       "status": "supported",

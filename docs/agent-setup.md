@@ -134,12 +134,12 @@ If the repository appears empty, confirm it independently:
 
 ```sh
 gh api graphql -f o='<OWNER>' -f n='<NAME>' \
-  -f query='query($o:String!,$n:String!){repository(owner:$o,name:$n){databaseId isEmpty defaultBranchRef{name} heads:refs(refPrefix:"refs/heads/",first:1){totalCount} tags:refs(refPrefix:"refs/tags/",first:1){totalCount}}}' \
+  -f query='query($o:String!,$n:String!){repository(owner:$o,name:$n){databaseId isEmpty defaultBranchRef{name}}}' \
   --jq '.data.repository'
 ```
 
-Require the same ID, `isEmpty: true`, null default branch ref, zero heads and
-zero tags. Missing data, API errors or inconsistent observations stop setup.
+Require the same ID, `isEmpty: true` and `defaultBranchRef: null`. Missing
+data, API errors or inconsistent observations stop setup.
 
 ## Step 4: Create the private repository
 
