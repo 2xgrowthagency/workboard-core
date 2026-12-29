@@ -32,7 +32,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "cc9b4e4409e083e056b63fba80ebd81ee51ef69558134aa69441013e44ad87f6"
+      "evidence_sha256": "55f34a9c78aef364937cb0ce76137f271ec714ce7620c6cf391ecd6a6979c031"
     },
     "role_boundaries": {
       "status": "supported",
@@ -47,7 +47,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "dcb6039501021ed5d9f5af176714dc1be8157525c15cea788984732846a0b591"
+      "evidence_sha256": "abaee56813cd0bd9f0517ec7c9784871ef707e3f54a8d510f40ca02722a9ade0"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -78,7 +78,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "c9360f602d74f1ca82b678d6a051f95ac5d5e774c9a6c616ea82fd2c12e4e47e"
+      "evidence_sha256": "969f16d62c74846b57bf6fd78d2b4fe97ea76d2a81566306bc50e4e440084052"
     },
     "git_preflight": {
       "status": "supported",
@@ -94,7 +94,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "8c86dce3d73c1c125b0ed9c48124d07bb26cb470c9d19d1719576ab1f25c9523"
+      "evidence_sha256": "d9ebde08234a7909fdede3adb93c7321cc8f2b38f7d37bb608cb546fe88a3efd"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -108,7 +108,7 @@
           "tests/known-issues-recovery-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "3d5ef7108f0e305a5b479365d7bee1391ed712aa29d9630a8ed12d2a4b4f9eb7"
+      "evidence_sha256": "1f340de8f259b1f644adcce4ececbf9e3e1808df2296ffce5df3b38812c72dca"
     },
     "adopter_tailoring": {
       "status": "supported",
@@ -131,7 +131,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "9503b97480f284de2aeb2d8dacbb9250d8b3c0c2bc8c90d2e4d71b64b4476155"
+      "evidence_sha256": "8b1621b5145e2eab3d29f9a3c73792d955a767b2c4873cc581b91be567861769"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -181,7 +181,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "ef3ab0c5d85b2eaf9559abe313810018b1a349c95824262061ee130d820d87ce"
+      "evidence_sha256": "b80c28641985ec32475b5ba37a536ada6fd9018a376f86f2edd16f807f2d520c"
     },
     "shared_rules": {
       "status": "supported",
@@ -198,7 +198,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "273884e4169174bdeefa4c4ac047614ce2545b386055a4351ea8a3817f696350"
+      "evidence_sha256": "8ad50908f3ebdadc6d5ec84b4fa4aad97876c56a6afb55edad5b08c758720009"
     }
   }
 }

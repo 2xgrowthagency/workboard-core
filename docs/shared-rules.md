@@ -18,8 +18,8 @@ for each teammate-agent job, including scouts. Verify the receiving human’s
 acceptance of the current scope independently through the trusted channel
 before setting `local.authority`. The checker cannot infer intent from a
 populated field, a login or a release. Until verified, hold privately: no issue
-receipt, post or start. Recheck before acting or resuming. Every write below
-requires separate permission. Board update consent never substitutes for job
+receipt, post or start. Recheck before acting or resuming. For these jobs, verify posting
+permission separately. Board update consent never substitutes for job
 acceptance or vice versa.
 
 ## With GitHub alone

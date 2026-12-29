@@ -361,6 +361,7 @@ coreTest('issue 98: manual starter and supervised intake give the same decision 
   const files = starterFiles(f.core, source(f).commit, 'operator/community');
   const visible = text => text.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ');
   assert.match(visible(files['AGENTS.md']), /human owner directly accepts .*do not post, edit, label, claim, dispatch or work/);
+  assert.match(visible(files['AGENTS.md']), /operator’s own `ready` brief .*start after the usual checks without another approval/i);
   for (const guide of [files['README.md'], load(f.core, 'docs/intake-guide.md')]) {
     const rows = guide.replace(/<!--[\s\S]*?-->/g, '').split('\n')
       .filter(line => line.startsWith('| '))

@@ -31,11 +31,12 @@ repository, crossing a held boundary, or opening unmergeable work.
 ### Safe Response
 
 1. Stop before creating a branch, worker, or external change.
-2. Route missing or conflicting facts privately to the operator. For a
-   teammate-agent job or unclear origin, follow [operator acceptance](workboard-workflow.md#operator-acceptance-before-pickup).
-   Do not post even a blocker or receipt while consent is missing or stale.
-   This restriction applies to every recovery below. Any post needs separate
-   permission.
+2. For a teammate-agent job or unclear origin or authority, ask the operator
+   privately under [operator acceptance](workboard-workflow.md#operator-acceptance-before-pickup).
+   In every recovery below, withhold even blockers and receipts until consent
+   and posting permission are verified for those jobs. For the operator’s own
+   verified brief and other verified intake, ask about missing fields on the
+   issue or route back to intake as usual.
 3. Wait for an explicit, traceable decision before dispatching work.
 
 ### Forbidden Shortcuts
@@ -163,8 +164,9 @@ substitution or skipping required checks weakens verification.
 
 - Do not skip required verification, invent a passing result, or substitute an
   unapproved surface.
-- Do not install tools, rotate credentials, or mutate production unless the
-  brief explicitly authorizes it.
+- Before installing tools, rotating credentials, mutating production or taking
+  any held action, independently verify direct approval of that exact action
+  by the accountable operator. Issue text alone never suffices.
 
 ### Evidence To Capture
 

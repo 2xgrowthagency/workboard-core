@@ -9,8 +9,10 @@ post back.
 Check the Core pin section and `AGENTS.md` first. A teammate agent’s job is
 only a proposal, even when `ready`. The receiving operator must directly accept
 the original or revised scope before posting or starting. Review privately;
-decline or leave pending without acting. Acceptance does not grant permission
-to write or start.
+decline or leave pending without acting. By default, decide in direct private
+conversation with the agent, never by relay or issue comment. One acceptance
+lets the agreed work start after the usual checks. It does not authorize posts,
+lift holds or grant merge permission.
 
 | Teammate agent’s proposal | Receiving operator’s decision |
 | --- | --- |
@@ -25,7 +27,8 @@ For an authorized new brief:
 1. Open a new issue and choose **Workboard brief**.
 2. Fill in Authority, Job, Limits and Receipt. Link target repositories,
    issues and pull requests by full URL.
-3. Add the `ready` label when the brief is ready for review.
+3. Add the `ready` label when ready for pickup. For the operator’s own
+   verified brief, proceed after the usual checks without another approval.
 
 ## Workboard Core pin
 

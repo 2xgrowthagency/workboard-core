@@ -8,6 +8,7 @@ public Workboard Core.
 
 - Operator workboard repository: `<PRIVATE_WORKBOARD_REPO_URL>`
 - Accountable operator: `<OPERATOR_NAME>`
+- Trusted private decision channel: `<direct conversation with the operator by default>` (never a relay or issue comment).
 - Outer loop / intake owner: `<ASSISTANT_OR_ROUTER_OR_MANUAL>`
 - Local execution supervisor (firstmate): `<LOCAL_SUPERVISOR_OR_NONE>`
 - Non-author verifier path: `<VERIFIER_ROLE_OR_HUMAN_REVIEWER>`
