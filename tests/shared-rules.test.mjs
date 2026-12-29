@@ -209,11 +209,11 @@ coreTest('published history survives expired CI and new wording, capabilities an
 });
 
 const form = '.github/ISSUE_TEMPLATE/workboard-brief.md';
-function renderStarter(core, owner, name, source, historical = false) {
+function renderStarter(core, owner, name, source, templateCommit) {
   const files = {};
   for (const path of ['README.md', 'AGENTS.md', form]) {
     const template = `templates/board/${path.split('/').at(-1)}`;
-    const raw = historical ? git(core, 'show', `${source}:${template}`) : load(core, template);
+    const raw = templateCommit ? git(core, 'show', `${templateCommit}:${template}`) : load(core, template);
     files[path] = raw.replaceAll('{{BOARD_NAME}}', name).replaceAll('{{BOARD_OWNER}}', owner)
       .replaceAll('{{CORE_COMMIT}}', source);
   }
@@ -437,13 +437,15 @@ coreTest('board transition: quick and full in-place proposals preserve local dat
     const expected = {};
     if (kind === 'quick') {
       execFileSync('git', ['init', '-q', repo]);
-      const originals = renderStarter(root, 'community', kind, legacy, true);
-      const current = renderStarter(root, 'community', kind, legacy);
+      const originals = renderStarter(root, 'community', kind, legacy, legacy);
+      // ST-030 changed only the shared references. Keep the original pin and
+      // board wording rather than importing later starter policy during transition.
+      const transitioned = renderStarter(root, 'community', kind, legacy, 'bbf40fdd7561a8fbeda20df6f9a2cd13e2f6bd2a');
       put(repo, 'README.md', originals['README.md'] + note);
       put(repo, 'AGENTS.md', originals['AGENTS.md'] + localHold);
       put(repo, form, originals[form] + 'Include the impact on volunteers.\n');
-      expected['README.md'] = current['README.md'] + note;
-      expected['AGENTS.md'] = current['AGENTS.md'] + localHold;
+      expected['README.md'] = transitioned['README.md'] + note;
+      expected['AGENTS.md'] = transitioned['AGENTS.md'] + localHold;
     } else {
       execFileSync('git', ['clone', '-q', '--no-checkout', root, repo]);
       git(repo, 'checkout', '-q', '--detach', legacy);

@@ -502,7 +502,7 @@
     },
     {
       "path": "tests/shared-rules.test.mjs",
-      "sha256": "b878e4e0cc3a9f323ac24a7eb0c1b58eb5ec7ee41eb0781c993be6298f88afe0",
+      "sha256": "824296e1334db0094f32096183d9f722714f73f4310fd5160cb7ab47619ec0cb",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -532,7 +532,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "24f7476cd813510f30ddbab48b613fa8147dcf8799a3f4288df4657ff3e9bdb1",
+      "sha256": "f899124b88e91de3ac8b225a663723d7ec25a51f764ac5473d2d0e874ed9f64d",
       "mode": "100644",
       "delivery": "patch"
     }
