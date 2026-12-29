@@ -50,7 +50,7 @@ not merge)`).
 
 ## Receipt
 
-<!-- For shared checks, keep the operation, snapshot, publication, release
+<!-- On boards following stable-v2, keep the operation, snapshot, publication, release
 sequence, entry digest, source commit, manifest and rules hashes with the
 private evidence. Recheck before acting; see Core docs/shared-rules.md.
 For board update or rollback PRs, also record authenticated OWNER ACCEPT

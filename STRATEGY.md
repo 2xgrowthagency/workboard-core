@@ -73,10 +73,10 @@ use a made-up company as an example, but never requires one.
 ### Where we are today
 
 As of December 2026, an agent can set up a private board from this repository's
-link and a name. That board is run by hand and can't be upgraded in place. A
-board with supervision needs the longer setup guide. Updates are still off by
-default. Core can check review receipts, overlapping jobs and whether a copy is
-up to date.
+link and a name. That board is run by hand. New boards follow published rules by
+default. Existing boards can join in place with owner approval. Supervision
+needs the longer setup guide. Automatic file updates remain off by default.
+Core can check review receipts, overlapping jobs and whether a copy is up to date.
 
 We haven't published a stable release or written the glossary. Some guides still
 name a role after one product. Our automatic tests run only on Linux, so Windows

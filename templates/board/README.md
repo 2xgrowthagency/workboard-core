@@ -13,7 +13,10 @@ post back.
 
 ## Workboard Core pin
 
-This board follows Workboard Core at one fixed commit:
+This pin identifies only the three original starter files, not installed tools
+or current rules. Follow published stable-v2 by default at each brief, handoff,
+verification and merge. [Check on GitHub](https://github.com/2xgrowthagency/workboard-core/blob/main/channels/current.md)
+before acting. If the page is missing or the release cannot be verified, draft only.
 
 Workboard Core commit: `{{CORE_COMMIT}}`
 

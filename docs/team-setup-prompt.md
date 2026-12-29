@@ -9,7 +9,7 @@ Say this to your agent, with this repository's link:
 Agent: follow [docs/agent-setup.md](agent-setup.md). Ask only what to name the
 workboard, create it as a private repository with Issues, the `ready` label,
 the Workboard brief issue template, `AGENTS.md` and the Core pin, read it back,
-and return its link. Install no CI, webhooks, relays or automatic dispatch.
+and return its link and shared check status. Install no CI, webhooks, relays or automatic dispatch.
 
 ## Optional webhook relay
 

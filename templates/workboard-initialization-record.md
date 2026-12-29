@@ -9,6 +9,7 @@ of Git.
 - Private operator workboard repository: `<URL>`
 - Core repository: `https://github.com/2xgrowthagency/workboard-core`
 - Adopted Core release or full commit: `<RELEASE_OR_FULL_SHA>`
+- Shared reads: stable-v2 by default; record each publication on its issue, not as the installed release.
 - Capability validation: `<RESULT_AND_TIMESTAMP>`
 - Full test suite: `<RESULT_AND_TIMESTAMP>`
 

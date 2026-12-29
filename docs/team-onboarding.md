@@ -46,6 +46,9 @@ Key rules to internalize:
 
 ## Hands-On Walkthrough
 
+For both tracks on new or converted boards, [verify shared rules](shared-rules.md)
+before proceeding. If no release verifies, draft only.
+
 ### Track A: Manual Issue Board (No Local Runtime Needed)
 
 1. Open your `<operator>-workboard` repository on GitHub, or have your agent
@@ -59,8 +62,9 @@ Key rules to internalize:
 
 ### Track B: Supervised Local Board
 
-A board created with quick setup lacks the scripts and tests below and cannot
-be upgraded in place. Follow the [full setup guide](new-workboard-initialization.md)
+A board created with quick setup lacks the scripts and tests below but can
+[follow shared rules in place](board-transition.md) without installing them.
+Follow the [full setup guide](new-workboard-initialization.md)
 to create a separate board in an empty private repository.
 
 1. Validate the local checkout from the repository root:

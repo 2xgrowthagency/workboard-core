@@ -11,8 +11,10 @@ manual issue board, not a checkout of Core. There is no supported in-place
 conversion to a full board. For supervised setup, start with a separate empty
 private repository, Git and Node.js 22.
 
-The [shared rules reader](shared-rules.md) does not change these steps or
-connect a board. Keep its private receipts separate from the file adoption pin.
+New boards follow [shared checks](shared-rules.md) by default. Until a verified
+publication, prepare the repository and draft only; do not pass smoke proof or
+activate. For existing boards use [in-place transition](board-transition.md),
+not these setup steps. Keep private receipts separate from the file adoption pin.
 
 ## Recommended Repository Shape
 
@@ -75,7 +77,9 @@ Keep machine-local paths, credentials and tokens out of Git in both repositories
    under `adopter/`. Keep the managed templates and `README.md` unchanged.
 2. Write the operator board's own `AGENTS.md` (150–500 words) and `STRATEGY.md`
    (`## Vision`), tailored to that operator's scope. Do not copy another
-   operator's private rules or project paths.
+   operator's private rules or project paths. Start `AGENTS.md` with the exact
+   [shared reads section](../templates/shared-reads.md), then a blank line and
+   the board instructions. Check for conflicting policy before the first push.
 3. Fill out a private copy of
    [`templates/local-operator-setup.md`](../templates/local-operator-setup.md)
    under `adopter/` with verified targets, standing holds and dispatch transport.
@@ -141,8 +145,8 @@ Record the result in a private copy of
 
 Code preparation and runtime activation are separate decisions:
 
-- **Manual-tracking boards** can start using GitHub issues immediately after
-  Phase 1 and Phase 2 with no local supervisor or scheduler.
+- **Manual-tracking boards** need no local supervisor or scheduler. After
+  Phases 1 and 2, draft only until the shared publication verifies.
 - **Supervised boards** activate local supervision or scheduled intake only
   after Phase 3 passes, rollback steps are documented, and the accountable
   operator explicitly approves activation.
@@ -153,9 +157,10 @@ When initialization practices improve in live use, generalize the change back
 into Workboard Core using [upstream synchronization](upstream-synchronization.md)
 and validate with `scripts/check-upstream-sync.mjs`.
 
-## Optional release discovery
+## Optional file release discovery
 
-Full boards can opt into [stable v2 discovery](stable-v2-channel.md) and
+Separately from default shared checks, full boards can opt into
+[stable v2 discovery](stable-v2-channel.md) and
 [board update proposals](board-update-proposals.md) separately. Setup alone
 neither enrolls a board nor authorizes dispatch. Proposal mode requires naming
 the accountable human board owner in trusted board policy and recording explicit
