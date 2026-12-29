@@ -22,6 +22,7 @@ import {
   CORE_CAPABILITIES,
   computeEvidenceDigest,
 } from '../scripts/check-workboard-capabilities.mjs';
+import './helpers/git-isolation.mjs';
 
 const REQUIRED = [
   'docs/workboard-workflow.md',

@@ -9,6 +9,7 @@ import { generateManifest, loadRelease, MANIFEST, PREREQUISITES, LEGACY_COMPAT_P
 import { CORE_CAPABILITIES, refreshEvidenceDigests } from '../scripts/check-workboard-capabilities.mjs';
 import { INDEX, ORIGIN, canonical, digest, entryDigest, validateIndex, appendOnly, verifyPayloads,
   verifyPublicationHistory, validatePublication, makePin, readChannel, migrationReport, trustedSnapshot } from '../scripts/workboard-channel.mjs';
+import './helpers/git-isolation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const baseline = '5be26c0c0af6514dbbaf953d908bbd156704d128';
