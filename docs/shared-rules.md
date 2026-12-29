@@ -1,6 +1,6 @@
 # Check the shared rules
 
-**Unreleased.** The [stable index](../channels/stable-v2.json) starts empty.
+**Unreleased.** New boards default to this check; [existing boards](board-transition.md) need owner approval. The [stable index](../channels/stable-v2.json) starts empty.
 An empty index is a stop, not permission to use the latest source. This contract
 is for readers of a separately promoted release. It does not connect boards,
 install a reader, change a pin or switch on proposals or dispatch.

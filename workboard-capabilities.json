@@ -8,10 +8,10 @@
     "unknown_capability_policy": "ignore"
   },
   "starter_sync": {
-    "release": "ST-029",
+    "release": "ST-030",
     "commit": null,
     "source_reference": "https://github.com/2xgrowthagency/workboard-core/issues/61",
-    "adoption_record": "docs/releases/st-029-owner-acceptance.md"
+    "adoption_record": "docs/releases/st-030-board-transition.md"
   },
   "capabilities": {
     "github_issue_briefs": {
@@ -28,7 +28,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "67800d1e19e5e2242618e205330e01a5be50458075b2b22cbb7f017758f9d3ad"
+      "evidence_sha256": "74e4f65d8615f2173f7c9f2c369b67e0e43fa53a5196dfff8619fc03ed306722"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +43,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "61986a9093b97ebd06070c5c731661b7817373d40ec4c1be8e07778f8ea05b44"
+      "evidence_sha256": "1ac06d3fd12bbd858e96122c6b4ffe78836a2120f5548b4fd64b2aed60184a02"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -74,7 +74,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "31b809f561755dc625dc417735bb51fadf951f5fc7eabc6076d960cfff5e96cd"
+      "evidence_sha256": "7d348d6f389b6019119e3472f1ca4fdfa6bd6e58d44473539e6d1882b43205ee"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,7 +90,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "5a73fd795114c3b0fce5812cd33a26d9b80ed96604e906217e0cb79331c9e0c5"
+      "evidence_sha256": "9a3a39e1aadee02f2c54bc112a3b3e07ad11fab73f06ea5cd1e4d40218a55441"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -127,7 +127,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "558b963dd1d90a341da0f4530178ddc9c40cff51d2c3e91441cf8832528f2650"
+      "evidence_sha256": "763aad55292558d971d59aa3d8d2e65a0898d98c1d29818c61b2c42be61e2a44"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -146,8 +146,8 @@
     },
     "adopter_readiness": {
       "status": "supported",
-      "version": "2.3.0",
-      "summary": "Pinned release discovery and inactive board-local reviewed proposals enforce authenticated owner acceptance, private custody, isolated validation and independent activation.",
+      "version": "2.4.0",
+      "summary": "New boards follow published rules by default. Verified in-place transitions require owner acceptance; file proposals and activation remain separate.",
       "evidence": {
         "files": [
           "scripts/workboard-adopter.mjs",
@@ -160,16 +160,24 @@
           "docs/board-update-proposals.md",
           "templates/workboard-update-policy.json",
           "templates/workboard-update-workflow.yaml",
-          "tests/helpers/update-host.mjs"
+          "tests/helpers/update-host.mjs",
+          "scripts/board-transition.mjs",
+          "docs/board-transition.md",
+          "docs/agent-setup.md",
+          "templates/board/README.md",
+          "templates/board/AGENTS.md",
+          "templates/board/workboard-brief.md",
+          "templates/shared-reads.md"
         ],
         "tests": [
           "tests/adopter-readiness.test.mjs",
           "tests/workboard-channel.test.mjs",
           "tests/workboard-update.test.mjs",
-          "tests/check-owner-acceptance.test.mjs"
+          "tests/check-owner-acceptance.test.mjs",
+          "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "59c095d3df533840f55d501fa85000c01855d0bae9959b0bd3c66e9f528b4ad3"
+      "evidence_sha256": "fb5b0e58576617c086c54ed7c2815d9e117e723a5ea89bead488ab4beb11b41d"
     },
     "shared_rules": {
       "status": "supported",
@@ -186,7 +194,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "71eda1e366c46ef38bd73794f2f106a5599851620361e7bcac3d54a3eeab6222"
+      "evidence_sha256": "c9a128d9ca69baec54d704b311efe986a5747d1e0d246c0a7dee10df16faa43e"
     }
   }
 }

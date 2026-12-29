@@ -10,6 +10,12 @@ template, agent instructions (`AGENTS.md`) and a `README.md` that pins the Core
 commit it was built from. Every organization uses this same public Core; never
 fork or customize Core to set up a board.
 
+New boards follow [published shared checks](shared-rules.md) by default.
+Setup needs no release, reader installation or other question. The README pin
+identifies only the starter bytes. It is neither an installed inventory nor a
+shared release. Until a verified publication, draft only. For a known existing
+board, [inspect in place](board-transition.md); never set it up over itself.
+
 ## Ground rules
 
 - **Ask one question on the happy path:** the board name. Do not ask about
@@ -90,7 +96,7 @@ gh api repos/<OWNER>/<NAME> \
   fork, the operator has admin permission, its description is exactly
   `Private Workboard board set up from Workboard Core`, and it holds no file
   outside the three board files from Step 6. Check the file shape with these
-  listings; an empty repository answers HTTP 404 to the first, which passes:
+  listings; an empty repository answers HTTP 404 to the first, which needs confirmation:
 
   ```sh
   gh api repos/<OWNER>/<NAME>/contents --jq '.[].name'
@@ -100,7 +106,10 @@ gh api repos/<OWNER>/<NAME> \
 
   The top level may hold only `README.md`, `AGENTS.md` and `.github`;
   `.github` only `ISSUE_TEMPLATE`; and that folder only `workboard-brief.md`.
-  This is an earlier setup of the same board: record its `id` as
+  Check the exact full name, description, default branch and ID against any
+  earlier setup response. Verify a complete, untruncated tree of regular files
+  at one full head (or independently confirm no refs for an empty repository;
+  a 404 alone is insufficient). On doubt stop. Record its `id` as
   `<REPO_ID>`, skip Step 4 and resume at [Step 5](#step-5-pin-core). If Steps
   6 and 7 find anything missing, first tell the operator which repository you
   found and what is missing, and ask whether to finish it; write nothing until
@@ -146,8 +155,9 @@ gh api -H 'Accept: application/vnd.github.raw' \
   repos/<OWNER>/<NAME>/contents/README.md
 ```
 
-Take `<CORE_COMMIT>` from its line ``Workboard Core commit: `<40 hex>` ``. If
-the file exists but has no such line, stop. If it does not exist (HTTP 404,
+Take `<CORE_COMMIT>` from its line ``Workboard Core commit: `<40 hex>` ``. Require exactly one such line
+in an existing file. Verify the pin belongs to canonical Core main history,
+not just a reachable PR object. Stop on ambiguity. If it does not exist (HTTP 404,
 also returned for an empty repository), pin the current Core main:
 
 ```sh
@@ -156,14 +166,26 @@ gh api repos/2xgrowthagency/workboard-core/commits/main --jq .sha
 
 ## Step 6: Add the board files
 
+On replay **before any writes**, render all three files. First recognize an
+exact [converted starter](board-transition.md) by comparing all three with the
+approved transition result. Report its actual state and link and stop setup;
+never reset its source. Otherwise verify the existing files form an exact
+prefix in the order below. Route old
+fixed references to owner review, never convert as part of a retry. Stop on a
+conflict, missing pin with other files present, pause or refusal. For partial
+setup get the Step 3 agreement and finish only from that same pinned source;
+report an older starter as unconverted. Never assume it follows shared rules.
+
 Immediately before each write in Steps 6 and 7, re-read the repository and
 continue only if it is unchanged:
 
 ```sh
-gh api repos/<OWNER>/<NAME> --jq '[.id, .private, .owner.login] | @tsv'
+gh api repos/<OWNER>/<NAME> --jq '[.id, .private, .owner.login, .full_name, .default_branch] | @tsv'
 ```
 
-It must show `<REPO_ID>`, `true` and `<OWNER>`. If anything differs, stop:
+Require `<REPO_ID>`, `true`, `<OWNER>`, the exact full name and the expected
+branch. Recheck the tree and expected head including your own confirmed writes.
+If anything differs, stop:
 never repair visibility or ownership.
 
 Write these files in this order, so the pin lands first:
@@ -205,6 +227,8 @@ For each file:
 
 If a write fails or times out, read the path again before deciding: present
 and equal means it landed; absent means stop and report what is missing.
+Reconcile uncertain settings and label writes by fresh readback too; never
+retry blindly.
 
 ## Step 7: Issues and the `ready` label
 
@@ -257,8 +281,10 @@ Tell the operator, briefly:
   `AGENTS.md` and the Core pin;
 - that nothing else was installed: no CI, webhooks, scheduled jobs or
   automatic dispatch;
-- that it is a manual board with no in-place upgrade to managed Core updates;
-- the next step: open a first issue with the **Workboard brief** template, for
+- that it is manual; report shared checks as following or unconverted, and
+  separately whether the [published release](shared-rules.md) verified. On an
+  empty or unavailable channel say “draft only”; do not mark a brief ready;
+- the next step when verified: open a first issue with the **Workboard brief** template, for
   example a harmless read-only `scout` brief with `Merger: NONE`.
 
 ## Stops
@@ -276,7 +302,7 @@ repository and every later step skips what is already correct.
 
 ## Optional integrations
 
-This three-file board supports manual issue tracking only. It has no in-place
+Following shared checks requires no integration. This board stays manual. It has no in-place
 upgrade to a full Core installation or Core update proposals. Its README pin
 identifies the template source, not a managed release. Do not apply a Core
 patch over it. For supervised execution or managed upgrades, start a separate

@@ -12,6 +12,13 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Follow one published rulebook without changing board files.** New manual
+  and full boards check shared requirements by default at next use. There is
+  no stable publication yet: draft only until a release verifies. Existing
+  owners can [review an in-place transition](board-transition.md) after
+  publication. Keep the starter or installed pin. No automatic file writes,
+  enrollment, schedules or dispatch.
+
 - **Require the board owner to accept every update revision.** Board update and
   rollback pull requests now require an unedited, authenticated `OWNER ACCEPT`
   comment from the accountable human owner named in trusted board policy, bound

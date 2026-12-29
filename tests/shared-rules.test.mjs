@@ -13,6 +13,7 @@ import { CORE_CAPABILITIES, refreshEvidenceDigests } from '../scripts/check-work
 import { digest, entryDigest, git, INDEX, makePin, ORIGIN, readChannel, readIndex } from '../scripts/workboard-channel.mjs';
 import { auditViews, checkPromotion, currentRules, DATA, PAGE, preparePromotion, SOURCE, validateRules } from '../scripts/shared-publication.mjs';
 import { beginOperation, recheckOperation } from '../scripts/shared-rules.mjs';
+import { checkTransition, inspectSetup, inspectTransition, starterFiles, verifyTransition } from '../scripts/board-transition.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const load = (dir, path) => readFileSync(join(dir, path), 'utf8');
@@ -339,4 +340,102 @@ coreTest('merge rechecks the exact reviewed work and local authority', async t =
   const receipt = await recheckOperation(c, pending, merge);
   assert.equal(receipt.head, first.entry.commit);
   t.diagnostic(json(receipt));
+});
+
+// The setup contract keeps starter provenance separate from a publication,
+// including across an interrupted installation and an owner-reviewed transition.
+coreTest('board transition: a name-only outside starter resumes and replays without becoming a full installation', async t => {
+  const f = fixture(t);
+  const starter = source(f);
+  const repo = join(f.home, 'community');
+  execFileSync('git', ['init', '-q', repo]);
+  const board = 'operator/community';
+  const files = starterFiles(f.core, starter.commit, board);
+  const form = '.github/ISSUE_TEMPLATE/workboard-brief.md';
+  assert.deepEqual(Object.keys(files), ['README.md', 'AGENTS.md', form]);
+  put(repo, 'README.md', files['README.md']);
+  const input = { core: f.core, repo, board, source: starter.commit, base: save(repo), kind: 'quick',
+    id: 41, owner: 'operator', identityVerified: true, sourceVerified: true, policyClear: true, private: true, state: 'eligible' };
+  const partial = inspectSetup(input);
+  assert.deepEqual(partial, { status: 'INCOMPLETE', missing: ['AGENTS.md', form] });
+  for (const path of partial.missing) put(repo, path, files[path]);
+  input.base = save(repo);
+  const reader = client(f);
+  await blocked(t, currentRules(reader), /empty channel/);
+  const published = prepare(f, starter);
+  f.main = published.candidate;
+  assert.deepEqual(inspectSetup(input), { status: 'COMPLETE', missing: [] });
+  assert.deepEqual(inspectTransition(input), { status: 'FOLLOWING', changes: {} });
+  const operation = await beginOperation(reader, { phase: 'brief', job: 'Review community onboarding', head: null });
+  assert.equal(operation.publication, published.candidate);
+  assert.notEqual(operation.publication, starter.commit);
+  assert.equal(head(repo), input.base);
+  assert.equal(git(repo, 'status', '--porcelain'), '');
+  put(repo, form, files[form] + 'Additional evidence required.\n');
+  const edited = { ...input, base: save(repo) };
+  assert.throws(() => inspectSetup(edited), /owner review/);
+  assert.throws(() => inspectTransition(edited), /workboard-brief/);
+  t.diagnostic(json({ partial, board, starter: starter.commit, publication: operation.publication, replay: inspectSetup(input) }));
+});
+
+coreTest('board transition: quick and full in-place proposals preserve local data and require exact owner consent', async t => {
+  const f = fixture(t);
+  const published = prepare(f, source(f)); f.main = published.candidate;
+  const legacy = '3edbf8413865ecbbdde1aac516bdf2cf17caf126';
+  for (const kind of ['quick', 'full']) {
+    const reader = client(f);
+    const board = `community/${kind}`;
+    const repo = join(f.home, kind);
+    if (kind === 'quick') {
+      execFileSync('git', ['init', '-q', repo]);
+      for (const [path, body] of Object.entries(starterFiles(root, legacy, board))) put(repo, path, body);
+    } else {
+      execFileSync('git', ['clone', '-q', '--no-checkout', root, repo]);
+      git(repo, 'checkout', '-q', '--detach', legacy);
+      put(repo, 'AGENTS.md', 'Local rule: require a second verifier.\n');
+    }
+    put(repo, 'adopter/holds.md', 'Do not deploy.\n');
+    const base = save(repo);
+    const input = { core: root, repo, board, source: legacy, base, kind, owner: 'operator', id: 42,
+      private: true, identityVerified: true, sourceVerified: true, policyClear: true, state: 'eligible' };
+    for (const state of ['paused', 'declined']) {
+      assert.deepEqual(inspectTransition({ ...input, state }), { status: 'HELD', reason: state, changes: {} });
+    }
+    assert.throws(() => inspectTransition({ ...input, identityVerified: false }), /unverified/);
+    const plan = inspectTransition(input);
+    assert.equal(plan.status, 'UNCONVERTED');
+    assert.deepEqual(Object.keys(plan.changes), kind === 'quick' ? ['README.md', 'AGENTS.md'] : ['AGENTS.md']);
+    for (const [path, body] of Object.entries(plan.changes)) put(repo, path, body);
+    const revision = save(repo);
+    const release = published.entry.commit;
+    const pr = { board, id: input.id, base, head: revision, release, publication: published.candidate, open: true,
+      onlyProposal: true, checksPassed: true, historyComplete: true, number: 7, records: [] };
+    await blocked(t, checkTransition(input, pr, reader), /owner_acceptance_required/);
+    const comment = { kind: 'comment', actor: input.owner, authenticated: true, actorType: 'User', edited: false, viaApp: false,
+      text: `OWNER ACCEPT ${revision}: ACCEPT\nBoard: ${board}\nBase: ${base}\nPR: #7\nRelease: ${release}\nOwner: operator` };
+    pr.records = [comment];
+    pr.confirmation = { schema_version: 1, confirmed: true, board, base, head: revision, release, pr: 7,
+      owner: input.owner, channel: 'direct conversation' };
+    await blocked(t, checkTransition(input, pr, reader), /confirm human/);
+    pr.humanConfirmed = true;
+    await blocked(t, checkTransition(input, { ...pr, base: revision }, reader), /stale base/);
+    await blocked(t, checkTransition(input, { ...pr, records: [{ ...comment, actor: 'builder' }] }, reader), /forged/);
+    const checked = await checkTransition(input, pr, reader);
+    assert.equal(checked.status, 'CHECKED_ONLY');
+    const merged = { ...pr, commit: revision, private: true, confirmed: true };
+    assert.throws(() => verifyTransition(input, checked, { ...merged, confirmed: false }), /unconfirmed/);
+    assert.deepEqual(verifyTransition(input, checked, merged), { status: 'FOLLOWING', changes: {} });
+    assert.equal(git(repo, 'show', `${revision}:adopter/holds.md`), 'Do not deploy.\n');
+    if (kind === 'full') assert.ok(load(repo, 'AGENTS.md').endsWith('Local rule: require a second verifier.\n'));
+    else assert.ok(load(repo, 'README.md').includes(`Workboard Core commit: \`${legacy}\``));
+    put(repo, 'adopter/holds.md', 'Changed hold.\n');
+    const unsafe = save(repo);
+    assert.throws(() => verifyTransition(input, checked, { ...merged, commit: unsafe }), /unexpected change/);
+    put(repo, 'README.md', 'Locally edited\n');
+    assert.throws(() => inspectTransition({ ...input, base: save(repo) }), /owner review: README/);
+    const policy = JSON.parse(load(root, 'templates/workboard-update-policy.json'));
+    put(repo, '.workboard-update/policy.json', json({ ...policy, board }));
+    assert.equal(inspectTransition({ ...input, branch: 'main', base: save(repo) }).status, 'HELD');
+    t.diagnostic(json({ kind, checked, paths: git(repo, 'diff', '--name-only', base, revision).trim().split('\n') }));
+  }
 });

@@ -250,13 +250,14 @@ and validate the change set with `scripts/check-upstream-sync.mjs`.
 
 ## Stable v2 discovery
 
-The [stable v2 channel](stable-v2-channel.md) and [board update proposals](board-update-proposals.md)
-are optional. Neither grants authority to merge or activate a board. Any board
+New boards and [converted boards](board-transition.md) follow the published
+[stable v2 channel](stable-v2-channel.md) by default for shared evidence.
+File adoption and [board update proposals](board-update-proposals.md) remain optional. Neither grants authority to merge or activate a board. Any board
 update or rollback PR also requires authenticated explicit owner acceptance
 (`scripts/check-owner-acceptance.mjs`) bound to the trusted board, current base,
 PR, release and full head, with separate confirmation when a shared login cannot
 prove human intent.
 
 [Shared evidence checks](shared-rules.md) are separate from file adoption.
-When using them, record the release on the private issue at each handoff and
+On those boards, record the release on the private issue at each handoff and
 recheck immediately before acting. Never rely on an offline or withdrawn pass.
