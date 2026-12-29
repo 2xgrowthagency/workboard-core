@@ -31,8 +31,11 @@ repository, crossing a held boundary, or opening unmergeable work.
 ### Safe Response
 
 1. Stop before creating a branch, worker, or external change.
-2. Post the exact missing or conflicting fields as a concise question on the
-   brief issue (or route back to the outer loop / operator).
+2. Route missing or conflicting facts privately to the operator. For a
+   teammate-agent job or unclear origin, follow [operator acceptance](workboard-workflow.md#operator-acceptance-before-pickup).
+   Do not post even a blocker or receipt while consent is missing or stale.
+   This restriction applies to every recovery below. Any post needs separate
+   permission.
 3. Wait for an explicit, traceable decision before dispatching work.
 
 ### Forbidden Shortcuts

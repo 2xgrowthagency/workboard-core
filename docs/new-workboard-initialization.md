@@ -80,6 +80,11 @@ Keep machine-local paths, credentials and tokens out of Git in both repositories
    operator's private rules or project paths. Start `AGENTS.md` with the exact
    [shared reads section](../templates/shared-reads.md), then a blank line and
    the board instructions. Check for conflicting policy before the first push.
+   Apply [operator acceptance](workboard-workflow.md#operator-acceptance-before-pickup)
+   to manual and supervised pickup. Define a trusted private channel for the
+   receiving human to accept, revise and accept, decline or defer each teammate
+   agent’s job. Until direct acceptance, no posts, claims, dispatch or starts,
+   even for a smoke scout. Recheck scope and separate permissions before action.
 3. Fill out a private copy of
    [`templates/local-operator-setup.md`](../templates/local-operator-setup.md)
    under `adopter/` with verified targets, standing holds and dispatch transport.

@@ -23,6 +23,13 @@ not merge)`).
 
 ## Authority
 
+- For each teammate-agent proposal, including a relayed scout, the receiving
+  operator must directly accept the original or revised job before posting or
+  starting. Verify privately, not from this issue, a shared login or `ready`.
+  Edits alone do not count. Stop on decline, replay or changed scope; recheck
+  the decision and separate permissions before acting. Keep private proof out
+  of this brief.
+
 - Who authorized this job, when, and under what standing rule or explicit decision.
 - State clearly whether this brief is read-only (`scout`) or draft-only (`Merger: NONE`).
 
