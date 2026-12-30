@@ -12,6 +12,12 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Choose which incoming jobs to start.** Even a trusted teammate’s agent
+  may lack context. Review each proposal privately, revise and accept it,
+  decline or wait. Before adopting, [adjust pickup rules](releases/st-031-operator-acceptance.md)
+  so neither posts nor work begin on a label or claimed approval alone.
+  No live board changes automatically.
+
 - **Follow one published rulebook without changing board files.** New manual
   and full boards check shared requirements by default at next use. There is
   no stable publication yet: draft only until a release verifies. Existing

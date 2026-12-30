@@ -279,7 +279,7 @@ found, create it; keep an existing `ready` label as it is:
 ```sh
 gh api -X POST repos/<OWNER>/<NAME>/labels \
   -f name=ready -f color=0e8a16 \
-  -f description='Brief is ready to be picked up'
+  -f description='Ready for pickup subject to authority checks'
 ```
 
 ## Step 8: Read everything back
@@ -317,6 +317,13 @@ Tell the operator, briefly:
 - that it is manual; report shared checks as following or unconverted, and
   separately whether the [published release](shared-rules.md) verified. On an
   empty or unavailable channel say “draft only”; do not mark a brief ready;
+- the operator’s own verified `ready` jobs follow normal pickup. For each
+  teammate-agent job, even a scout, follow
+  [operator acceptance](workboard-workflow.md#operator-acceptance-before-pickup):
+  review privately and wait for direct acceptance of the final scope before
+  posting or starting. Use the owner’s direct private conversation with the
+  agent by default, never a relay or issue comment. One acceptance suffices
+  for that scope after normal checks; verify posting permission separately;
 - the next step when verified: open a first issue with the **Workboard brief** template, for
   example a harmless read-only `scout` brief with `Merger: NONE`.
 

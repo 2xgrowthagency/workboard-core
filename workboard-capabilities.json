@@ -3,32 +3,36 @@
   "manifest_schema_version": 1,
   "protocol_version": "2.0.0",
   "compatibility": {
-    "classification": "backward-compatible",
+    "classification": "behavior-change",
     "minimum_reader_schema_version": 1,
     "unknown_capability_policy": "ignore"
   },
   "starter_sync": {
-    "release": "ST-030",
+    "release": "ST-031",
     "commit": null,
-    "source_reference": "https://github.com/2xgrowthagency/workboard-core/issues/61",
-    "adoption_record": "docs/releases/st-030-board-transition.md"
+    "source_reference": "https://github.com/2xgrowthagency/workboard-core/issues/98",
+    "adoption_record": "docs/releases/st-031-operator-acceptance.md"
   },
   "capabilities": {
     "github_issue_briefs": {
       "status": "supported",
-      "version": "2.0.0",
-      "summary": "GitHub issues on operator workboards serve as the system of record for briefs and receipts.",
+      "version": "2.1.0",
+      "summary": "GitHub issues record briefs and receipts. A teammate agent proposes each job for direct receiving operator acceptance before posting or starting.",
       "evidence": {
         "files": [
           "docs/workboard-workflow.md",
           "docs/intake-guide.md",
-          "templates/issue-brief.md"
+          "templates/issue-brief.md",
+          "templates/board/AGENTS.md",
+          "templates/board/README.md",
+          "templates/board/workboard-brief.md"
         ],
         "tests": [
-          "tests/new-workboard-initialization.test.mjs"
+          "tests/new-workboard-initialization.test.mjs",
+          "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "74e4f65d8615f2173f7c9f2c369b67e0e43fa53a5196dfff8619fc03ed306722"
+      "evidence_sha256": "55f34a9c78aef364937cb0ce76137f271ec714ce7620c6cf391ecd6a6979c031"
     },
     "role_boundaries": {
       "status": "supported",
@@ -43,7 +47,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "1ac06d3fd12bbd858e96122c6b4ffe78836a2120f5548b4fd64b2aed60184a02"
+      "evidence_sha256": "abaee56813cd0bd9f0517ec7c9784871ef707e3f54a8d510f40ca02722a9ade0"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -74,7 +78,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "7d348d6f389b6019119e3472f1ca4fdfa6bd6e58d44473539e6d1882b43205ee"
+      "evidence_sha256": "969f16d62c74846b57bf6fd78d2b4fe97ea76d2a81566306bc50e4e440084052"
     },
     "git_preflight": {
       "status": "supported",
@@ -90,11 +94,11 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "9a3a39e1aadee02f2c54bc112a3b3e07ad11fab73f06ea5cd1e4d40218a55441"
+      "evidence_sha256": "d9ebde08234a7909fdede3adb93c7321cc8f2b38f7d37bb608cb546fe88a3efd"
     },
     "fail_closed_recovery": {
       "status": "supported",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "summary": "Structured fail-closed recovery playbooks cover ambiguous briefs, stale heads, custody conflicts, and sync failures.",
       "evidence": {
         "files": [
@@ -104,7 +108,7 @@
           "tests/known-issues-recovery-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "b01802a72939f0c4d7bf30a36cacf75da04b1bef86786601a193f7041a12f25b"
+      "evidence_sha256": "1f340de8f259b1f644adcce4ececbf9e3e1808df2296ffce5df3b38812c72dca"
     },
     "adopter_tailoring": {
       "status": "supported",
@@ -127,7 +131,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "f093a2ad17a4c5b8566935c9debb77cfebe1969ce403580a539f2c8c749c6954"
+      "evidence_sha256": "8b1621b5145e2eab3d29f9a3c73792d955a767b2c4873cc581b91be567861769"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -177,7 +181,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "b9bf4483628ce667abf39ef307a5f701674da9e17bff197fa032e94d9f982535"
+      "evidence_sha256": "b80c28641985ec32475b5ba37a536ada6fd9018a376f86f2edd16f807f2d520c"
     },
     "shared_rules": {
       "status": "supported",
@@ -194,7 +198,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "1494d13cbb25207cd05795829d4626c40be2c365020cde435502c90e7d28e343"
+      "evidence_sha256": "8ad50908f3ebdadc6d5ec84b4fa4aad97876c56a6afb55edad5b08c758720009"
     }
   }
 }

@@ -8,6 +8,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateRecord } from '../scripts/check-upstream-sync.mjs';
 import { generateManifest, json, MANIFEST } from '../scripts/workboard-adopter.mjs';
 import { CORE_CAPABILITIES, refreshEvidenceDigests } from '../scripts/check-workboard-capabilities.mjs';
 import { digest, entryDigest, git, INDEX, makePin, ORIGIN, readChannel, readIndex } from '../scripts/workboard-channel.mjs';
@@ -34,7 +35,7 @@ function review(head) {
     text: `NON-AUTHOR QA ${head}: PASS\nVerifier: verifier` };
 }
 const names = ['quick', 'full', 'external'];
-function fixture(t) {
+function fixture(t, adoption = 'docs/releases/st-030-board-transition.md') {
   const home = mkdtempSync(join(tmpdir(), 'shared rules '));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const core = join(home, 'core');
@@ -48,6 +49,13 @@ function fixture(t) {
     mkdirSync(dirname(join(core, path)), { recursive: true });
     copyFileSync(join(root, path), join(core, path));
   }
+  // Promotion success cases need a compatible release even when the working
+  // tree describes a change that must wait for migration.
+  const record = validateRecord(load(core, adoption));
+  const caps = JSON.parse(load(core, 'workboard-capabilities.json'));
+  caps.starter_sync = { release: record.upgrade_id, commit: null, source_reference: record.source_reference, adoption_record: adoption };
+  caps.compatibility.classification = record.compatibility;
+  put(core, 'workboard-capabilities.json', json(caps));
   t.mock.method(childProcess, 'execFileSync', (program, args, options) => {
     assert.equal(program, 'git');
     assert.deepEqual(args.slice(-5), ['ls-remote', '--refs', '--exit-code', `${ORIGIN}.git`, 'refs/heads/main']);
@@ -201,11 +209,11 @@ coreTest('published history survives expired CI and new wording, capabilities an
 });
 
 const form = '.github/ISSUE_TEMPLATE/workboard-brief.md';
-function renderStarter(core, owner, name, source, historical = false) {
+function renderStarter(core, owner, name, source, templateCommit) {
   const files = {};
   for (const path of ['README.md', 'AGENTS.md', form]) {
     const template = `templates/board/${path.split('/').at(-1)}`;
-    const raw = historical ? git(core, 'show', `${source}:${template}`) : load(core, template);
+    const raw = templateCommit ? git(core, 'show', `${templateCommit}:${template}`) : load(core, template);
     files[path] = raw.replaceAll('{{BOARD_NAME}}', name).replaceAll('{{BOARD_OWNER}}', owner)
       .replaceAll('{{CORE_COMMIT}}', source);
   }
@@ -348,6 +356,37 @@ coreTest('merge rechecks the exact reviewed work and local authority', async t =
   t.diagnostic(json(receipt));
 });
 
+coreTest('issue 98: manual starter and supervised intake give the same decision for incoming jobs', t => {
+  const f = fixture(t, 'docs/releases/st-031-operator-acceptance.md');
+  const files = starterFiles(f.core, source(f).commit, 'operator/community');
+  const visible = text => text.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ');
+  assert.match(visible(files['AGENTS.md']), /human owner directly accepts .*do not post, edit, label, claim, dispatch or work/);
+  assert.match(visible(files['AGENTS.md']), /operator’s own `ready` brief .*start after the usual checks without another approval/i);
+  for (const guide of [files['README.md'], load(f.core, 'docs/intake-guide.md')]) {
+    const rows = guide.replace(/<!--[\s\S]*?-->/g, '').split('\n')
+      .filter(line => line.startsWith('| '))
+      .map(line => line.split('|').slice(1, 3).map(cell => cell.trim()));
+    for (const [situation, action] of [
+      [/ready/i, /no posts or starts/i], [/edits only/i, /wait/i], [/declined/i, /stop.*replay/i],
+      [/changed scope/i, /fresh acceptance/i], [/accepted scope/i, /recheck.*permissions/i],
+    ]) {
+      const matches = rows.filter(([condition]) => situation.test(condition));
+      assert.equal(matches.length, 1, `missing or ambiguous decision for ${situation}`);
+      assert.match(matches[0][1], action);
+    }
+  }
+  const authority = visible(files[form].split('## Authority')[1].split('## Job')[0]);
+  for (const surface of [authority, visible(files['README.md'])]) {
+    assert.match(surface, /receiving operator.*directly accept.*before posting or starting/i);
+  }
+});
+
+coreTest('issue 98: the operator acceptance release cannot enter shared publication without migration', t => {
+  const f = fixture(t, 'docs/releases/st-031-operator-acceptance.md');
+  const release = source(f);
+  assert.throws(() => prepare(f, release), /incompatible release needs a migration/);
+});
+
 // The setup contract keeps starter provenance separate from a publication,
 // including across an interrupted installation and an owner-reviewed transition.
 coreTest('board transition: a name-only outside starter resumes and replays without becoming a full installation', async t => {
@@ -399,13 +438,15 @@ coreTest('board transition: quick and full in-place proposals preserve local dat
     const expected = {};
     if (kind === 'quick') {
       execFileSync('git', ['init', '-q', repo]);
-      const originals = renderStarter(root, 'community', kind, legacy, true);
-      const current = renderStarter(root, 'community', kind, legacy);
+      const originals = renderStarter(root, 'community', kind, legacy, legacy);
+      // ST-030 changed only the shared references. Keep the original pin and
+      // board wording rather than importing later starter policy during transition.
+      const transitioned = renderStarter(root, 'community', kind, legacy, 'bbf40fdd7561a8fbeda20df6f9a2cd13e2f6bd2a');
       put(repo, 'README.md', originals['README.md'] + note);
       put(repo, 'AGENTS.md', originals['AGENTS.md'] + localHold);
       put(repo, form, originals[form] + 'Include the impact on volunteers.\n');
-      expected['README.md'] = current['README.md'] + note;
-      expected['AGENTS.md'] = current['AGENTS.md'] + localHold;
+      expected['README.md'] = transitioned['README.md'] + note;
+      expected['AGENTS.md'] = transitioned['AGENTS.md'] + localHold;
     } else {
       execFileSync('git', ['clone', '-q', '--no-checkout', root, repo]);
       git(repo, 'checkout', '-q', '--detach', legacy);

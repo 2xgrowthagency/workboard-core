@@ -8,6 +8,7 @@
 - [ST-028: Shared rules](st-028-shared-rules.md) — Protocol `2.0.0` (`backward-compatible`); unreleased.
 - [ST-029: Board-side owner acceptance](st-029-owner-acceptance.md) — Protocol `2.0.0` (`backward-compatible`); unreleased.
 - [ST-030: Board transition](st-030-board-transition.md) — Protocol `2.0.0` (`backward-compatible`); unreleased.
+- [ST-031: Operator acceptance for incoming jobs](st-031-operator-acceptance.md) — Protocol `2.0.0` (`behavior-change`); unreleased.
 
 ## Historical Release Notes (Retired v1 `/tasks/` & Linear Era)
 

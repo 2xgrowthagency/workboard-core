@@ -11,6 +11,17 @@ and to boards. It never permits a builder to review their own work or bypass
 stricter local or repository requirements. The account alone does not prove
 who did the work. Stop if the actual builder or verifier is uncertain.
 
+## Local authority comes first
+
+Apply [operator acceptance](workboard-workflow.md#operator-acceptance-before-pickup)
+for each teammate-agent job, including scouts. Verify the receiving human’s
+acceptance of the current scope independently through the trusted channel
+before setting `local.authority`. The checker cannot infer intent from a
+populated field, a login or a release. Until verified, hold privately: no issue
+receipt, post or start. Recheck before acting or resuming. For these jobs, verify posting
+permission separately. Board update consent never substitutes for job
+acceptance or vice versa.
+
 ## With GitHub alone
 
 1. At each brief, handoff, verification and merge, open the public

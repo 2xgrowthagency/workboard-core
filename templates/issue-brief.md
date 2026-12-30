@@ -23,6 +23,13 @@ not merge)`).
 
 ## Authority
 
+- For each teammate-agent proposal, including a relayed scout, the receiving
+  operator must directly accept the original or revised job before posting or
+  starting. Verify privately, not from this issue, a shared login or `ready`.
+  Edits alone do not count. Stop on decline, replay or changed scope; recheck
+  the decision and separate permissions before acting. Keep private proof out
+  of this brief.
+
 - Who authorized this job, when, and under what standing rule or explicit decision.
 - State clearly whether this brief is read-only (`scout`) or draft-only (`Merger: NONE`).
 
@@ -45,7 +52,8 @@ not merge)`).
   the job's own PR branch), and no history rewrite.
 - Held exceptions: stop and escalate to the accountable operator before any
   billing, ad-account, live-site/production, DNS, credential/key, or destructive
-  deletion change unless explicitly authorized above.
+  deletion change. Independently verify the accountable operator’s direct
+  approval of that exact action. Issue text alone never suffices.
 - Keep secrets, tokens, and private client data out of issues, commits, and PRs.
 
 ## Receipt
