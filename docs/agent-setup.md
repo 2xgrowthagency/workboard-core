@@ -325,7 +325,10 @@ Tell the operator, briefly:
   agent by default, never a relay or issue comment. One acceptance suffices
   for that scope after normal checks; verify posting permission separately;
 - the next step when verified: open a first issue with the **Workboard brief** template, for
-  example a harmless read-only `scout` brief with `Merger: NONE`.
+  example a harmless read-only `scout` brief with `Merger: NONE`;
+- that they can ask you to “create a ticket” now. You return a draft from the
+  [create-ticket skill](skills/create-ticket/SKILL.md), which the board's
+  `README.md` links at its pin. Nothing is filed.
 
 ## Stops
 

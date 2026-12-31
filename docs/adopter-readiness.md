@@ -26,9 +26,12 @@ listed files must match an explicitly pinned previous Core commit or stop for
 review. Removed surfaces require explicit migration review; automatic conflict
 resolution is forbidden.
 
-Shared agent skills, the company repository directory, company policies, and
+Company agent skills, the company repository directory, company policies, and
 model routing belong to `2x-agent-os` and are not delivered by Workboard Core
-patches. The three legacy v1 compatibility shims retained temporarily for
+patches. Skills under `docs/skills/` only apply Core's own protocol. They arrive
+with the other listed documentation; nothing installs or runs them.
+
+The three legacy v1 compatibility shims retained temporarily for
 downstream CI sync (`scripts/linear-single-writer.mjs`,
 `tests/linear-single-writer.test.mjs`, and
 `skills/workboard-control-cycle/SKILL.md`) are also excluded from

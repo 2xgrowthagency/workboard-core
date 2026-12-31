@@ -16,23 +16,26 @@
   "capabilities": {
     "github_issue_briefs": {
       "status": "supported",
-      "version": "2.1.0",
-      "summary": "GitHub issues record briefs and receipts. A teammate agent proposes each job for direct receiving operator acceptance before posting or starting.",
+      "version": "2.2.0",
+      "summary": "GitHub issues record briefs and receipts. A teammate agent proposes each job for direct receiving operator acceptance before posting or starting. A portable skill drafts one complete brief or holds for the missing decision.",
       "evidence": {
         "files": [
           "docs/workboard-workflow.md",
           "docs/intake-guide.md",
+          "docs/skills/create-ticket/SKILL.md",
+          "docs/skills/create-ticket/examples.md",
           "templates/issue-brief.md",
           "templates/board/AGENTS.md",
           "templates/board/README.md",
           "templates/board/workboard-brief.md"
         ],
         "tests": [
+          "tests/create-ticket.test.mjs",
           "tests/new-workboard-initialization.test.mjs",
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "55f34a9c78aef364937cb0ce76137f271ec714ce7620c6cf391ecd6a6979c031"
+      "evidence_sha256": "72a4d93b90276cf063399721eb19687944d3035d09b2e4374f8cb8b7b853be84"
     },
     "role_boundaries": {
       "status": "supported",
@@ -47,7 +50,7 @@
           "tests/new-workboard-initialization.test.mjs"
         ]
       },
-      "evidence_sha256": "abaee56813cd0bd9f0517ec7c9784871ef707e3f54a8d510f40ca02722a9ade0"
+      "evidence_sha256": "29ecebf0ce37e70d3fdf7fa63a43f8010a7a9e92c3268103c45524b8e3568bd6"
     },
     "exact_head_qa_receipts": {
       "status": "supported",
@@ -78,7 +81,7 @@
           "tests/check-workboard-target-lock.test.mjs"
         ]
       },
-      "evidence_sha256": "969f16d62c74846b57bf6fd78d2b4fe97ea76d2a81566306bc50e4e440084052"
+      "evidence_sha256": "5058d7645144d8b9d7f668d827fffe2f80bbfd1f4fd013102d81ed270cce6a2c"
     },
     "git_preflight": {
       "status": "supported",
@@ -94,7 +97,7 @@
           "tests/git-preflight-docs.test.mjs"
         ]
       },
-      "evidence_sha256": "d9ebde08234a7909fdede3adb93c7321cc8f2b38f7d37bb608cb546fe88a3efd"
+      "evidence_sha256": "e4e92893906c9448278c78c06cf86a2a35a8cd973d2b353c895c7e6da5ee3f00"
     },
     "fail_closed_recovery": {
       "status": "supported",
@@ -131,7 +134,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "8b1621b5145e2eab3d29f9a3c73792d955a767b2c4873cc581b91be567861769"
+      "evidence_sha256": "1056b145cf313915cdef68edad172a07ad18df204670c167677a0ff3acd1ca14"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -181,7 +184,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "b80c28641985ec32475b5ba37a536ada6fd9018a376f86f2edd16f807f2d520c"
+      "evidence_sha256": "c60cfd411cfa26c836a69f9827e2eed2f578d6719b727341194409a43b229589"
     },
     "shared_rules": {
       "status": "supported",

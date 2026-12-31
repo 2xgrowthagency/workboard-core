@@ -22,6 +22,13 @@ with owner approval, without installing tools or enabling writes.
 For supervision or managed file updates, start with the
 [full setup guide](docs/new-workboard-initialization.md) instead.
 
+## Create a ticket
+
+Ask your AI agent to "create a ticket" and say what you need done. Agents:
+follow the [create-ticket skill](docs/skills/create-ticket/SKILL.md). It drafts
+one complete brief for your board, or tells you which decision is missing. It
+needs no installation and does not file or start anything on its own.
+
 ## How the three layers fit together
 
 | Layer | Repository | Owns |
@@ -88,9 +95,9 @@ with the [initialization guide](docs/new-workboard-initialization.md).
 - Quick single-agent questions or edits that need no durable brief or handoff.
 - Hosting or running agents—Core is a protocol and CLI validator suite, not a
   service.
-- Holding company policies, shared skills, repo directories, or model routing
+- Holding company policies, company skills, repo directories, or model routing
   (those live in an organization's own governance repository, such as
-  `2x-agent-os`).
+  `2x-agent-os`). Core keeps only skills that apply its own protocol.
 - Replacing access control, reviewer judgment, or an accountable human operator.
 
 ## Key docs
@@ -100,7 +107,9 @@ with the [initialization guide](docs/new-workboard-initialization.md).
   custody, fail-closed rules, and operator tailoring seams.
 - [Intake guide](docs/intake-guide.md) and
   [issue brief template](templates/issue-brief.md) — writing bounded briefs with
-  explicit authority, limits, and receipts.
+  explicit authority, limits, and receipts. Agents can follow the
+  [create-ticket skill](docs/skills/create-ticket/SKILL.md) and its
+  [examples](docs/skills/create-ticket/examples.md).
 - [Fleet inventory practice](docs/fleet-inventory.md) and
   [inventory template](templates/fleet-inventory.md) — checking a target's hardware,
   operating system, storage, and runtimes before installation or deployment.

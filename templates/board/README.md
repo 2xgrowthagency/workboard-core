@@ -22,6 +22,10 @@ lift holds or grant merge permission.
 | Changed scope or revoked consent | Stop for fresh acceptance. |
 | Accepted scope still current | Recheck posting and starting permissions separately. |
 
+To have an agent write a brief, ask it to “create a ticket”. It follows the
+[create-ticket skill](https://github.com/2xgrowthagency/workboard-core/blob/{{CORE_COMMIT}}/docs/skills/create-ticket/SKILL.md)
+and gives you a draft, or the decision that is missing. It files nothing on its own.
+
 For an authorized new brief:
 
 1. Open a new issue and choose **Workboard brief**.

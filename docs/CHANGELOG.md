@@ -12,6 +12,16 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **Ask your agent for a complete ticket.** The new
+  [create-ticket skill](skills/create-ticket/SKILL.md) fills in all nine brief
+  fields, keeps your exact limits and requested proof, and checks for
+  overlapping work. If a decision is missing, it asks you for it instead of
+  guessing. It works on any board without a company handbook, plugin or
+  installation. It drafts by default and never files or starts a job without
+  separate permission. New boards link it. On an existing board, give your
+  agent [this link](https://github.com/2xgrowthagency/workboard-core/blob/main/docs/skills/create-ticket/SKILL.md);
+  board files need no changes.
+
 - **Choose which incoming jobs to start.** Even a trusted teammate’s agent
   may lack context. Review each proposal privately, revise and accept it,
   decline or wait. Before adopting, [adjust pickup rules](releases/st-031-operator-acceptance.md)

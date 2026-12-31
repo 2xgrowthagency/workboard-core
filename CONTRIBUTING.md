@@ -12,7 +12,8 @@ checkout location.
 - Put operator-specific briefs, project paths, standing approvals, and private
   runtime state in `<operator>-workboard`.
 - Put portable task-handling contracts, brief templates, and CLI validators in
-  `workboard-core`.
+  `workboard-core`. An agent skill belongs in `docs/skills/` only when it
+  applies those contracts on any board, without a company's rules or tools.
 - Put product intent, direction, and permitted future changes in
   [`STRATEGY.md`](STRATEGY.md), not in `README.md` or protocol docs.
 

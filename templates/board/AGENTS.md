@@ -19,6 +19,7 @@ of the exact PR revision as well as the board's usual checks.
 ## Briefs
 
 - Use **Workboard brief** for one job per issue. Use absolute target URLs.
+  To write one, follow the `create-ticket` skill linked in `README.md`.
 - Require `ready` and verified Authority. For the operator’s own `ready` brief
   with verified Authority, start after the usual checks without another approval.
   Ask questions and post requested receipts on that issue as usual.
