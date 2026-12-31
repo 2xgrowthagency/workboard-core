@@ -15,7 +15,9 @@ service is slow. In `src/weather.js` and its test only, from `dev`: wait at most
 packages. I'll merge it. Show me the test failing before the fix and passing
 after.”
 
-The board and repository searches finished and found no other job. Suggested
+Both searches finished. The board has no ticket for this job. The project has an
+open issue that describes it, https://github.com/example-org/garden-site/issues/12,
+and nobody has claimed it. That issue is the source, not a duplicate. Suggested
 title: “Stop the garden page hanging when the weather service is slow”.
 
 ````text
@@ -40,9 +42,9 @@ Merger: `operator`
 
 ## Job
 
-1. The garden page in https://github.com/example-org/garden-site hangs when the
-   weather service is slow. Wait at most 8000 ms for each try. Retry exactly
-   1 time, and only when the service answers HTTP `503`.
+1. Fix https://github.com/example-org/garden-site/issues/12: the garden page
+   hangs when the weather service is slow. Wait at most 8000 ms for each try.
+   Retry exactly 1 time, and only when the service answers HTTP `503`.
 2. Add tests for the time limit and the single retry that fail on the current
    `dev` branch and pass with the fix. Also test that no other answer is
    retried. Then run the repository's full test suite.
@@ -79,6 +81,10 @@ Post back on this issue:
 
 > Draft only. I have not filed it and no work has started. Should I file it?
 
+If the operator had asked for a draft pull request only, no merger would be
+needed. Merger would be `NONE`, and Authority would say that the pull request
+stays a draft and nobody may merge it.
+
 ### A `scout` draft
 
 The operator says: “Create a ticket to find out why the newsletter form loses
@@ -86,8 +92,10 @@ some addresses. Look only, change nothing. Compare the last 3 releases on
 `main`. I want each cause with a link to the lines.”
 
 The board and repository searches finished and found no other job. Suggested
-title: “Find out why the newsletter form loses addresses”. This board follows
-shared rules and no release verifies, so it is draft only.
+title: “Find out why the newsletter form loses addresses”. This board's form is
+an older copy without the teammate-agent line, so the draft takes the standing
+lines from Core's template. The board follows shared rules and no release
+verifies, so it is draft only.
 
 ````text
 BRIEF ID: `NEWS-LOST-ADDRESSES-0304`

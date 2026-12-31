@@ -96,8 +96,8 @@ function parseBrief(text) {
   ]);
 }
 function workedDrafts(examples) {
-  return [...examples.matchAll(/^The operator says: “([\s\S]*?)”\n[\s\S]*?^````text\n([\s\S]*?)^````$/gm)]
-    .map(([, request, text]) => ({ request, text, brief: parseBrief(text) }));
+  return [...examples.matchAll(/^The operator says: “([\s\S]*?)”\n([\s\S]*?)^````text\n([\s\S]*?)^````$/gm)]
+    .map(([, request, found, text]) => ({ request, found, text, brief: parseBrief(text) }));
 }
 
 test('fresh full and starter boards lead an agent to the skill and every file it needs', t => {
@@ -124,6 +124,12 @@ test('fresh full and starter boards lead an agent to the skill and every file it
   const pointer = starter.files['AGENTS.md'].split(/^- /m).filter(item => item.includes(`\`${NAME}\``));
   assert.equal(pointer.length, 1);
   assert.match(pointer[0], /`README\.md`/);
+  // A board pinned before the skill existed has no such link, so these pages carry a direct one.
+  for (const page of ['docs/agent-setup.md', 'docs/CHANGELOG.md']) {
+    const direct = [...readFileSync(join(root, page), 'utf8').matchAll(/\]\(([^)\s]+\/SKILL\.md)\)/g)]
+      .map(([, url]) => url).filter(url => url.startsWith(`${ORIGIN}/blob/main/`)).map(url => url.slice(`${ORIGIN}/blob/main/`.length));
+    assert.deepEqual(direct, [findSkill(starter, 'README.md')], `${page} must give the skill's own link`);
+  }
 });
 
 test('the worked ship and scout drafts fill the nine-field form installed on each board', t => {
@@ -159,6 +165,10 @@ test('the worked ship and scout drafts fill the nine-field form installed on eac
   }
 
   const [ship, scout] = drafts.map(({ brief }) => brief);
+  // docs/workboard-workflow.md: project issues hold the scope and the board's brief links them.
+  const sources = [...drafts[0].found.matchAll(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+/g)].map(([url]) => url);
+  assert.equal(sources.length, 1);
+  assert.ok(ship.get('Job').includes(sources[0]), 'the draft must link the project issue it came from');
   assert.equal(ship.get('Merger'), '`operator`');
   const head = 'c2b39e715d0f285dfd13e94bd46d10c4459362a7';
   const receipt = /```text\n([\s\S]*?)```/.exec(ship.get('Job'))[1]

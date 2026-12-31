@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "0847a4d8a90879f7a74289e65aa612cd23915f55e26d699373825ba956394857",
+      "sha256": "9ff1213410da97f769c926c0b19059b2086b053e1135f533715cb4593dd3a451",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -52,7 +52,7 @@
     },
     {
       "path": "docs/agent-setup.md",
-      "sha256": "21422fb03bb5207022b7a23cdd8b695465aa1ca31946c7d824635162d71e95ab",
+      "sha256": "b42047e16223d26140c4b81e7125df24ea9c9ece79d1ce092de701e7b4357387",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -232,13 +232,13 @@
     },
     {
       "path": "docs/skills/create-ticket/SKILL.md",
-      "sha256": "69c4e1458724eccdcc95a0e58b0630f21c727cf1af08605ba4f291b02fb6b7d5",
+      "sha256": "1d5ce7f275289a8abac66f3609636ab4a79299e7d3513709759a3fe6260a357b",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/skills/create-ticket/examples.md",
-      "sha256": "2377cbd0318ec5e798ca4cf60b2b6be9caf5004a04509f69874936aac3416bec",
+      "sha256": "a3276c881541bf80601e8795c6e9d1a0fdb61d2238be5e76bc1f8663900cda4a",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -466,7 +466,7 @@
     },
     {
       "path": "tests/create-ticket.test.mjs",
-      "sha256": "7a8185497b2454493d1b4cfbae4d3885e578140db7a71568d9b71edf7916c54f",
+      "sha256": "63722c46212ebf01f8889ad31f11ff8c326e9304e179e71a2be5b22add6077da",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -550,7 +550,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "a0bd723aa855f9e21f9d930cdf0cc13dc5f7b25f65322bc71548fcb5f90b6631",
+      "sha256": "75f4164c3afee4e10dc08538c258a164d734a89ae6882d5d7292e3019fdba6e8",
       "mode": "100644",
       "delivery": "patch"
     }

@@ -35,7 +35,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "72a4d93b90276cf063399721eb19687944d3035d09b2e4374f8cb8b7b853be84"
+      "evidence_sha256": "6a7abcab5f2a5c42d49eeecddea366b525d76e9869b3e9855fb3625a96507554"
     },
     "role_boundaries": {
       "status": "supported",
@@ -134,7 +134,7 @@
           "tests/operator-setup.test.mjs"
         ]
       },
-      "evidence_sha256": "1056b145cf313915cdef68edad172a07ad18df204670c167677a0ff3acd1ca14"
+      "evidence_sha256": "4872bbb466f95f8cc2dbf211496bf9a08c49c683fa7b3c8f6d3017a0801e8549"
     },
     "upstream_synchronization": {
       "status": "supported",
@@ -184,7 +184,7 @@
           "tests/shared-rules.test.mjs"
         ]
       },
-      "evidence_sha256": "c60cfd411cfa26c836a69f9827e2eed2f578d6719b727341194409a43b229589"
+      "evidence_sha256": "2a6581463bb3f43849aba605c4bd71eea1d87cd1f4754e88e88bda03a906f421"
     },
     "shared_rules": {
       "status": "supported",

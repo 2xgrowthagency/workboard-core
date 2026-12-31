@@ -18,8 +18,8 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
   overlapping work. If a decision is missing, it asks you for it instead of
   guessing. It works on any board without a company handbook, plugin or
   installation. It drafts by default and never files or starts a job without
-  separate permission. New boards link it. On an existing board, give your
-  agent [this link](https://github.com/2xgrowthagency/workboard-core/blob/main/docs/skills/create-ticket/SKILL.md);
+  separate permission. New boards link it. If your board's README does not, give
+  your agent [this link](https://github.com/2xgrowthagency/workboard-core/blob/main/docs/skills/create-ticket/SKILL.md);
   board files need no changes.
 
 - **Choose which incoming jobs to start.** Even a trusted teammate’s agent
