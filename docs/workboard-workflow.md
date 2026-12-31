@@ -36,7 +36,8 @@ repository, target issue, or pull request.
   it; Core never dual-writes or requires a Linear adapter.
 
 Use [`templates/issue-brief.md`](../templates/issue-brief.md) and the
-[intake guide](intake-guide.md) when drafting briefs.
+[intake guide](intake-guide.md) when drafting briefs. Agents can follow the
+[create-ticket skill](skills/create-ticket/SKILL.md), which applies both.
 
 ### Brief kinds
 

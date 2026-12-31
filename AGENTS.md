@@ -12,6 +12,8 @@ briefs, private bindings, and runtime state.
 
 If someone asks to set up or use Workboard, rather than change Core, follow
 [docs/agent-setup.md](docs/agent-setup.md) and do not edit this repository.
+To write a ticket or brief for an existing board, follow
+[docs/skills/create-ticket/SKILL.md](docs/skills/create-ticket/SKILL.md).
 
 ## Start here
 

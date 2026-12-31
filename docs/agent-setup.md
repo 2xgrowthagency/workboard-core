@@ -325,7 +325,12 @@ Tell the operator, briefly:
   agent by default, never a relay or issue comment. One acceptance suffices
   for that scope after normal checks; verify posting permission separately;
 - the next step when verified: open a first issue with the **Workboard brief** template, for
-  example a harmless read-only `scout` brief with `Merger: NONE`.
+  example a harmless read-only `scout` brief with `Merger: NONE`;
+- that they can ask you to “create a ticket” now; you return a draft and file
+  nothing. Check the board's `README.md` for a create-ticket link. If it has
+  one, say so. If not, as on a board resumed from an older pin, keep the pin and
+  give the operator the
+  [skill's own link](https://github.com/2xgrowthagency/workboard-core/blob/main/docs/skills/create-ticket/SKILL.md).
 
 ## Stops
 

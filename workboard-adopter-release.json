@@ -22,13 +22,13 @@
   "files": [
     {
       "path": "CONTRIBUTING.md",
-      "sha256": "83deb0c32277a071db444f4d917f578ecaf9ea03ef4920d6cf4f7ef512881706",
+      "sha256": "dceabbdf6174feb426b409873df18d4aa98cc0e81fc68efe14e16bf37080ffbe",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "README.md",
-      "sha256": "9c49d0dc2f5380d5dd6c3ffa82e65a44adbd3d95f556bea1170e78257cb5545c",
+      "sha256": "f3c008780a1dbcb4006472f67bd4686f3a0ef3564bbec8f7860016dd1a941d4a",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -40,19 +40,19 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "sha256": "a76cae05b1aff46af08ca7405faaf1239e1efb7a7fe9c5c38150e79eb4a81550",
+      "sha256": "9ff1213410da97f769c926c0b19059b2086b053e1135f533715cb4593dd3a451",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/adopter-readiness.md",
-      "sha256": "6611be0a7d4c27f72fb26585a547fdf2d5adeba527ec1200b94e687ea09c0d2a",
+      "sha256": "7e770c409ca28fa0c536dcd711d4095cc2279a3fb5caf766c3ad864aefa79410",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "docs/agent-setup.md",
-      "sha256": "6f9a38d00782401fc6fa9d715fc42f0046bd7aeaaa657d4171f018adee710bcc",
+      "sha256": "b42047e16223d26140c4b81e7125df24ea9c9ece79d1ce092de701e7b4357387",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/intake-guide.md",
-      "sha256": "cc6c5bdfed27ddc0860bd1dca6325cd87c562aa9c6f55dbaa870d897e8c13c34",
+      "sha256": "4bcab54bce3c4f93f24545a65330971222e3281d70fd76f16343b45a382b20ca",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -231,6 +231,18 @@
       "delivery": "patch"
     },
     {
+      "path": "docs/skills/create-ticket/SKILL.md",
+      "sha256": "1d5ce7f275289a8abac66f3609636ab4a79299e7d3513709759a3fe6260a357b",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
+      "path": "docs/skills/create-ticket/examples.md",
+      "sha256": "a3276c881541bf80601e8795c6e9d1a0fdb61d2238be5e76bc1f8663900cda4a",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "docs/stable-v2-channel.md",
       "sha256": "d0ce3d28841c3a976238104fd145f6241746aabec5bd3370cc41fc711b24e014",
       "mode": "100644",
@@ -256,7 +268,7 @@
     },
     {
       "path": "docs/workboard-workflow.md",
-      "sha256": "10c25d99121cc094ed87374399481298985522f115049a056fa85215a42a9961",
+      "sha256": "c7a4e85bf462914fc702c95fb8e2ea1ff0b2148fcc5178827e308c48c110c2b9",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -346,13 +358,13 @@
     },
     {
       "path": "templates/board/AGENTS.md",
-      "sha256": "86820c73331df8b3e3fd8b72b301801d4ec22422b6bb5aea74a4c15097d36c8c",
+      "sha256": "3710d61288179b5a8015d71641d505017da3c259b02335a353cde34a3d686fd7",
       "mode": "100644",
       "delivery": "patch"
     },
     {
       "path": "templates/board/README.md",
-      "sha256": "0a519eda29a22e9e1d95581c2c6deecd14a6a50f7636bcde4d45546310fbbba3",
+      "sha256": "8d5febbced34b5624c7bd3ec66c4b6e8a09f09547b489843d7b45483ee51dabe",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -453,6 +465,12 @@
       "delivery": "patch"
     },
     {
+      "path": "tests/create-ticket.test.mjs",
+      "sha256": "63722c46212ebf01f8889ad31f11ff8c326e9304e179e71a2be5b22add6077da",
+      "mode": "100644",
+      "delivery": "patch"
+    },
+    {
       "path": "tests/git-isolation.test.mjs",
       "sha256": "d8b7fa43ae6bb0b12ee674d406fd9be6e601519178907d14a77c7c1642dcd9f2",
       "mode": "100644",
@@ -532,7 +550,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "2572e4f20964984981cc53bbeb9126b5d01fe8d111db544be19113d9bf816342",
+      "sha256": "75f4164c3afee4e10dc08538c258a164d734a89ae6882d5d7292e3019fdba6e8",
       "mode": "100644",
       "delivery": "patch"
     }

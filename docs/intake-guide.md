@@ -6,7 +6,9 @@ A Workboard brief is a GitHub issue on the operator's workboard repository. It
 is the durable contract handed from the operator or outer loop to the local
 execution supervisor (firstmate), builder, non-author verifier, and merger.
 
-Start from [`templates/issue-brief.md`](../templates/issue-brief.md).
+Start from [`templates/issue-brief.md`](../templates/issue-brief.md). An agent
+writing the brief for you can follow the
+[create-ticket skill](skills/create-ticket/SKILL.md).
 
 ## Before drafting or picking up incoming work
 
