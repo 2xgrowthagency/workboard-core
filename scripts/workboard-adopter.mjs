@@ -9,6 +9,7 @@ import { isMainModule, parseJsonWithoutDuplicateKeys as parseJSON } from './chec
 export const MANIFEST = 'workboard-adopter-release.json';
 export const OWNED = ['AGENTS.md', 'STRATEGY.md', 'projects.yaml', '.env*', '.local/', 'adopter/', 'scheduler state', 'credentials', 'identity', 'worker history'];
 export const PREREQUISITES = ['accountable_operator', 'repository_ownership', 'github_auth', 'brief_intake_path', 'project_host_binding', 'independent_qa', 'merge_authority', 'rollback_plan'];
+// Core no longer has these files, but earlier v2 releases that boards are pinned to contain them unlisted, and loadRelease refuses unlisted files.
 export const LEGACY_COMPAT_PATHS = new Set([
   'scripts/linear-single-writer.mjs',
   'tests/linear-single-writer.test.mjs',

@@ -12,6 +12,15 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
 
 ## Unreleased
 
+- **The retired Linear engine is gone.** Core no longer carries
+  `scripts/linear-single-writer.mjs`, its tests or the
+  `workboard-control-cycle` skill. The engine gave up its lock before it had
+  finished writing, so two controllers could write at once. A board's own copy
+  is not changed and still has that fault: do not run it. If a check on your
+  board downloads these files from Core's `main`, it now fails until you
+  [point it at a fixed commit or retire it](adopter-readiness.md#removed-v1-files).
+  Other boards need no changes.
+
 - **Ask your agent for a complete ticket.** The new
   [create-ticket skill](skills/create-ticket/SKILL.md) fills in all nine brief
   fields, keeps your exact limits and requested proof, and checks for
@@ -82,11 +91,6 @@ or tags, and the [stable v2 channel](https://github.com/2xgrowthagency/workboard
   first save a copy of its `owner.json` and confirm that its owner is no longer
   running. Only then delete `workboard-root-preflight.lock` from the board's
   Git folder, and run the Git check again.
-- **Do not build on the retired Linear engine.** The leftover v1 file
-  `scripts/linear-single-writer.mjs` can let two controllers write at once. The
-  [workflow guide](workboard-workflow.md#legacy-compatibility-shims-not-part-of-protocol-200)
-  names the fix and why Core still holds the file unchanged. Boards that do not
-  run it need no changes.
 - **Check a computer before installing software.** The optional
   [fleet inventory](fleet-inventory.md) helps you compare current hardware,
   free space and tools with software requirements. Use a private copy at

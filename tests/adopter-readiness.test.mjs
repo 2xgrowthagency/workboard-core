@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { LEGACY_COMPAT_PATHS, MANIFEST, PREREQUISITES, generateManifest, loadRelease, validateManifest } from '../scripts/workboard-adopter.mjs';
+import { MANIFEST, PREREQUISITES, generateManifest, loadRelease, validateManifest } from '../scripts/workboard-adopter.mjs';
 import './helpers/git-isolation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -79,16 +79,8 @@ test('the update workflow can import its dependency chain from stdin without run
   assert.equal(result.stderr, '');
   assert.equal(result.stdout, 'false\n');
 });
-test('checked-in release manifest exactly describes the current portable tree and excludes legacy shims', () => {
-  const generated = generateManifest(root);
-  assert.deepEqual(JSON.parse(readFileSync(join(root, MANIFEST))), generated);
-  for (const legacyPath of LEGACY_COMPAT_PATHS) {
-    assert.equal(
-      generated.files.some(file => file.path === legacyPath),
-      false,
-      `legacy compatibility path must not enter v2 adopter manifest: ${legacyPath}`,
-    );
-  }
+test('checked-in release manifest exactly describes the current portable tree', () => {
+  assert.deepEqual(JSON.parse(readFileSync(join(root, MANIFEST))), generateManifest(root));
 });
 // PR #76: a one-item array can pass a pattern check through implicit string conversion.
 test('release metadata rejects arrays that stringify to valid strings', () => {

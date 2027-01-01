@@ -275,18 +275,19 @@ export function migrationReport(core, previous, target) {
   const release = loadRelease(core, target);
   const check = validateCapabilityManifest({ files: release.files, manifest: parseJSON(release.files.get('workboard-capabilities.json').toString()) });
   ensure(check.valid, `invalid target capabilities: ${check.errors.join('; ')}`);
-  const removed = legacy.files.filter(f => !release.files.has(f.path) && !LEGACY_COMPAT_PATHS.has(f.path)).map(f => f.path);
+  const shims = [...LEGACY_COMPAT_PATHS].filter(path => release.modes.has(path));
+  const removed = legacy.files.filter(f => !release.files.has(f.path) && !shims.includes(f.path)).map(f => f.path);
   return { schema_version: 1, channel_status: 'MIGRATION_REQUIRED', previous_core_commit: previous, target_core_commit: target,
     historical_release: legacy.release, target_release: release.manifest.release,
     ownership: { previous: oldOwned, target: release.manifest.adopter_owned,
       added: release.manifest.adopter_owned.filter(p => !oldOwned.includes(p)), removed: oldOwned.filter(p => !release.manifest.adopter_owned.includes(p)) },
     retired_surfaces: removed,
-    preserved_legacy_shims: [...LEGACY_COMPAT_PATHS],
+    preserved_legacy_shims: shims,
     steps: [
       'Keep dispatch disabled under operator control; preserve private tasks/ history, bindings, credentials and instructions. This report authorizes no deletion.',
       'Review the ownership differences and every retired surface in a separate migration pull request; archive private history privately, never in Core.',
       'Replace retired lane queues and Linear coordination with GitHub-issue briefs, six roles, exact-head non-author QA and explicit merger authority.',
-      'Establish a clean v2 portable baseline with verified bytes and modes; keep AGENTS.md and STRATEGY.md operator-owned and the three compatibility shims outside the inventory.',
+      'Establish a clean v2 portable baseline with verified bytes and modes; keep AGENTS.md and STRATEGY.md operator-owned and any remaining compatibility shims outside the inventory.',
       'Run conformance, board tests, a no-write smoke brief and reviewed rollback; enroll only against a separately promoted, reviewed v2 pin. Readiness and activation remain independent.',
     ], patch: '', activation_authorized: false };
 }

@@ -31,12 +31,22 @@ model routing belong to `2x-agent-os` and are not delivered by Workboard Core
 patches. Skills under `docs/skills/` only apply Core's own protocol. They arrive
 with the other listed documentation; nothing installs or runs them.
 
-The three legacy v1 compatibility shims retained temporarily for
-downstream CI sync (`scripts/linear-single-writer.mjs`,
-`tests/linear-single-writer.test.mjs`, and
-`skills/workboard-control-cycle/SKILL.md`) are also excluded from
-`workboard-adopter-release.json` (`LEGACY_COMPAT_PATHS`) and are not part of
-protocol `2.0.0`.
+### Removed v1 files
+
+Core once kept three v1 files for older downstream checks:
+`scripts/linear-single-writer.mjs`, `tests/linear-single-writer.test.mjs` and
+`skills/workboard-control-cycle/SKILL.md`. They are gone. V1 releases delivered
+them to boards. Protocol `2.0.0` leaves them out of
+`workboard-adopter-release.json`, so a v2 update does not touch a board's own
+copies.
+
+- A check that downloads these files from `main` fails with a 404. Fetch them
+  from a fixed commit, such as `a7ece478fc33e79a4698a994f61dd4f805237abb`, or
+  retire the check.
+- Do not run a copy of the engine. `runLinearSingleWriterCycle` releases its
+  root lease before callback handling or failed-claim recovery finishes, so two
+  controllers can write at once. To repair a copy that must stay, await
+  `handleCallback` and `recoverBlocked` before returning.
 
 ## Operator Prerequisites
 

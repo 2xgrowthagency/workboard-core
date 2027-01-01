@@ -164,7 +164,9 @@ implementation. In real ST-024 history, `tasks/` was adopter-owned; v2 adds
 operator-owned `STRATEGY.md` and retires the old lane/Linear surfaces. Preserve
 private history; this report never authorizes deletion or private data copying.
 
-The strict v2 manifest parser still rejects v1 ownership. The three legacy
-compatibility shims remain byte-identical and excluded from v2 inventories.
+The strict v2 manifest parser still rejects v1 ownership. The report lists the
+three legacy compatibility shims as preserved only when the target Core commit
+still contains them; otherwise they appear as retired surfaces. They are
+excluded from v2 inventories either way.
 Complete a separate reviewed migration, clean v2 baseline, tests and rollback
 before pin enrollment. Notes-only use may remain appropriate indefinitely.
