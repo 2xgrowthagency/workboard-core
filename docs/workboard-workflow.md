@@ -262,28 +262,6 @@ its own private layer across explicit seams:
 | Repo strategy & instructions | Private `AGENTS.md` and `STRATEGY.md`. | Core's own `AGENTS.md` and `STRATEGY.md` (not overwritten on adopters). |
 | Company skills & policies | Consumed from the organization's governance repository, if any, such as `2x-agent-os` (not copied into Core). | Referenced only; never duplicated in Core. |
 
-## Legacy compatibility shims (not part of protocol 2.0.0)
-
-Three v1.5.0 files remain in this repository byte-identical to their final v1
-revision solely so legacy downstream CI sync checks that fetch them directly
-from `main` do not break while those adopters migrate or retire:
-
-- `scripts/linear-single-writer.mjs`
-- `tests/linear-single-writer.test.mjs`
-- `skills/workboard-control-cycle/SKILL.md`
-
-These files are **not** part of protocol `2.0.0`. They are excluded from
-`workboard-capabilities.json` and `workboard-adopter-release.json`
-(`LEGACY_COMPAT_PATHS` in `scripts/workboard-adopter.mjs`) and are scheduled
-for removal once legacy downstream sync workflows migrate or retire.
-
-**Known defect:** do not run the shim or build an adapter on it.
-`runLinearSingleWriterCycle` releases its root lease before callback handling
-or failed-claim recovery finishes, so two roots can write at once. The fix is
-to await `handleCallback` and `recoverBlocked` before returning. Core cannot
-apply it while a downstream check compares these files with `main`; a check
-that fetches its recorded source commit instead lifts that limit.
-
 ## Production-derived upgrades
 
 When an improvement is proven in a live operator workboard and generalized into

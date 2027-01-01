@@ -204,6 +204,15 @@ coreTest('approved historical migration: actual ST-024 ownership and retired sur
   assert.throws(() => migrationReport(f.core, corrupted, corrupted), /historical inventory drift/);
 });
 
+coreTest('historical migration after engine removal: shims absent from the target are retired surfaces, not preserved', t => {
+  const f = setup(t); const historical = git(f.core, 'rev-parse', 'c01543b');
+  const shims = ['scripts/linear-single-writer.mjs', 'tests/linear-single-writer.test.mjs', 'skills/workboard-control-cycle/SKILL.md'];
+  git(f.core, 'rm', '-q', ...shims);
+  const report = migrationReport(f.core, historical, commit(f.core));
+  assert.deepEqual(report.preserved_legacy_shims, []);
+  for (const path of shims) assert.ok(report.retired_surfaces.includes(path), path);
+});
+
 coreTest('chosen from-pin policy keeps historical assurance without imposing future capability rules before the pin', t => {
   const f = setup(t);
   const caps = JSON.parse(readFileSync(join(f.core, 'workboard-capabilities.json')));
