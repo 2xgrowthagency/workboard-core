@@ -35,9 +35,10 @@ with the other listed documentation; nothing installs or runs them.
 
 Core once kept three v1 files for older downstream checks:
 `scripts/linear-single-writer.mjs`, `tests/linear-single-writer.test.mjs` and
-`skills/workboard-control-cycle/SKILL.md`. They are gone. They were never part
-of protocol `2.0.0` or listed in `workboard-adopter-release.json`, so an update
-does not touch a board's own copies.
+`skills/workboard-control-cycle/SKILL.md`. They are gone. V1 releases delivered
+them to boards. Protocol `2.0.0` leaves them out of
+`workboard-adopter-release.json`, so a v2 update does not touch a board's own
+copies.
 
 - A check that downloads these files from `main` fails with a 404. Fetch them
   from a fixed commit, such as `a7ece478fc33e79a4698a994f61dd4f805237abb`, or

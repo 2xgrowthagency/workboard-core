@@ -46,7 +46,7 @@
     },
     {
       "path": "docs/adopter-readiness.md",
-      "sha256": "217a6f844ceaaa9119dd3a310812481fdf2f2d08af98311643b15966838f2aca",
+      "sha256": "b0b2910caf2108545e0c2efa220f6c99dead08ece0502e3648cdc18ac73bb267",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -334,7 +334,7 @@
     },
     {
       "path": "scripts/workboard-adopter.mjs",
-      "sha256": "f4c9935b40657687052374c20cf6f22f731b87227fbd0aed7a13d210327e15fc",
+      "sha256": "359643f43702601d4bb3a1b6578f0347c3b4e71537498e5d22d18e2a2f610d76",
       "mode": "100644",
       "delivery": "patch"
     },
@@ -550,7 +550,7 @@
     },
     {
       "path": "workboard-capabilities.json",
-      "sha256": "2a7173c40a2c60b9541725263f8164ee4234f968070d4b78d7df3e7e0caa6d27",
+      "sha256": "5293f67de2fceffd7f338f1aebc97176d88e6a04fd251a673c5c0024f21a041c",
       "mode": "100644",
       "delivery": "patch"
     }
